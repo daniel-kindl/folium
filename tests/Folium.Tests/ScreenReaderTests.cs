@@ -65,6 +65,11 @@ public sealed class ScreenReaderTests
         {
             Assert.Equal("android.widget.Button", Role(screen.View.VisibleButton("Settings")));
             Assert.Equal("android.widget.Button", Role(screen.View.VisibleButton("Stats")));
+            screen.Press("Emma, Jane Austen, To read");
+            screen.Press("Edit book");
+            Assert.Equal("android.widget.CheckBox", Role(screen.View.GetVisualDescendants().OfType<CheckBox>().First(item => item.IsEffectivelyVisible)));
+            screen.Press("Cancel");
+            screen.Press("Back");
             screen.Press("Settings");
             Assert.Equal("android.widget.Switch", Role(screen.View.GetVisualDescendants().OfType<ToggleSwitch>().First(item => item.IsEffectivelyVisible)));
             screen.Press("Shelves, 1 shelf");
