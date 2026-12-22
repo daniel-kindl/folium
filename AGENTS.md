@@ -21,5 +21,6 @@ Run these commands from the repository root, after `dotnet restore --locked-mode
 - Build: `dotnet build --configuration Release --no-restore`
 - Test: `dotnet test --project tests/Folium.Tests/Folium.Tests.csproj --configuration Release --no-build --no-restore`
 - One test class: add `-- --filter-class Folium.Tests.<Class>` to the test command.
+- Complexity: CI fails a method in `src/Folium` with a CRAP score above 8, and full coverage does not lower a complexity of 9 or more. After you add branches to a method, let the `crap` CI job pass before you ask for a review: `gh workflow run ci.yml --ref <branch>`.
 - Design: `python3 -B -m unittest discover -s docs/design -p 'test_*.py'`, `python3 tools/design/build_lucide.py --check` and `python3 -B docs/research/check_contrast.py`
 - Device: see [docs/device-verification.md](docs/device-verification.md). Use a connected phone.
