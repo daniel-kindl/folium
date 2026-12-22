@@ -127,6 +127,22 @@ public sealed class StackBookTests
     }
 
     [Fact]
+    public async Task TheDatePickerStartsAtTheFirstYearThatFoliumAccepts()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.OpenCommand.Execute(BookId);
+            screen.Update();
+            screen.Press("Started, 2 December 2026");
+            screen.Press("Pick a date");
+
+            DatePicker picker = screen.View.GetVisualDescendants().OfType<DatePicker>().Single();
+
+            Assert.Equal(new DateOnly(1900, 1, 1), DateOnly.FromDateTime(picker.MinYear.DateTime));
+        }, scale: 1, Reading);
+    }
+
+    [Fact]
     public async Task ThePageCountIsEditedFromItsRow()
     {
         await StackScreen.ShowAsync(screen =>

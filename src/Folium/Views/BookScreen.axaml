@@ -37,7 +37,7 @@
         <StackPanel Margin="{StaticResource FoliumScreenEndThickness}">
             <views:BookSpine x:Name="BookHeader" Book="{Binding SelectedBook.Row}" IsSolid="True">
                 <StackPanel Margin="4,8,4,24">
-                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{StaticResource FoliumSpacingSm}">
                         <Button Command="{Binding BackCommand}" Classes="folium-icon-button" Foreground="{Binding $parent[views:BookSpine].Ink}" AutomationProperties.Name="Back">
                                 <Path Data="{StaticResource FoliumBackIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
                             </Button>

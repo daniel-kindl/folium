@@ -28,7 +28,7 @@ internal static class ViewSearch
     {
         (Button Button, Rect Bounds)[] targets = [.. root.GetVisualDescendants().OfType<Button>()
             .Where(button => button.IsEffectivelyVisible && button is { Content: not null, IsHitTestVisible: true } and not RepeatButton
-                && !button.Classes.Contains("folium-spine") && !button.Classes.Contains("folium-spine-icon") && button.FindAncestorOfType<BookSpine>()?.Name is null)
+                && !button.Classes.Contains("folium-spine") && !button.Classes.Contains("folium-spine-icon"))
             .Select(button => (button, new Rect(button.TranslatePoint(default, root)!.Value, button.Bounds.Size)))];
         return [.. targets.SelectMany((first, index) => targets.Skip(index + 1)
             .Where(second => ReferenceEquals(first.Button.FindAncestorOfType<ScaledView>(), second.Button.FindAncestorOfType<ScaledView>())
