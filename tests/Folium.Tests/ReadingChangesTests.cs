@@ -22,6 +22,53 @@ public sealed class ReadingChangesTests
     }
 
     [Fact]
+    public void ABookAddedAsReadingStartsTodayInOneSave()
+    {
+        MemoryStore store = new(new LibrarySnapshot([], []));
+        PersonalLibrary library = new(store, Clock());
+
+        Book saved = library.Add(new NewBook("Dune", "Frank Herbert") { Status = ReadingStatus.Reading, PageCount = 612 });
+
+        Assert.Equal((ReadingStatus.Reading, 0, Today, null), (saved.Status, saved.Progress, saved.StartedOn, saved.FinishedOn));
+        Assert.Equal(612, saved.PageCount);
+        Assert.Equal(1, store.Writes);
+        Assert.Equal(saved, Assert.Single(store.Saved.Books));
+    }
+
+    [Fact]
+    public void ABookAddedAsFinishedHasTheGivenDateAndNoStart()
+    {
+        (PersonalLibrary library, _) = Library(Reading(140, 304));
+
+        Book saved = library.Add(new NewBook("Dune", "Frank Herbert") { Status = ReadingStatus.Finished, FinishedOn = LastYear });
+
+        Assert.Equal((ReadingStatus.Finished, null, null, LastYear), (saved.Status, saved.Progress, saved.StartedOn, saved.FinishedOn));
+    }
+
+    [Fact]
+    public void ABookAddedAsToReadHasNoDatesAndNoProgress()
+    {
+        (PersonalLibrary library, _) = Library(Reading(140, 304));
+
+        Book saved = library.Add(new NewBook("Dune", "Frank Herbert"));
+
+        Assert.Equal((ReadingStatus.ToRead, null, null, null), (saved.Status, saved.Progress, saved.StartedOn, saved.FinishedOn));
+    }
+
+    [Fact]
+    public void ANewBookWithAnImpossibleValueIsNotSaved()
+    {
+        (PersonalLibrary library, _) = Library(Reading(140, 304));
+
+        _ = Assert.Throws<ReadingInputException>(() => library.Add(new NewBook("Dune", "Frank Herbert") { PageCount = 100_000 }));
+        _ = Assert.Throws<ReadingInputException>(() => library.Add(new NewBook("Dune", "Frank Herbert") { FinishedOn = Today }));
+        _ = Assert.Throws<ReadingInputException>(() => library.Add(new NewBook("Dune", "Frank Herbert") { Status = ReadingStatus.Finished, FinishedOn = ReadingDate.ForYear(2027) }));
+        _ = Assert.Throws<ArgumentNullException>(() => library.Add(null!));
+
+        _ = Assert.Single(library.Books);
+    }
+
+    [Fact]
     public void FinishingFromToReadKeepsAnEmptyStart()
     {
         (PersonalLibrary library, Guid id) = Library(new Book(Guid.NewGuid(), "Dune", "Frank Herbert"));
@@ -380,6 +427,8 @@ public sealed class ReadingChangesTests
 
         public bool Fails { get; set; }
 
+        public int Writes { get; private set; }
+
         public LibrarySnapshot Read()
         {
             return Saved;
@@ -393,6 +442,7 @@ public sealed class ReadingChangesTests
             }
 
             Saved = snapshot;
+            Writes++;
         }
     }
 }
