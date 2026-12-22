@@ -4,6 +4,11 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 
 ## Unreleased
 
+- Show the library as a stack of book spines, with the books you are reading first. The cover grid and its saved choice are removed.
+- Track reading progress by page or percentage, record start and finish dates, and undo a status change.
+- Edit the page count, dates, and shelves from the book page.
+- Add a Stats tab with the number of books finished this year.
+- Combine the status filter, shelf filter, and sort in one sheet.
 - Store page counts, progress, start and finish dates, and yearly goals in live storage version 4 and version 3 backups. The first save after the update keeps an exact copy of a version 3 library at `library.json.v3.bak`.
 
 ## 0.3.0

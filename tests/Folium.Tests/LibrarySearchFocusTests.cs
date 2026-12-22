@@ -21,7 +21,7 @@ public sealed class LibrarySearchFocusTests
             Window window = new() { Content = view, Width = 400, Height = 850 };
             window.Show();
             window.UpdateLayout();
-            TextBox field = view.FindControl<TextBox>("LibrarySearchInput")!;
+            TextBox field = view.Named<TextBox>("LibrarySearchInput");
             Assert.False(field.IsFocused);
 
             library.ToggleSavedSearchCommand.Execute(parameter: null);

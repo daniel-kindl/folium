@@ -31,16 +31,16 @@ public sealed class FocusedFieldTests
 
             Border fieldBorder = field.GetVisualDescendants().OfType<Border>().Single(border =>
                 string.Equals(border.Name, "PART_BorderElement", StringComparison.Ordinal));
-            AssertColor("#202922", fieldBorder.Background);
-            AssertColor("#F1F3EC", field.Foreground);
+            AssertColor("#1B212B", fieldBorder.Background);
+            AssertColor("#EEF2F6", field.Foreground);
             Border box = consent.GetVisualDescendants().OfType<Border>().Single(border =>
                 string.Equals(border.Name, "NormalRectangle", StringComparison.Ordinal));
-            AssertColor("#F1F3EC", box.BorderBrush);
+            AssertColor("#EEF2F6", box.BorderBrush);
             Assert.True(box.Bounds.Width >= 20);
             Assert.True(box.Bounds.Height >= 20);
             consent.IsChecked = true;
             window.UpdateLayout();
-            AssertColor("#AED4B3", box.Background);
+            AssertColor("#EEF2F6", box.Background);
             window.Close();
         }, TestContext.Current.CancellationToken);
     }

@@ -1,4 +1,32 @@
 {
+  "atkinsonHyperlegibleNext": {
+    "source": "googlefonts/atkinson-hyperlegible-next",
+    "commit": "7925f50f649b3813257faf2f4c0b381011f434f1",
+    "license": "SIL Open Font License 1.1",
+    "licenseFile": "src/Folium/Assets/Fonts/OFL-AtkinsonHyperlegibleNext.txt",
+    "files": [
+      {
+        "path": "src/Folium/Assets/Fonts/AtkinsonHyperlegibleNext-Regular.ttf",
+        "sha256": "88ed5c31a71584c7772963b02d04bef1eb7e3d2e9c8b9cb204339b1f82cf432c"
+      },
+      {
+        "path": "src/Folium/Assets/Fonts/AtkinsonHyperlegibleNext-SemiBold.ttf",
+        "sha256": "8e2fff779f35ac25239656bb0f3b2bd35959a2009e3dd21a12141c3b9030362b"
+      }
+    ]
+  },
+  "bricolageGrotesque": {
+    "source": "ateliertriay/bricolage",
+    "commit": "84745e5b96261ae5f8c6c856e262fe78d1d6efdd",
+    "license": "SIL Open Font License 1.1",
+    "licenseFile": "src/Folium/Assets/Fonts/OFL-BricolageGrotesque.txt",
+    "files": [
+      {
+        "path": "src/Folium/Assets/Fonts/BricolageGrotesque-Bold.ttf",
+        "sha256": "f83cb3f1ddb91bdb02868eeddb4f817b326aef993f96fe6f8a3b40b0f31c689b"
+      }
+    ]
+  },
   "notoSans": {
     "source": "notofonts/latin-greek-cyrillic@NotoSans-v2.015",
     "tagObject": "0aabc14885f9edaf467f05a2499a1a00c09f0b56",
@@ -32,10 +60,6 @@
         "sha256": "c5f4b88076108eb1a0d95336e1aa7e7bb1419a3a92af96f6247d88cd3456f933"
       },
       {
-        "path": "docs/design/assets/lucide/source/arrow-up-down.svg",
-        "sha256": "d15411438095bac7cab0cf91f18cadfbde2ca752284c06b4b3642c4695b1774e"
-      },
-      {
         "path": "docs/design/assets/lucide/source/book-check.svg",
         "sha256": "b71e4df5415de5eed7a2512e97d70908a05a5c07ca027139dd6fb35970cdbdf2"
       },
@@ -46,6 +70,10 @@
       {
         "path": "docs/design/assets/lucide/source/bookmark.svg",
         "sha256": "1d5023760db81f21c3b5a63f012ef540acc01932731c733e4645012a876d39f4"
+      },
+      {
+        "path": "docs/design/assets/lucide/source/chart-no-axes-column.svg",
+        "sha256": "5dfd8fc5b5417dad858991de4969c3fe1c4a466104d0880a15b691ff7c5b1f12"
       },
       {
         "path": "docs/design/assets/lucide/source/check.svg",
@@ -80,16 +108,16 @@
         "sha256": "82c6b8fa0b8e8d775ec9becd86f74a4e50bff7bee4c81f7362de45348504f14d"
       },
       {
-        "path": "docs/design/assets/lucide/source/layout-grid.svg",
-        "sha256": "b8903f61d09b1d75e55c71158277d26570962f69c2099446a251871e0a2d6678"
-      },
-      {
         "path": "docs/design/assets/lucide/source/library.svg",
         "sha256": "892ba1bd1ee2e5bba320eea1c30c83ed83055ded5a0a0c0e7e4ee5fb06c307a5"
       },
       {
         "path": "docs/design/assets/lucide/source/list.svg",
         "sha256": "ff97a7379eb962ddc3863bb59f0f45875ac8da91aac8a38a67361e7118d2d627"
+      },
+      {
+        "path": "docs/design/assets/lucide/source/minus.svg",
+        "sha256": "a0c743ab6dbf545d8a6e19ef3874f48ede686ce68d25e231bd81f540d97b1f19"
       },
       {
         "path": "docs/design/assets/lucide/source/pencil.svg",

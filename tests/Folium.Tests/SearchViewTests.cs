@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Avalonia.Headless;
-using Avalonia.Input;
 using Avalonia.VisualTree;
 using Folium.Books;
 using Folium.Search;
@@ -28,9 +27,7 @@ public sealed class SearchViewTests
             window.UpdateLayout();
             Button row = view.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.CommandParameter, book.Id));
             Assert.True(row.IsEffectivelyEnabled);
-            Assert.True(row.Focus());
-            window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
-            window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None);
+            row.Activate();
             Assert.True(library.ShowDetails);
             Assert.Equal(book.Title, library.SelectedTitle);
             window.Close();
@@ -53,7 +50,7 @@ public sealed class SearchViewTests
             library.OpenCommand.Execute(Assert.Single(library.Books).Id);
             window.UpdateLayout();
             // The headless decoder accepts all bytes. Reproduce the failed decoder result.
-            view.FindControl<LocalCover>("SavedCover")!.Source = null;
+            view.Named<LocalCover>("SavedCover").Source = null;
             Assert.Contains(view.GetVisualDescendants().OfType<TextBlock>(), text => string.Equals(text.Text, "No saved cover", StringComparison.Ordinal) && text.IsEffectivelyVisible);
             Assert.True(library.ShowDetails);
             window.Close();
@@ -70,14 +67,14 @@ public sealed class SearchViewTests
             MainView view = new() { DataContext = library };
             Window window = new() { Content = view, Width = 400, Height = 850 };
             window.Show();
-            Click(view, "Find a book online");
+            view.VisibleButton("Find a book").Activate();
             SearchView search = view.GetVisualDescendants().OfType<SearchView>().Single();
             library.Search.Query = "Dune";
             Click(search, "Search Open Library");
             window.UpdateLayout();
-            Activate(search.GetVisualDescendants().OfType<Button>().First(button => button.Tag is SearchWork));
+            search.GetVisualDescendants().OfType<Button>().First(button => button.Tag is SearchWork).Activate();
             window.UpdateLayout();
-            Activate(search.GetVisualDescendants().OfType<Button>().First(button => button.Tag is SearchEdition));
+            search.GetVisualDescendants().OfType<Button>().First(button => button.Tag is SearchEdition).Activate();
             window.UpdateLayout();
             Click(search, "Review and save");
             window.UpdateLayout();
@@ -93,8 +90,8 @@ public sealed class SearchViewTests
             Assert.False(saved.Metadata.Cover.IsEmpty);
             library.OpenCommand.Execute(saved.Id);
             window.UpdateLayout();
-            Assert.NotNull(view.FindControl<LocalCover>("SavedCover")!.Source);
-            Assert.Contains(view.GetVisualDescendants().OfType<TextBlock>(), text => string.Equals(text.Text, "My publisher", StringComparison.Ordinal));
+            Assert.NotNull(view.Named<LocalCover>("SavedCover").Source);
+            Assert.Contains(view.GetVisualDescendants().OfType<TextBlock>(), text => text.IsEffectivelyVisible && text.Text?.Contains("My publisher", StringComparison.Ordinal) == true);
             window.Close();
         }, TestContext.Current.CancellationToken);
     }
@@ -110,7 +107,7 @@ public sealed class SearchViewTests
             MainView view = new() { DataContext = library };
             Window window = new() { Content = view, Width = 400, Height = 850 };
             window.Show();
-            Click(view, "Find a book online");
+            view.VisibleButton("Find a book").Activate();
             Assert.True(library.ShowSearch);
             SearchView search = view.GetVisualDescendants().OfType<SearchView>().Single();
             TextBox title = search.GetVisualDescendants().OfType<TextBox>().Single();
@@ -122,15 +119,15 @@ public sealed class SearchViewTests
             Assert.False(library.Search.ShowRetry);
             Button work = search.GetVisualDescendants().OfType<Button>().First(button => button.Tag is SearchWork);
             Button resultCover = work.GetVisualDescendants().OfType<Button>().First(button => Equals(button.Content, "Preview cover"));
-            Activate(resultCover);
+            resultCover.Activate();
             Assert.True(library.Search.ShowWorks);
             Assert.Equal(1, provider.CoverCalls);
             Assert.NotNull(work.GetVisualDescendants().OfType<Image>().Single().Source);
-            Activate(work);
+            work.Activate();
             window.UpdateLayout();
             Assert.True(library.Search.ShowEditions);
             Button edition = search.GetVisualDescendants().OfType<Button>().First(button => button.Tag is SearchEdition);
-            Activate(edition);
+            edition.Activate();
             window.UpdateLayout();
             Assert.True(library.Search.ShowPreview);
             Assert.Contains(search.GetVisualDescendants().OfType<TextBlock>(), text => string.Equals(text.Text, "Publisher: Ace", StringComparison.Ordinal));
@@ -152,7 +149,7 @@ public sealed class SearchViewTests
             MainView view = new() { DataContext = library };
             Window window = new() { Content = view, Width = 400, Height = 850 };
             window.Show();
-            Click(view, "Find a book online");
+            view.VisibleButton("Find a book").Activate();
             SearchView search = view.GetVisualDescendants().OfType<SearchView>().Single();
             TextBox title = search.GetVisualDescendants().OfType<TextBox>().Single();
             Assert.True(title.Focus());
@@ -164,10 +161,10 @@ public sealed class SearchViewTests
             Image first = CoverImage(works[0]);
             Image second = CoverImage(works[1]);
             Assert.NotSame(first, second);
-            Activate(CoverButton(works[0]));
+            CoverButton(works[0]).Activate();
             Assert.NotNull(first.Source);
             Assert.Null(second.Source);
-            Activate(CoverButton(works[1]));
+            CoverButton(works[1]).Activate();
             Assert.NotNull(second.Source);
             Assert.Null(first.Source);
             window.Close();
@@ -195,7 +192,7 @@ public sealed class SearchViewTests
             Window window = new() { Content = view, Width = 400, Height = 850 };
             window.Show();
             window.UpdateLayout();
-            Click(view, "Find a book online");
+            view.VisibleButton("Find a book").Activate();
             SearchView search = view.GetVisualDescendants().OfType<SearchView>().Single();
             library.Search.Query = "Dune";
             Click(search, "Search Open Library");
@@ -231,15 +228,7 @@ public sealed class SearchViewTests
     {
         Button button = view.GetVisualDescendants().OfType<Button>().First(button => Equals(button.Content, content)
             && button.IsEffectivelyVisible);
-        Activate(button);
-    }
-
-    private static void Activate(Button button)
-    {
-        Assert.True(button.Focus());
-        TopLevel top = TopLevel.GetTopLevel(button)!;
-        top.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
-        top.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        button.Activate();
     }
 
     private sealed class ImportStore : IBookStore

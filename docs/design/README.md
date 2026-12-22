@@ -42,7 +42,8 @@ It does not prove rendered contrast or accessibility for complete controls.
 ## Typography and dimensions
 
 `typography.styles` defines font size, line height, and weight for caption,
-body, label, section, and title. Noto Sans is the selected family.
+body, label, section, title, and display. The display style is for one large
+figure on a screen, such as the progress of a book. Noto Sans is the fallback family.
 The font files are not bundled here. Follow the font version, license, and
 fallback requirements in the visual direction before implementation.
 
@@ -72,22 +73,16 @@ provide accessible names for icon-only actions.
 
 Cover frames use the sizes in `cover`. Each view uses one size and preserves the
 image aspect ratio. Do not add motion durations or responsive breakpoints to
-this contract. A cover without a saved image uses one `coverTones` pair. The
-tone is the first color and the ink is the second.
+this contract. A book without a saved cover shows no placeholder image.
 
-Daniel accepted the `cover` sizes on 2026-11-11 in
-[pull request 49](https://github.com/daniel-kindl/folium/pull/49).
+## Spines
 
-## Open Leaf decisions
+`spine` holds seven color sets. The book identifier selects one, so a book keeps
+its color. `fill` is the read part of a spine, `unread` is the rest and `ink` is
+the text on both. The colors are the same in Light and Dark.
 
-Daniel decided these open items from
-[issue 39](https://github.com/daniel-kindl/folium/issues/39) on 2026-11-11:
-
-- The second tab is "Find online".
-- The Library opens in the list view. The app remembers the last list or grid choice.
-- The delete action is "Delete book".
-- A cover without a saved image shows a cover tone with the title and the author.
-  A cover narrower than 80 units shows the first letter of the title.
+The [Stack specification](../specs/stack-redesign.md) defines the spine widths,
+the screens and the behavior at large text. It replaces the Open Leaf direction.
 
 ## Avalonia integration
 

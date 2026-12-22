@@ -1,5 +1,5 @@
+using System.Globalization;
 using Folium.Books;
-using Folium.Views;
 
 namespace Folium.ViewModels;
 
@@ -21,10 +21,10 @@ public sealed record BookRow(Guid Id, string Title, string Author, string Status
         {
             ReadingStatus = book.Status,
             Shelves = string.Join(", ", (shelves ?? []).Where(shelf => book.ShelfIds.Contains(shelf.Id)).Select(shelf => shelf.Name)),
-            Tone = CoverPlaceholder.Tone(book.Id),
-            Initial = CoverPlaceholder.Initial(book.Title),
-            HasCover = book.Metadata?.Cover.IsEmpty == false,
-            Cover = book.Metadata?.Cover ?? ReadOnlyMemory<byte>.Empty,
+            Colour = Spine.Colour(book.Id),
+            PageCount = book.PageCount,
+            ProgressPercent = book.ProgressPercent,
+            Page = book.PageCount is null ? null : book.Progress,
         };
     }
 
@@ -46,18 +46,42 @@ public sealed record BookRow(Guid Id, string Title, string Author, string Status
     /// <summary>True when the book is on at least one shelf.</summary>
     public bool HasShelves => Shelves.Length > 0;
 
-    /// <summary>The placeholder tone name.</summary>
-    public string Tone { get; init; } = "stone";
+    /// <summary>The spine colour name.</summary>
+    public string Colour { get; init; } = "slate";
 
-    /// <summary>The letter shown on a narrow placeholder.</summary>
-    public string Initial { get; init; } = "";
+    /// <summary>The page count. Null when it is not known.</summary>
+    public int? PageCount { get; init; }
 
-    /// <summary>True when the row has a saved cover.</summary>
-    public bool HasCover { get; init; }
+    /// <summary>The current page. Null when the book has no page count or is not being read.</summary>
+    public int? Page { get; init; }
 
-    /// <summary>The saved cover bytes. Empty when the book has no saved cover.</summary>
-    public ReadOnlyMemory<byte> Cover { get; init; }
+    /// <summary>The whole percentage that the person has read.</summary>
+    public int ProgressPercent { get; init; }
 
-    /// <summary>The spoken name of the row: title, author, and status.</summary>
-    public string AccessibleName => $"{Title}, {Author}, {Status}";
+    /// <summary>The percentage in the words shown on a large spine.</summary>
+    public string PercentText => string.Create(CultureInfo.InvariantCulture, $"{ProgressPercent}%");
+
+    /// <summary>The current page in the words shown on a large spine. Empty when the book has no page.</summary>
+    public string PageText => Page is int page ? string.Create(CultureInfo.InvariantCulture, $"page {page}") : "";
+
+    /// <summary>The percentage and, when it is known, the page.</summary>
+    public string ProgressText => Page is null ? PercentText : $"{PercentText}, {PageText}";
+
+    /// <summary>The spoken name of the row: title, author, status, and the progress of a book that is being read.</summary>
+    public string AccessibleName => string.Join(", ", SpokenParts());
+
+    private IEnumerable<string> SpokenParts()
+    {
+        yield return Title;
+        yield return Author;
+        yield return Status;
+        if (IsReading)
+        {
+            yield return PercentText;
+            if (Page is not null)
+            {
+                yield return string.Create(CultureInfo.InvariantCulture, $"{PageText} of {PageCount}");
+            }
+        }
+    }
 }

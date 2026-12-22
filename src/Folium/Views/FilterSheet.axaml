@@ -1,0 +1,124 @@
+<views:ScaledView xmlns="https://github.com/avaloniaui"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:conv="using:Avalonia.Data.Converters"
+                  xmlns:vm="using:Folium.ViewModels"
+                  xmlns:views="using:Folium.Views"
+                  x:Class="Folium.Views.FilterSheet"
+                  x:DataType="vm:LibraryViewModel" Background="Transparent">
+    <UserControl.Styles>
+        <Style Selector="UniformGrid">
+            <Setter Property="Columns" Value="2" />
+        </Style>
+        <Style Selector="UserControl:large UniformGrid">
+            <Setter Property="Columns" Value="1" />
+        </Style>
+    </UserControl.Styles>
+    <Panel>
+        <Border Classes="folium-scrim">
+            <Button Command="{Binding ToggleFilterSheetCommand}" Background="Transparent" BorderThickness="0" VerticalAlignment="Stretch" AutomationProperties.Name="Close filter and sort" />
+        </Border>
+        <Border Classes="folium-sheet">
+            <Grid RowDefinitions="*,Auto" RowSpacing="{StaticResource FoliumSpacingSm}">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
+                    <TextBlock Text="Show" Classes="folium-section" />
+                    <WrapPanel x:Name="FilterGrid">
+                        <Button x:Name="AllFilter"
+                                ContentTemplate="{StaticResource FilterSegmentContent}"
+                                Content="All"
+                                Classes="folium-segment folium-chip"
+                                Classes.folium-primary="{Binding IsAllSelected}"
+                                Command="{Binding FilterCommand}"
+                                CommandParameter="all" />
+                        <Button x:Name="ToReadFilter"
+                                ContentTemplate="{StaticResource FilterSegmentContent}"
+                                Content="To read"
+                                Classes="folium-segment folium-chip"
+                                Classes.folium-primary="{Binding IsToReadSelected}"
+                                Command="{Binding FilterCommand}"
+                                CommandParameter="to-read" />
+                        <Button x:Name="ReadingFilter"
+                                ContentTemplate="{StaticResource FilterSegmentContent}"
+                                Content="Reading"
+                                Classes="folium-segment folium-chip"
+                                Classes.folium-primary="{Binding IsReadingSelected}"
+                                Command="{Binding FilterCommand}"
+                                CommandParameter="reading" />
+                        <Button x:Name="FinishedFilter"
+                                ContentTemplate="{StaticResource FilterSegmentContent}"
+                                Content="Finished"
+                                Classes="folium-segment folium-chip"
+                                Classes.folium-primary="{Binding IsFinishedSelected}"
+                                Command="{Binding FilterCommand}"
+                                CommandParameter="finished" />
+                    </WrapPanel>
+                    <TextBlock Text="Shelf" Classes="folium-label" />
+                    <StackPanel>
+                        <Button x:Name="AllShelvesFilter"
+                                ContentTemplate="{StaticResource FilterSegmentContent}"
+                                Content="All shelves"
+                                Classes="folium-segment folium-chip"
+                                Classes.folium-primary="{Binding ShelfState.IsAllShelvesSelected}"
+                                Command="{Binding ShelfState.SelectFilterCommand}"
+                                CommandParameter="all"
+                                HorizontalAlignment="Left" />
+                        <ItemsControl ItemsSource="{Binding ShelfState.FilterChoices}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ShelfChoice">
+                                    <Button Content="{Binding Name}"
+                                            ContentTemplate="{StaticResource FilterSegmentContent}"
+                                            Classes="folium-segment folium-chip"
+                                            Classes.folium-primary="{Binding IsSelected}"
+                                            Command="{Binding $parent[views:FilterSheet].DataContext.ShelfState.SelectFilterCommand}"
+                                            CommandParameter="{Binding Id}"
+                                            AutomationProperties.Name="{Binding Name}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <TextBlock Text="Sort by" Classes="folium-label" />
+                    <WrapPanel x:Name="SortGrid">
+                        <Button x:Name="TitleAscendingSort"
+                                ContentTemplate="{StaticResource FilterSegmentContent}"
+                                Content="Title A–Z"
+                                Classes="folium-segment folium-chip"
+                                Classes.folium-primary="{Binding IsTitleAscending}"
+                                Command="{Binding SortCommand}"
+                                CommandParameter="title-asc" />
+                        <Button x:Name="TitleDescendingSort"
+                                ContentTemplate="{StaticResource FilterSegmentContent}"
+                                Content="Title Z–A"
+                                Classes="folium-segment folium-chip"
+                                Classes.folium-primary="{Binding IsTitleDescending}"
+                                Command="{Binding SortCommand}"
+                                CommandParameter="title-desc" />
+                        <Button x:Name="AuthorAscendingSort"
+                                ContentTemplate="{StaticResource FilterSegmentContent}"
+                                Content="Author A–Z"
+                                Classes="folium-segment folium-chip"
+                                Classes.folium-primary="{Binding IsAuthorAscending}"
+                                Command="{Binding SortCommand}"
+                                CommandParameter="author-asc" />
+                        <Button x:Name="AuthorDescendingSort"
+                                ContentTemplate="{StaticResource FilterSegmentContent}"
+                                Content="Author Z–A"
+                                Classes="folium-segment folium-chip"
+                                Classes.folium-primary="{Binding IsAuthorDescending}"
+                                Command="{Binding SortCommand}"
+                                CommandParameter="author-desc" />
+                    </WrapPanel>
+                </StackPanel>
+                </ScrollViewer>
+                <UniformGrid Grid.Row="1" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
+                    <Button Content="Edit shelves" Command="{Binding ToggleShelfPickerCommand}" AutomationProperties.Name="Edit shelves" />
+                    <Button Content="{Binding ShowBooksLabel}" Command="{Binding ToggleFilterSheetCommand}" Classes="folium-primary" AutomationProperties.Name="{Binding ShowBooksLabel}" />
+                </UniformGrid>
+            </Grid>
+        </Border>
+    </Panel>
+</views:ScaledView>

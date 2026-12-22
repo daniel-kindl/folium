@@ -1,5 +1,3 @@
-using Avalonia;
-using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media;
@@ -17,48 +15,7 @@ public sealed class LibraryCoverTests
     private static readonly Guid BookId = new(0xaaaaaaaa, 0xbbbb, 0xcccc, 0xdd, 0xdd, 0xee, 0xee, 0xee, 0xee, 0xee, 0xee);
 
     [Fact]
-    public async Task PlaceholdersUseTheBookToneAndTheGridShowsTheTitle()
-    {
-        await using HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
-        await session.Dispatch(() =>
-        {
-            Book book = new(BookId, "The Middlemarch", "George Eliot");
-            LibraryViewModel library = LibraryViewModel.Open(new MutableStore([book]));
-            MainView view = new() { DataContext = library };
-            Window window = new() { Content = view, Width = 400, Height = 850 };
-            window.Show();
-            window.UpdateLayout();
-
-            string tone = CoverPlaceholder.Tone(book.Id);
-            ItemsControl list = view.FindControl<ItemsControl>("LibraryBooksList")!;
-            Border rowCover = list.GetVisualDescendants().OfType<Border>().Single(border => border.Width == 48);
-            Assert.Equal(48, rowCover.Bounds.Width, tolerance: 0.001);
-            Assert.Equal(72, rowCover.Bounds.Height, tolerance: 0.001);
-            AssertBrush(tone, ink: false, rowCover.Background);
-            Assert.Equal("M", rowCover.GetVisualDescendants().OfType<TextBlock>().Single().Text);
-            Assert.False(view.FindControl<Avalonia.Controls.Shapes.Path>("ViewListIcon")!.IsEffectivelyVisible);
-
-            library.ToggleGridCommand.Execute(parameter: null);
-            window.UpdateLayout();
-
-            Assert.False(list.IsEffectivelyVisible);
-            ItemsControl grid = view.FindControl<ItemsControl>("LibraryBooksGrid")!;
-            Assert.True(grid.IsEffectivelyVisible);
-            Border gridCover = grid.GetVisualDescendants().OfType<Border>().Single(border => border.Width == 117);
-            Assert.Equal(117, gridCover.Bounds.Width, tolerance: 0.001);
-            Assert.Equal(176, gridCover.Bounds.Height, tolerance: 0.001);
-            AssertBrush(tone, ink: false, gridCover.Background);
-            Assert.Contains(gridCover.GetVisualDescendants().OfType<TextBlock>(), text => Equals(text.Text, "The Middlemarch"));
-            Assert.Contains(gridCover.GetVisualDescendants().OfType<TextBlock>(), text => Equals(text.Text, "George Eliot"));
-            Assert.True(view.FindControl<Avalonia.Controls.Shapes.Path>("ViewListIcon")!.IsEffectivelyVisible);
-            Button row = grid.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("folium-tile"));
-            Assert.Equal("The Middlemarch, George Eliot, To read", AutomationProperties.GetName(row));
-            window.Close();
-        }, TestContext.Current.CancellationToken);
-    }
-
-    [Fact]
-    public async Task DetailsWithoutACoverShowsTheToneFrameAndHidesTheCoverBox()
+    public async Task DetailsWithoutACoverShowNoCover()
     {
         await using HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
         await session.Dispatch(() =>
@@ -82,24 +39,11 @@ public sealed class LibraryCoverTests
             library.OpenCommand.Execute(book.Id);
             window.UpdateLayout();
 
-            Border cover = view.GetVisualDescendants().OfType<Border>().Single(border => border.Width == 120);
-            Assert.True(cover.IsEffectivelyVisible);
-            Assert.Equal(180, cover.Bounds.Height, tolerance: 0.001);
-            AssertBrush(CoverPlaceholder.Tone(book.Id), ink: false, cover.Background, ThemeVariant.Dark);
-            Assert.Contains(cover.GetVisualDescendants().OfType<TextBlock>(), text => string.Equals(text.Text, "Protocols", StringComparison.Ordinal));
-            Assert.Contains(cover.GetVisualDescendants().OfType<TextBlock>(), text => string.Equals(text.Text, "Andrew Huberman", StringComparison.Ordinal));
-            LocalCover savedCover = view.FindControl<LocalCover>("SavedCover")!;
+            LocalCover savedCover = view.Named<LocalCover>("SavedCover");
             Assert.False(savedCover.IsEffectivelyVisible);
             Assert.DoesNotContain(view.GetVisualDescendants().OfType<TextBlock>(), text => text.IsEffectivelyVisible && text.Text?.EndsWith("aved cover", StringComparison.Ordinal) == true);
             Assert.DoesNotContain(view.GetVisualDescendants().OfType<TextBlock>(), text =>
                 string.Equals(text.Text, "Edition", StringComparison.Ordinal) && text.IsEffectivelyVisible);
-            Button reading = view.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible
-                && string.Equals(AutomationProperties.GetName(button), "Reading", StringComparison.Ordinal));
-            Button toRead = view.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible
-                && string.Equals(AutomationProperties.GetName(button), "To read", StringComparison.Ordinal));
-            Assert.Contains("folium-primary", reading.Classes, StringComparer.Ordinal);
-            Assert.DoesNotContain("folium-primary", toRead.Classes, StringComparer.Ordinal);
-
             library.EditCommand.Execute(parameter: null);
             window.UpdateLayout();
             CheckBox keepCover = view.FindControl<CheckBox>("KeepCoverInput")!;
@@ -115,7 +59,7 @@ public sealed class LibraryCoverTests
             Assert.True(edition.Focus());
             window.UpdateLayout();
             Border field = edition.GetVisualDescendants().OfType<Border>().Single(border => string.Equals(border.Name, "PART_BorderElement", StringComparison.Ordinal));
-            AssertBrushColor("#202922", field.Background);
+            AssertBrushColor("#1B212B", field.Background);
             window.Close();
         }, TestContext.Current.CancellationToken);
     }
@@ -124,15 +68,6 @@ public sealed class LibraryCoverTests
     {
         SolidColorBrush brush = Assert.IsType<SolidColorBrush>(actual);
         Assert.Equal(Color.Parse(expected), brush.Color);
-    }
-
-    private static void AssertBrush(string tone, bool ink, IBrush? actual, ThemeVariant? variant = null)
-    {
-        string key = "FoliumCover" + char.ToUpperInvariant(tone[0]) + tone[1..] + (ink ? "Ink" : "") + "Brush";
-        Assert.True(Application.Current!.TryGetResource(key, variant ?? ThemeVariant.Light, out object? resource), key);
-        SolidColorBrush expected = Assert.IsType<SolidColorBrush>(resource);
-        SolidColorBrush brush = Assert.IsType<SolidColorBrush>(actual);
-        Assert.Equal(expected.Color, brush.Color);
     }
 
     private sealed class MutableStore(IReadOnlyList<Book> initialBooks) : IBookStore

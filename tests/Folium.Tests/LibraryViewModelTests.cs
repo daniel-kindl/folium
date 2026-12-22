@@ -25,7 +25,7 @@ public sealed class LibraryViewModelTests : IDisposable
         Assert.True(viewModel.ShowLibrary);
         Assert.True(viewModel.IsEmpty);
         Assert.False(viewModel.ShowBooks);
-        Assert.Equal("No books yet", viewModel.EmptyMessage);
+        Assert.Equal("Start your stack", viewModel.EmptyMessage);
         Assert.False(viewModel.ShowEditor);
         Assert.False(viewModel.ShowDetails);
         Assert.False(viewModel.ShowConfirm);
@@ -428,6 +428,7 @@ public sealed class LibraryViewModelTests : IDisposable
         viewModel.OpenCommand.Execute(viewModel.Books[0].Id);
 
         viewModel.SetStatusCommand.Execute("finished");
+        viewModel.Reading!.ConfirmDate();
 
         Assert.True(viewModel.ShowDetails);
         Assert.Equal("Finished", viewModel.SelectedStatus);
@@ -557,6 +558,7 @@ public sealed class LibraryViewModelTests : IDisposable
         viewModel.OpenCommand.Execute(viewModel.Books[0].Id);
 
         viewModel.SetStatusCommand.Execute("finished");
+        viewModel.Reading!.ConfirmDate();
 
         Assert.True(viewModel.ShowDetails);
         Assert.Equal("To read", viewModel.SelectedStatus);
@@ -842,10 +844,10 @@ public sealed class LibraryViewModelTests : IDisposable
         Assert.True(viewModel.GoBack());
         Assert.False(viewModel.ShowLibraryMenu);
 
-        viewModel.ToggleSortMenuCommand.Execute(parameter: null);
-        Assert.True(viewModel.ShowSortMenu);
+        viewModel.ToggleFilterSheetCommand.Execute(parameter: null);
+        Assert.True(viewModel.ShowFilterSheet);
         Assert.True(viewModel.GoBack());
-        Assert.False(viewModel.ShowSortMenu);
+        Assert.False(viewModel.ShowFilterSheet);
 
         viewModel.ToggleSavedSearchCommand.Execute(parameter: null);
         viewModel.SearchQuery = "Dune";
@@ -941,28 +943,6 @@ public sealed class LibraryViewModelTests : IDisposable
         Assert.True(viewModel.ShowDetails);
         Assert.Equal("Dune", viewModel.SelectedTitle);
         Assert.False(viewModel.ShowSnackbar);
-    }
-
-    [Fact]
-    public void TheLibraryRemembersTheCoverGrid()
-    {
-        (LibraryViewModel viewModel, string path) = OpenAtPath();
-        Add(viewModel, "Dune", "Frank Herbert");
-        Assert.False(viewModel.ShowGrid);
-        Assert.Equal("Show covers", viewModel.ViewLabel);
-        Assert.True(viewModel.ShowBookList);
-        Assert.False(viewModel.ShowBookGrid);
-
-        viewModel.ToggleGridCommand.Execute(parameter: null);
-
-        Assert.True(viewModel.ShowGrid);
-        Assert.Equal("Show list", viewModel.ViewLabel);
-        Assert.Equal("grid", File.ReadAllText(path + ".view"));
-        Assert.False(viewModel.ShowBookList);
-        Assert.True(viewModel.ShowBookGrid);
-        LibraryViewModel reopened = LibraryViewModel.Open(new FileBookStore(path));
-        Assert.True(reopened.ShowGrid);
-        Assert.True(reopened.ShowBookGrid);
     }
 
     private static string[] Titles(LibraryViewModel viewModel)

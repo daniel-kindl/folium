@@ -24,8 +24,8 @@ public sealed class LibraryBookActivationTests
             window.Show();
             window.UpdateLayout();
 
-            ItemsControl list = view.FindControl<ItemsControl>("LibraryBooksList")!;
-            Button row = list.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("folium-row"));
+            ItemsControl list = view.Named<ItemsControl>("LibraryBooksList");
+            Button row = list.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("folium-spine"));
             Assert.True(row.IsEffectivelyVisible);
             Assert.Equal(book.Id, row.CommandParameter);
             row.Command!.Execute(row.CommandParameter);

@@ -27,9 +27,9 @@ public sealed class PersonalLibrary
         _shelves = SortShelves(snapshot.Shelves);
     }
 
-    internal static PersonalLibrary Restore(IBookStore store, LibrarySnapshot snapshot)
+    internal static PersonalLibrary Restore(IBookStore store, LibrarySnapshot snapshot, TimeProvider? clock = null)
     {
-        PersonalLibrary restored = new(store, snapshot, clock: null);
+        PersonalLibrary restored = new(store, snapshot, clock);
         store.Replace(restored.Snapshot());
         return restored;
     }

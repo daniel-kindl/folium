@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using Folium.Books;
 using Folium.Storage;
+using Folium.ViewModels;
 
 namespace Folium.Tests;
 
@@ -49,6 +50,31 @@ public sealed class ReadingStorageTests : IDisposable
         Assert.Equal(3, Version(backup));
         using JsonDocument document = JsonDocument.Parse(backup);
         Assert.Equal(clock.GetUtcNow(), document.RootElement.GetProperty("exportedAt").GetDateTimeOffset());
+    }
+
+    [Fact]
+    public void ASpineKeepsItsColourAfterARestartAnEditAndARestore()
+    {
+        Book[] books = [.. Enumerable.Range(1, 20).Select(_ => new Book(Guid.NewGuid(), "Dune", "Frank Herbert"))];
+        string[] colours = Colours(books);
+        new FileBookStore(LibraryPath).Replace(new(books, []));
+        IReadOnlyList<Book> reopened = new FileBookStore(LibraryPath).Read().Books;
+        Assert.Equal(colours, Colours(reopened), StringComparer.Ordinal);
+
+        Book[] edited = [.. reopened.Select(book => book with { Title = "Duna", Status = ReadingStatus.Finished, PageCount = 300 })];
+        new FileBookStore(LibraryPath).Replace(new(edited, []));
+        Assert.Equal(colours, Colours(new FileBookStore(LibraryPath).Read().Books), StringComparer.Ordinal);
+
+        string backup = LibraryBackup.ExportSnapshot(new FileBookStore(LibraryPath).Read());
+        new FileBookStore(LibraryPath).Replace(new([], []));
+        new FileBookStore(LibraryPath).Replace(LibraryBackup.ReadSnapshot(backup));
+
+        Assert.Equal(colours, Colours(new FileBookStore(LibraryPath).Read().Books), StringComparer.Ordinal);
+    }
+
+    private static string[] Colours(IEnumerable<Book> books)
+    {
+        return [.. books.Select(book => BookRow.Create(book, status: "", shelves: null).Colour)];
     }
 
     [Fact]

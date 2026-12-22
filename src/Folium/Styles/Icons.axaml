@@ -132,12 +132,11 @@
             <StreamGeometry>m15 15-3-3-3 3</StreamGeometry>
         </GeometryGroup.Children>
     </GeometryGroup>
-    <GeometryGroup x:Key="FoliumViewGridIcon">
+    <GeometryGroup x:Key="FoliumStatsIcon">
         <GeometryGroup.Children>
-            <StreamGeometry>M4.0,3.0 H9.0 A1.0,1.0 0 0 1 10.0,4.0 V9.0 A1.0,1.0 0 0 1 9.0,10.0 H4.0 A1.0,1.0 0 0 1 3.0,9.0 V4.0 A1.0,1.0 0 0 1 4.0,3.0 Z</StreamGeometry>
-            <StreamGeometry>M15.0,3.0 H20.0 A1.0,1.0 0 0 1 21.0,4.0 V9.0 A1.0,1.0 0 0 1 20.0,10.0 H15.0 A1.0,1.0 0 0 1 14.0,9.0 V4.0 A1.0,1.0 0 0 1 15.0,3.0 Z</StreamGeometry>
-            <StreamGeometry>M15.0,14.0 H20.0 A1.0,1.0 0 0 1 21.0,15.0 V20.0 A1.0,1.0 0 0 1 20.0,21.0 H15.0 A1.0,1.0 0 0 1 14.0,20.0 V15.0 A1.0,1.0 0 0 1 15.0,14.0 Z</StreamGeometry>
-            <StreamGeometry>M4.0,14.0 H9.0 A1.0,1.0 0 0 1 10.0,15.0 V20.0 A1.0,1.0 0 0 1 9.0,21.0 H4.0 A1.0,1.0 0 0 1 3.0,20.0 V15.0 A1.0,1.0 0 0 1 4.0,14.0 Z</StreamGeometry>
+            <StreamGeometry>M5 21v-6</StreamGeometry>
+            <StreamGeometry>M12 21V3</StreamGeometry>
+            <StreamGeometry>M19 21V9</StreamGeometry>
         </GeometryGroup.Children>
     </GeometryGroup>
     <GeometryGroup x:Key="FoliumViewListIcon">
@@ -150,12 +149,9 @@
             <StreamGeometry>M8 19h13</StreamGeometry>
         </GeometryGroup.Children>
     </GeometryGroup>
-    <GeometryGroup x:Key="FoliumSortIcon">
+    <GeometryGroup x:Key="FoliumLessIcon">
         <GeometryGroup.Children>
-            <StreamGeometry>m21 16-4 4-4-4</StreamGeometry>
-            <StreamGeometry>M17 20V4</StreamGeometry>
-            <StreamGeometry>m3 8 4-4 4 4</StreamGeometry>
-            <StreamGeometry>M7 4v16</StreamGeometry>
+            <StreamGeometry>M5 12h14</StreamGeometry>
         </GeometryGroup.Children>
     </GeometryGroup>
     <GeometryGroup x:Key="FoliumClearIcon">

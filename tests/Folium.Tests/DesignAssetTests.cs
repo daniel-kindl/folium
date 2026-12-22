@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Avalonia;
@@ -12,18 +13,20 @@ namespace Folium.Tests;
 [Collection("Avalonia UI")]
 public sealed class DesignAssetTests
 {
-    private static readonly string[] FontFaces = ["Regular", "Medium", "SemiBold"];
-    private static readonly string[] Icons = ["FoliumLibraryIcon", "FoliumBookIcon", "FoliumAddIcon", "FoliumEditIcon", "FoliumDeleteIcon", "FoliumSearchIcon", "FoliumToReadIcon", "FoliumReadingIcon", "FoliumReadIcon", "FoliumTimeIcon", "FoliumErrorIcon", "FoliumBackIcon", "FoliumOverflowIcon", "FoliumEmptyIcon", "FoliumOnlineIcon", "FoliumOfflineIcon", "FoliumRetryIcon", "FoliumExportBackupIcon", "FoliumRestoreBackupIcon", "FoliumViewGridIcon", "FoliumViewListIcon", "FoliumSortIcon", "FoliumClearIcon", "FoliumCheckIcon", "FoliumExpandIcon"];
+    private const string CZECH = "Příliš žluťoučký kůň úpěl ďábelské ódy";
+    private const string OTHER_SCRIPTS = "ΩμέγαКнига";
+    private static readonly string[] FontFaces = ["AtkinsonHyperlegibleNext-Regular", "AtkinsonHyperlegibleNext-SemiBold", "BricolageGrotesque-Bold", "NotoSans-Regular", "NotoSans-SemiBold"];
+    private static readonly string[] Icons = ["FoliumLibraryIcon", "FoliumBookIcon", "FoliumAddIcon", "FoliumEditIcon", "FoliumDeleteIcon", "FoliumSearchIcon", "FoliumToReadIcon", "FoliumReadingIcon", "FoliumReadIcon", "FoliumTimeIcon", "FoliumErrorIcon", "FoliumBackIcon", "FoliumOverflowIcon", "FoliumEmptyIcon", "FoliumOnlineIcon", "FoliumOfflineIcon", "FoliumRetryIcon", "FoliumExportBackupIcon", "FoliumRestoreBackupIcon", "FoliumStatsIcon", "FoliumViewListIcon", "FoliumLessIcon", "FoliumClearIcon", "FoliumCheckIcon", "FoliumExpandIcon"];
 
     [Fact]
-    public async Task AppEmbedsNotoSansFacesAndLucideGeometry()
+    public async Task AppEmbedsFontFacesAndLucideGeometry()
     {
         await using HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
         await session.Dispatch(() =>
         {
             foreach (string face in FontFaces)
             {
-                using Stream font = AssetLoader.Open(new Uri($"avares://Folium/Assets/Fonts/NotoSans-{face}.ttf"));
+                using Stream font = AssetLoader.Open(new Uri($"avares://Folium/Assets/Fonts/{face}.ttf"));
                 Assert.True(font.Length > 0);
             }
 
@@ -34,11 +37,15 @@ public sealed class DesignAssetTests
             }
 
             TextBlock text = new() { Text = "Folium" };
-            Window window = new() { Content = text, Width = 160, Height = 64 };
+            TextBlock heading = new() { Text = "Folium", Classes = { "folium-title" } };
+            Window window = new() { Content = new StackPanel { Children = { text, heading } }, Width = 160, Height = 96 };
             window.Show();
             window.UpdateLayout();
-            Assert.Contains("Noto Sans", text.FontFamily!.ToString(), StringComparison.Ordinal);
-            AssertNotoSansCzechGlyphs(text.FontFamily!);
+            AssertGlyphs(text.FontFamily, FontWeight.Normal, "Atkinson Hyperlegible Next", CZECH);
+            AssertGlyphs(text.FontFamily, FontWeight.SemiBold, "Atkinson Hyperlegible Next", CZECH);
+            AssertGlyphs(heading.FontFamily, FontWeight.Bold, "Bricolage Grotesque", CZECH);
+            AssertFallback(text.FontFamily, FontWeight.Normal);
+            AssertFallback(heading.FontFamily, FontWeight.Bold);
             window.Close();
         }, TestContext.Current.CancellationToken);
     }
@@ -79,18 +86,25 @@ public sealed class DesignAssetTests
         throw new DirectoryNotFoundException("The repository root was not found from the test output directory.");
     }
 
-    private static void AssertNotoSansCzechGlyphs(FontFamily family)
+    private static void AssertGlyphs(FontFamily family, FontWeight weight, string name, string text)
     {
-        foreach (FontWeight weight in new[] { FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold })
+        Assert.True(FontManager.Current.TryGetGlyphTypeface(new Typeface(family, FontStyle.Normal, weight), out GlyphTypeface? typeface));
+        Assert.Contains(name, typeface.FamilyName, StringComparison.Ordinal);
+        Assert.Equal(weight, typeface.Weight);
+        foreach (int codepoint in text)
         {
-            Typeface typeface = new(family, FontStyle.Normal, weight, FontStretch.Normal);
-            bool found = FontManager.Current.TryGetGlyphTypeface(typeface, out GlyphTypeface? glyphTypeface);
-            Assert.True(found);
-            GlyphTypeface resolved = Assert.IsType<GlyphTypeface>(glyphTypeface);
-            foreach (int codepoint in "Příliš žluťoučký kůň úpěl ďábelské ódy Ωμέγα Книга")
-            {
-                Assert.True(resolved.CharacterToGlyphMap.TryGetGlyph(codepoint, out _), $"U+{codepoint:X4} at weight {weight}");
-            }
+            Assert.True(typeface.CharacterToGlyphMap.TryGetGlyph(codepoint, out _), $"U+{codepoint:X4} in {name}");
+        }
+    }
+
+    private static void AssertFallback(FontFamily family, FontWeight weight)
+    {
+        foreach (int codepoint in OTHER_SCRIPTS)
+        {
+            Assert.True(FontManager.Current.TryMatchCharacter(codepoint, FontStyle.Normal, weight, FontStretch.Normal, family, CultureInfo.InvariantCulture, out Typeface match));
+            Assert.True(FontManager.Current.TryGetGlyphTypeface(match, out GlyphTypeface? typeface));
+            Assert.Contains("Noto Sans", typeface.FamilyName, StringComparison.Ordinal);
+            Assert.True(typeface.CharacterToGlyphMap.TryGetGlyph(codepoint, out _), $"U+{codepoint:X4}");
         }
     }
 }

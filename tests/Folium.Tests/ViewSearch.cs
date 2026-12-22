@@ -1,0 +1,74 @@
+using Avalonia;
+using Avalonia.Automation.Peers;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.VisualTree;
+using Folium.Views;
+
+namespace Folium.Tests;
+
+/// <summary>Finds controls in every screen of a view. Each screen has its own name scope, so FindControl sees only one.</summary>
+internal static class ViewSearch
+{
+    public static T Named<T>(this Control root, string name) where T : Control
+    {
+        return root.GetVisualDescendants().OfType<T>().Single(control => string.Equals(control.Name, name, StringComparison.Ordinal));
+    }
+
+    public static Button VisibleButton(this Control root, string accessibleName)
+    {
+        return root.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible
+            && string.Equals(ControlAutomationPeer.CreatePeerForElement(button).GetName(), accessibleName, StringComparison.Ordinal));
+    }
+
+    /// <summary>The pairs of buttons in one scroll area that are closer than 8 units. Stacked spines have their own rule.</summary>
+    /// <param name="root">The view to search.</param>
+    public static string[] CrowdedButtons(this Control root)
+    {
+        (Button Button, Rect Bounds)[] targets = [.. root.GetVisualDescendants().OfType<Button>()
+            .Where(button => button.IsEffectivelyVisible && button is { Content: not null, IsHitTestVisible: true } and not RepeatButton
+                && !button.Classes.Contains("folium-spine") && !button.Classes.Contains("folium-spine-icon"))
+            .Select(button => (button, new Rect(button.TranslatePoint(default, root)!.Value, button.Bounds.Size)))];
+        return [.. targets.SelectMany((first, index) => targets.Skip(index + 1)
+            .Where(second => ReferenceEquals(first.Button.FindAncestorOfType<ScaledView>(), second.Button.FindAncestorOfType<ScaledView>())
+                && ReferenceEquals(first.Button.FindAncestorOfType<ScrollViewer>(), second.Button.FindAncestorOfType<ScrollViewer>())
+                && first.Bounds.Inflate(7.5).Intersects(second.Bounds))
+            .Select(second => $"{Name(first.Button)} {first.Bounds} - {Name(second.Button)} {second.Bounds}"))];
+    }
+
+    /// <summary>The buttons that are smaller than 48 x 48 units.</summary>
+    /// <param name="root">The view to search.</param>
+    public static string[] SmallButtons(this Control root)
+    {
+        return [.. root.GetVisualDescendants().OfType<Button>()
+            .Where(button => button.IsEffectivelyVisible && button is not RepeatButton && button.Bounds is not { Width: >= 48, Height: >= 48 })
+            .Select(button => $"{Name(button)} {button.Bounds}")];
+    }
+
+    /// <summary>The texts that end in an ellipsis.</summary>
+    /// <param name="root">The view to search.</param>
+    public static string[] CutText(this Control root)
+    {
+        return [.. root.GetVisualDescendants().OfType<TextBlock>()
+            .Where(text => text.IsEffectivelyVisible && text.TextLayout.TextLines.Any(line => line.HasCollapsed)).Select(text => text.Text ?? "")];
+    }
+
+    private static string? Name(Button button)
+    {
+        return ControlAutomationPeer.CreatePeerForElement(button).GetName();
+    }
+
+    public static string[] VisibleText(this Control root)
+    {
+        return [.. root.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible && text.Text?.Length > 0).Select(text => text.Text!)];
+    }
+
+    public static void Activate(this Button button)
+    {
+        Assert.True(button.Focus());
+        TopLevel top = TopLevel.GetTopLevel(button)!;
+        top.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        top.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None);
+    }
+}
