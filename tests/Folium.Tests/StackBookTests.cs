@@ -84,6 +84,32 @@ public sealed class StackBookTests
         }, scale, finished);
     }
 
+    [Theory]
+    [InlineData(ReadingStatus.Reading, "Started, 2 December 2026", "Today", "Started, 22 December 2026")]
+    [InlineData(ReadingStatus.Reading, "Started, 2 December 2026", "I don’t know", "Started, Unknown")]
+    [InlineData(ReadingStatus.Finished, "Started, 2 December 2026", "Only the year", "Started, 2026")]
+    [InlineData(ReadingStatus.Finished, "Started, 2 December 2026", "I don’t know", "Started, Unknown")]
+    [InlineData(ReadingStatus.Finished, "Finished, 20 December 2026", "Today", "Finished, 22 December 2026")]
+    [InlineData(ReadingStatus.Finished, "Finished, 20 December 2026", "I don’t know", "Finished, Unknown")]
+    public async Task EachAllowedDateCanBeEditedAndCleared(ReadingStatus status, string date, string answer, string expected)
+    {
+        Book book = status == ReadingStatus.Reading
+            ? Reading
+            : Reading with { Status = status, Progress = null, FinishedOn = ReadingDate.ForDay(new DateOnly(2026, 12, 20)) };
+
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.OpenCommand.Execute(BookId);
+            screen.Update();
+
+            screen.Press(date);
+            screen.Press(answer);
+            screen.Press("Save date");
+
+            _ = screen.View.VisibleButton(expected);
+        }, scale: 1, book);
+    }
+
     [Fact]
     public async Task TheDatePickerNamesItsButtons()
     {

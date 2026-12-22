@@ -37,6 +37,15 @@ internal static class ViewSearch
             .Select(second => $"{Name(first.Button)} {first.Bounds} - {Name(second.Button)} {second.Bounds}"))];
     }
 
+    /// <summary>The buttons that are smaller than 48 x 48 units.</summary>
+    /// <param name="root">The view to search.</param>
+    public static string[] SmallButtons(this Control root)
+    {
+        return [.. root.GetVisualDescendants().OfType<Button>()
+            .Where(button => button.IsEffectivelyVisible && button is not RepeatButton && button.Bounds is not { Width: >= 48, Height: >= 48 })
+            .Select(button => $"{Name(button)} {button.Bounds}")];
+    }
+
     /// <summary>The texts that end in an ellipsis.</summary>
     /// <param name="root">The view to search.</param>
     public static string[] CutText(this Control root)

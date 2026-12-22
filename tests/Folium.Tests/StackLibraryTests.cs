@@ -10,6 +10,7 @@ namespace Folium.Tests;
 public sealed class StackLibraryTests
 {
     private const string LONG_SHELF = "Books about the sea and everything in it";
+    private static readonly string[] MarkedTabs = ["Library", "Stats"];
     private static readonly string[] Tabs = ["Library", "Find or add", "Stats"];
     private static readonly Book Dune = new(Guid.NewGuid(), "Dune", "Frank Herbert", ReadingStatus.Reading) { PageCount = 600, Progress = 150 };
     private static readonly Book Emma = new(Guid.NewGuid(), "Emma", "Jane Austen", ReadingStatus.Finished) { PageCount = 450 };
@@ -122,8 +123,9 @@ public sealed class StackLibraryTests
 
     [Theory]
     [InlineData(1)]
+    [InlineData(1.5)]
     [InlineData(2)]
-    public async Task ButtonsHaveSpaceBetweenThemOnEveryNewScreenAndMessage(double scale)
+    public async Task EveryNewScreenAndMessageFitsTheScreen(double scale)
     {
         await StackScreen.ShowAsync(screen =>
         {
@@ -135,20 +137,21 @@ public sealed class StackLibraryTests
             screen.Update();
             Assert.True(library.ShowSnackbar && library.Reading!.HasUndo);
             _ = screen.View.VisibleButton("Undo");
-            Assert.Empty(screen.View.CrowdedButtons());
+            AssertFits(screen);
 
             library.ChangeStatus(Dune.Id, ReadingStatus.Reading);
             Action[] steps =
             [
                 () => library.ShowAddSheetCommand.Execute(parameter: null), () => library.GoBack(),
                 () => library.ShowStatsCommand.Execute(parameter: null), () => library.OpenCommand.Execute(Dune.Id),
-                () => library.Reading.OpenPage(Dune.Id), () => library.Reading.OpenLength(Dune.Id),
+                () => library.Reading.OpenPage(Dune.Id), () => library.Reading.OpenLength(Dune.Id), () => library.Reading.EditStart(Dune.Id),
+                () => library.Reading.Date!.Choose(DateChoice.Day), () => library.Reading.Date!.Choose(DateChoice.Year),
             ];
             Assert.All(steps, step =>
             {
                 step();
                 screen.Update();
-                Assert.Empty(screen.View.CrowdedButtons());
+                AssertFits(screen);
             });
         }, scale, Dune);
     }
@@ -172,6 +175,32 @@ public sealed class StackLibraryTests
     }
 
     [Fact]
+    public async Task ANormalSpineChangesItsStatusAndOffersUndo()
+    {
+        Book finished = Emma with { FinishedOn = ReadingDate.ForYear(2026) };
+
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Press("Finished");
+            screen.Choose("To read");
+            Assert.Equal(["Emma, Jane Austen, To read"], Spines(screen.View.Named<ItemsControl>("LibraryBooksList")), StringComparer.Ordinal);
+
+            screen.Press("Undo");
+
+            Assert.Equal(finished, Assert.Single(screen.Library.Books));
+        }, scale: 1, finished);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.5)]
+    [InlineData(2)]
+    public async Task TheEmptyLibraryFitsTheScreen(double scale)
+    {
+        await StackScreen.ShowAsync(AssertFits, scale);
+    }
+
+    [Fact]
     public async Task FinishingFromASpineAsksForTheDateAndOffersUndo()
     {
         await StackScreen.ShowAsync(screen =>
@@ -192,6 +221,22 @@ public sealed class StackLibraryTests
         }, scale: 1, Dune, Emma);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.5)]
+    [InlineData(2)]
+    public async Task TheOpenTabHasAMarkerAndNotOnlyAColour(double scale)
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            Assert.Equal([true, false], TabMarkers(screen));
+
+            screen.Press("Stats");
+
+            Assert.Equal([false, true], TabMarkers(screen));
+        }, scale, Dune);
+    }
+
     [Fact]
     public async Task FindOrAddOpensFromTheStatsTab()
     {
@@ -207,6 +252,20 @@ public sealed class StackLibraryTests
             Assert.False(screen.Library.ShowAddSheet);
             Assert.True(screen.Library.ShowSavedSearch);
         }, scale: 1, Dune);
+    }
+
+    private static void AssertFits(StackScreen screen)
+    {
+        Assert.Empty(screen.View.CrowdedButtons());
+        Assert.Empty(screen.View.SmallButtons());
+        Assert.Empty(screen.View.CutText());
+        Assert.Empty(OutsideTheScreen(screen));
+    }
+
+    private static bool[] TabMarkers(StackScreen screen)
+    {
+        return [.. MarkedTabs.Select(tab => screen.View.VisibleButton(tab).GetVisualDescendants().OfType<Border>()
+            .Any(border => border.Classes.Contains("folium-tab-marker") && border is { IsEffectivelyVisible: true, Opacity: 1, Bounds: { Width: > 0, Height: > 0 } }))];
     }
 
     private static string[] OutsideTheScreen(StackScreen screen)

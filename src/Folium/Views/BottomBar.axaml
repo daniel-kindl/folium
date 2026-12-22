@@ -37,6 +37,7 @@
                 <StackPanel Spacing="2" HorizontalAlignment="Center">
                     <Path Data="{StaticResource FoliumLibraryIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
                     <TextBlock Text="Library" Classes="folium-label-small folium-when-normal" HorizontalAlignment="Center" />
+                    <Border Classes="folium-tab-marker" />
                 </StackPanel>
             </Button>
             <Button x:Name="FindOrAddButton" Grid.Column="1" Command="{Binding FindOrAddCommand}" Classes="folium-find" AutomationProperties.Name="Find or add">
@@ -53,6 +54,7 @@
                 <StackPanel Spacing="2" HorizontalAlignment="Center">
                     <Path Data="{StaticResource FoliumStatsIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
                     <TextBlock Text="Stats" Classes="folium-label-small folium-when-normal" HorizontalAlignment="Center" />
+                    <Border Classes="folium-tab-marker" />
                 </StackPanel>
             </Button>
         </Grid>
