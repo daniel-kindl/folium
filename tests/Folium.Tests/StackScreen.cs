@@ -91,6 +91,18 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
         window.UpdateLayout();
     }
 
+    /// <summary>Types over the text of a field, as the keyboard does.</summary>
+    /// <param name="field">The name of the field.</param>
+    /// <param name="text">The text to type.</param>
+    public void Type(string field, string text)
+    {
+        TextBox box = View.Named<TextBox>(field);
+        Assert.True(box.Focus());
+        box.SelectAll();
+        window.KeyTextInput(text);
+        window.UpdateLayout();
+    }
+
     public void Update()
     {
         window.UpdateLayout();

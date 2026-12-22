@@ -41,7 +41,7 @@
                             <Button ContentTemplate="{StaticResource FilterSegmentContent}" Content="I don’t know" Classes="folium-segment folium-chip" Classes.folium-primary="{Binding Date.Choice, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:DateChoice.Unknown}}" Command="{Binding ChooseDateCommand}" CommandParameter="{x:Static vm:DateChoice.Unknown}" />
                         </WrapPanel>
                         <DatePicker SelectedDate="{Binding Date.PickedDay, Mode=TwoWay}" IsVisible="{Binding Date.AsksForDay}" HorizontalAlignment="Stretch" MinHeight="48" AutomationProperties.Name="Date" />
-                        <TextBox x:Name="YearInput" Text="{Binding Date.YearText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsVisible="{Binding Date.AsksForYear}" MaxLength="4" TextInputOptions.ContentType="Digits" AutomationProperties.Name="Year" />
+                        <TextBox x:Name="YearInput" Text="{Binding Date.YearText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsVisible="{Binding Date.AsksForYear}" TextInputOptions.ContentType="Digits" AutomationProperties.Name="Year" />
                         <TextBlock Text="{Binding Date.Error}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding Date.Error, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.Name="{Binding Date.Error}" AutomationProperties.LiveSetting="Assertive" />
                         <TextBlock Text="{Binding SaveError}"
                            Classes="folium-error"
@@ -66,7 +66,7 @@
                             <Button Command="{Binding StepBackCommand}" MinWidth="50" Padding="0" VerticalAlignment="Center" AutomationProperties.Name="One less">
                                 <Path Data="{StaticResource FoliumLessIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
                             </Button>
-                            <TextBox x:Name="PageInput" Grid.Column="1" Classes="folium-number" Text="{Binding Page.ValueText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" TextInputOptions.ContentType="Digits" AutomationProperties.Name="{Binding Page.Title}" />
+                            <TextBox x:Name="PageInput" Grid.Column="1" Classes="folium-number" Text="{Binding Page.ValueText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextInputOptions.ContentType="Digits" AutomationProperties.Name="{Binding Page.Title}" />
                             <Button Grid.Column="2" Command="{Binding StepForwardCommand}" MinWidth="50" Padding="0" VerticalAlignment="Center" AutomationProperties.Name="One more">
                                 <Path Data="{StaticResource FoliumAddIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
                             </Button>
@@ -98,7 +98,7 @@
                 <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
                         <TextBlock Text="How many pages?" Classes="folium-section" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
-                        <TextBox x:Name="LengthInput" Classes="folium-number" Text="{Binding Length.ValueText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" TextInputOptions.ContentType="Digits" AutomationProperties.Name="Pages" />
+                        <TextBox x:Name="LengthInput" Classes="folium-number" Text="{Binding Length.ValueText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextInputOptions.ContentType="Digits" AutomationProperties.Name="Pages" />
                         <TextBlock Text="{Binding Length.Error}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding Length.Error, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.Name="{Binding Length.Error}" AutomationProperties.LiveSetting="Assertive" />
                         <TextBlock Text="{Binding SaveError}"
                            Classes="folium-error"

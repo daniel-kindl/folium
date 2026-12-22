@@ -211,6 +211,30 @@ public sealed class StackBookTests
         Assert.False(library.Reading.HasUndo);
     }
 
+    [Theory]
+    [InlineData("Pages, 600", "LengthInput", "100000", "Save pages")]
+    [InlineData("Update page", "PageInput", "100000", "Save page")]
+    [InlineData("Started, 2 December 2026", "YearInput", "20261", "Save date")]
+    public async Task ATypedNumberThatIsTooLongIsRejectedAndNotShortened(string open, string field, string typed, string save)
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.OpenCommand.Execute(BookId);
+            screen.Update();
+            Book before = Assert.Single(screen.Library.Books);
+            screen.Press(open);
+            screen.Library.Reading!.ChooseDateCommand.Execute(DateChoice.Year);
+            screen.Update();
+
+            screen.Type(field, typed);
+            screen.Press(save);
+
+            Assert.Equal(typed, screen.View.Named<TextBox>(field).Text);
+            Assert.True(screen.Library.Reading.HasSheet);
+            Assert.Equal(before, Assert.Single(screen.Library.Books));
+        }, scale: 1, Reading);
+    }
+
     [Fact]
     public void BackClosesTheQuestionBeforeTheBook()
     {
