@@ -10,6 +10,7 @@ namespace Folium.Tests;
 [Collection("Avalonia UI")]
 public sealed class StackBookTests
 {
+    private static readonly string[] PickerButtons = ["Use this date", "Cancel"];
     private static readonly Guid BookId = Guid.NewGuid();
     private static readonly Book Reading = new(BookId, "Dune", "Frank Herbert", ReadingStatus.Reading)
     {
@@ -81,6 +82,22 @@ public sealed class StackBookTests
             _ = screen.View.VisibleButton("Finished, 21 December 2026");
             _ = screen.View.VisibleButton("Started, Unknown");
         }, scale, finished);
+    }
+
+    [Fact]
+    public async Task TheDatePickerNamesItsButtons()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.OpenCommand.Execute(BookId);
+            screen.Update();
+            screen.Press("Started, 2 December 2026");
+            screen.Press("Pick a date");
+
+            string?[] names = screen.OpenPicker(screen.View.GetVisualDescendants().OfType<DatePicker>().Single());
+
+            Assert.Equal(PickerButtons, names, StringComparer.Ordinal);
+        }, scale: 1, Reading);
     }
 
     [Fact]

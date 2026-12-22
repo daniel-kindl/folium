@@ -28,6 +28,10 @@
             <SolidColorBrush x:Key="FoliumInversePrimaryBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="FoliumScrimBrush" Color="#000000" />
             <SolidColorBrush x:Key="FoliumDialogBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="DatePickerFlyoutPresenterBackground" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="DatePickerFlyoutPresenterBorderBrush" Color="#CDD4DC" />
+            <SolidColorBrush x:Key="DatePickerFlyoutPresenterSpacerFill" Color="#CDD4DC" />
+            <SolidColorBrush x:Key="DatePickerFlyoutPresenterHighlightFill" Color="#D3DAE2" />
             <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#141A25" />
             <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="#FFFFFF" />
             <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#141A25" />
@@ -76,6 +80,10 @@
             <SolidColorBrush x:Key="FoliumInversePrimaryBrush" Color="#141A25" />
             <SolidColorBrush x:Key="FoliumScrimBrush" Color="#000000" />
             <SolidColorBrush x:Key="FoliumDialogBorderBrush" Color="#A9B4C2" />
+            <SolidColorBrush x:Key="DatePickerFlyoutPresenterBackground" Color="#1B212B" />
+            <SolidColorBrush x:Key="DatePickerFlyoutPresenterBorderBrush" Color="#2C3440" />
+            <SolidColorBrush x:Key="DatePickerFlyoutPresenterSpacerFill" Color="#2C3440" />
+            <SolidColorBrush x:Key="DatePickerFlyoutPresenterHighlightFill" Color="#2C3440" />
             <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#EEF2F6" />
             <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="#1B212B" />
             <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#EEF2F6" />

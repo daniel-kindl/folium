@@ -206,6 +206,12 @@
     <Style Selector="DatePicker">
         <Setter Property="FontSize" Value="{DynamicResource FoliumBodyFontSize}" />
     </Style>
+    <Style Selector="DatePickerPresenter /template/ Button#PART_AcceptButton">
+        <Setter Property="AutomationProperties.Name" Value="Use this date" />
+    </Style>
+    <Style Selector="DatePickerPresenter /template/ Button#PART_DismissButton">
+        <Setter Property="AutomationProperties.Name" Value="Cancel" />
+    </Style>
     <Style Selector="DatePicker /template/ TextBlock">
         <Setter Property="Padding" Value="8,0" />
         <Setter Property="VerticalAlignment" Value="Center" />

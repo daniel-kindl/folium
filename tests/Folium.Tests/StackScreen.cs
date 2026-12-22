@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
@@ -67,6 +68,15 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
     public void Choose(string header)
     {
         Tap(window.GetVisualDescendants().OfType<MenuItem>().Single(item => Equals(item.Header, header)));
+    }
+
+    /// <summary>The accessible names of the buttons in the open date picker.</summary>
+    /// <param name="picker">The picker to open.</param>
+    public string?[] OpenPicker(DatePicker picker)
+    {
+        Tap(picker);
+        return [.. window.GetVisualDescendants().OfType<DatePickerPresenter>().Single().GetVisualDescendants().OfType<Button>()
+            .Where(button => button is not RepeatButton && button.IsEffectivelyVisible).Select(AutomationProperties.GetName)];
     }
 
     /// <summary>Presses with a pointer, so a layer in front of the control makes the test fail.</summary>
