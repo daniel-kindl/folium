@@ -25,8 +25,8 @@ internal static class LibraryQuery
             throw new ArgumentOutOfRangeException(nameof(sort), "The library sort value is not valid.");
         }
 
-        string[] words = BookText.FoldForSearch(query).Split(separator: null as char[], StringSplitOptions.RemoveEmptyEntries);
-        IEnumerable<Book> matching = books.Where(book => Matches(book, status, shelfId, words));
+        string foldedQuery = BookText.FoldForSearch(query.Trim());
+        IEnumerable<Book> matching = books.Where(book => Matches(book, status, shelfId, foldedQuery));
         return SortBooks(matching, sort);
     }
 
@@ -45,9 +45,9 @@ internal static class LibraryQuery
         return [.. sorted];
     }
 
-    private static bool Matches(Book book, ReadingStatus? status, Guid? shelfId, string[] words)
+    private static bool Matches(Book book, ReadingStatus? status, Guid? shelfId, string query)
     {
-        return MatchesStatus(book, status) && MatchesShelf(book, shelfId) && MatchesWords(book, words);
+        return MatchesStatus(book, status) && MatchesShelf(book, shelfId) && MatchesQuery(book, query);
     }
 
     private static bool MatchesStatus(Book book, ReadingStatus? status)
@@ -60,9 +60,9 @@ internal static class LibraryQuery
         return shelfId is null || book.ShelfIds.Contains(shelfId.Value);
     }
 
-    private static bool MatchesWords(Book book, string[] words)
+    private static bool MatchesQuery(Book book, string query)
     {
-        return Array.TrueForAll(words, word => Contains(book.Title, word) || Contains(book.Author, word));
+        return query.Length == 0 || Contains(book.Title, query) || Contains(book.Author, query);
     }
 
     private static string SortText(Book book, bool byTitle)
@@ -70,8 +70,8 @@ internal static class LibraryQuery
         return byTitle ? book.Title : book.Author;
     }
 
-    private static bool Contains(string value, string word)
+    private static bool Contains(string value, string query)
     {
-        return BookText.FoldForSearch(value).Contains(word, StringComparison.OrdinalIgnoreCase);
+        return BookText.FoldForSearch(value).Contains(query, StringComparison.OrdinalIgnoreCase);
     }
 }

@@ -65,7 +65,7 @@ The Library shows each book as a spine. Books you are reading come first. Their 
 
 A yearly goal is from 1 to 999 books. Set, change, or remove it for the year on the screen. **Add dates** lists the finished books without a finish date. Choose a year or an exact date for each one. Select a chosen year again to remove it.
 
-**Find or add** searches all saved books by title and author while you type, whatever the status and shelf filters are. Each word of the text must be in the title or the author. The comparison uses Unicode Form D normalization, removes combining marks, and ignores case. It sends nothing over the network until you choose **Search Open Library**. The status and shelf filters combine, and they stay active for the current session.
+**Find or add** searches all saved books by title and author while you type, whatever the status and shelf filters are. It trims the text, uses Unicode Form D normalization, removes combining marks, and compares without case. It sends nothing over the network until you choose **Search Open Library**. The status and shelf filters combine, and they stay active for the current session.
 
 The default order is title A-Z. Sort uses the same folded text, then the original text, then the local book ID in ascending order. You can also sort by title or author in either direction. Letters that do not decompose stay distinct. Examples are ß, ø, Æ, Ł, and the ﬁ ligature. Search and sorting run on the device and do not change saved records. The filter and sort control stays hidden when the library has no books.
 

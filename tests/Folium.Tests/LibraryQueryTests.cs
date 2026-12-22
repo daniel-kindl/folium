@@ -4,17 +4,6 @@ namespace Folium.Tests;
 
 public sealed class LibraryQueryTests
 {
-    [Theory]
-    [InlineData("piranesi clarke", true)]
-    [InlineData("Clarke  Susanna\tpira", true)]
-    [InlineData("piranesi le guin", false)]
-    public void EachWordMatchesTheTitleOrTheAuthor(string query, bool isFound)
-    {
-        Book book = new(Guid.NewGuid(), "Piranesi", "Susanna Clarke");
-
-        Assert.Equal(isFound ? 1 : 0, LibraryQuery.Apply([book], status: null, shelfId: null, query, sort: "title-asc").Count);
-    }
-
     [Fact]
     public void SearchUsesTitleAndAuthorAndFoldsCaseAndAccents()
     {
