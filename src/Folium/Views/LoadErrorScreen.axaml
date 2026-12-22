@@ -1,0 +1,22 @@
+<views:ScaledView xmlns="https://github.com/avaloniaui"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:conv="using:Avalonia.Data.Converters"
+                  xmlns:vm="using:Folium.ViewModels"
+                  xmlns:views="using:Folium.Views"
+                  x:Class="Folium.Views.LoadErrorScreen"
+                  x:DataType="vm:LibraryViewModel">
+    <ScrollViewer>
+        <StackPanel Margin="16,32,16,32" Spacing="{StaticResource FoliumSpacingMd}">
+            <Path Data="{StaticResource FoliumErrorIcon}" Classes="folium-icon" Stroke="{DynamicResource FoliumErrorBrush}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" HorizontalAlignment="Left" />
+            <TextBlock Text="Folium can’t open your library" Classes="folium-section" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
+            <TextBlock Text="{Binding LoadError}" TextWrapping="Wrap" />
+            <Button Click="RestoreBackupClick" Classes="folium-primary" AutomationProperties.Name="Choose a backup">
+                <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
+                    <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumRestoreBackupIcon}" Classes="folium-icon folium-icon-primary" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                    <TextBlock Text="Choose a backup" Classes="folium-label" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+            </Button>
+            <TextBlock Text="{Binding SaveError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.Name="{Binding SaveError}" AutomationProperties.LiveSetting="Assertive" />
+        </StackPanel>
+    </ScrollViewer>
+</views:ScaledView>

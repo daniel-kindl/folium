@@ -35,7 +35,16 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
     /// <param name="books">The saved books.</param>
     public static LibraryViewModel Open(IBookSearch? search, params Book[] books)
     {
-        return LibraryViewModel.Open(new MemoryStore(books), search, clock: new LocalClock(Now, TimeSpan.Zero));
+        return Open(search, updates: null, books);
+    }
+
+    /// <summary>Opens a library in memory with update controls.</summary>
+    /// <param name="search">The metadata provider.</param>
+    /// <param name="updates">The update controls.</param>
+    /// <param name="books">The saved books.</param>
+    public static LibraryViewModel Open(IBookSearch? search, UpdateViewModel? updates, params Book[] books)
+    {
+        return LibraryViewModel.Open(new MemoryStore(books), search, updates, clock: new LocalClock(Now, TimeSpan.Zero));
     }
 
     public static Task ShowAsync(Action<StackScreen> test, double scale, params Book[] books)
@@ -43,22 +52,34 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
         return ShowAsync(test, scale, search: null, books);
     }
 
-    public static async Task ShowAsync(Action<StackScreen> test, double scale, IBookSearch? search, params Book[] books)
+    public static Task ShowAsync(Action<StackScreen> test, double scale, IBookSearch? search, params Book[] books)
+    {
+        return ShowAsync(test, scale, Open(search, books));
+    }
+
+    /// <summary>Shows a library that is already open.</summary>
+    /// <param name="test">The test.</param>
+    /// <param name="scale">The text scale.</param>
+    /// <param name="library">The library to show.</param>
+    public static async Task ShowAsync(Action<StackScreen> test, double scale, LibraryViewModel library)
     {
         HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
         await using (session.ConfigureAwait(false))
         {
-            await session.Dispatch(() => Show(test, scale, search, books), TestContext.Current.CancellationToken).ConfigureAwait(false);
+            await session.Dispatch(() => Show(test, scale, library), TestContext.Current.CancellationToken).ConfigureAwait(false);
         }
     }
 
-    private static void Show(Action<StackScreen> test, double scale, IBookSearch? search, Book[] books)
+    /// <summary>Shows a library in the session that is running.</summary>
+    /// <param name="test">The test.</param>
+    /// <param name="scale">The text scale.</param>
+    /// <param name="library">The library to show.</param>
+    public static void Show(Action<StackScreen> test, double scale, LibraryViewModel library)
     {
         App app = Assert.IsType<App>(Application.Current);
         app.ApplySystemFontScale(scale);
         try
         {
-            LibraryViewModel library = Open(search, books);
             MainView view = new() { DataContext = library };
             Window window = new() { Content = view, Width = 360, Height = 800 };
             window.Show();
@@ -135,12 +156,13 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
         return new Rect(control.TranslatePoint(default, View)!.Value, control.Bounds.Size);
     }
 
-    /// <summary>Checks the size and the distance of the buttons, and that no text is cut or outside the screen.</summary>
+    /// <summary>Checks the size and the distance of the buttons, and that no text is cut, covered or outside the screen.</summary>
     public void AssertFits()
     {
         Assert.Empty(View.CrowdedButtons());
         Assert.Empty(View.SmallButtons());
         Assert.Empty(View.CutText());
+        Assert.Empty(View.OverlappingText());
         Assert.Empty(OutsideTheScreen());
     }
 

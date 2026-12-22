@@ -236,7 +236,7 @@ public sealed class LibraryViewModelTests : IDisposable
         Assert.True(viewModel.ShowLoadError);
         Assert.False(viewModel.ShowLibrary);
         Assert.False(viewModel.IsEmpty);
-        Assert.Equal("Folium could not open your library. The saved file is unchanged.", viewModel.LoadError);
+        Assert.Equal("A saved file is missing or damaged. Folium has not changed anything.", viewModel.LoadError);
         viewModel.AddByHandCommand.Execute(parameter: null);
         Assert.False(viewModel.ShowAddBook);
         Assert.False(viewModel.GoBack());
@@ -844,11 +844,6 @@ public sealed class LibraryViewModelTests : IDisposable
         LibraryViewModel viewModel = Open();
         Add(viewModel, "Dune", "Frank Herbert");
 
-        viewModel.ShowLibraryMenuCommand.Execute(parameter: null);
-        Assert.True(viewModel.ShowLibraryMenu);
-        Assert.True(viewModel.GoBack());
-        Assert.False(viewModel.ShowLibraryMenu);
-
         viewModel.ToggleFilterSheetCommand.Execute(parameter: null);
         Assert.True(viewModel.ShowFilterSheet);
         Assert.True(viewModel.GoBack());
@@ -903,29 +898,29 @@ public sealed class LibraryViewModelTests : IDisposable
     }
 
     [Fact]
-    public void BackClosesTheShelfPicker()
+    public void BackFromTheShelvesReturnsToTheLibrary()
     {
         LibraryViewModel viewModel = Open();
-        viewModel.ToggleShelfPickerCommand.Execute(parameter: null);
+        viewModel.ShowShelvesCommand.Execute(parameter: null);
 
-        Assert.True(viewModel.ShowShelfPicker);
+        Assert.True(viewModel.ShowShelves);
 
         Assert.True(viewModel.GoBack());
 
         Assert.True(viewModel.ShowLibrary);
-        Assert.False(viewModel.ShowShelfPicker);
+        Assert.False(viewModel.ShowShelves);
     }
 
     [Fact]
-    public void BackFromBackupReturnsToTheLibrary()
+    public void BackFromTheSettingsReturnsToTheLibrary()
     {
         LibraryViewModel viewModel = Open();
 
-        viewModel.ShowBackupCommand.Execute(parameter: null);
+        viewModel.ShowSettingsCommand.Execute(parameter: null);
 
-        Assert.True(viewModel.ShowBackup);
+        Assert.True(viewModel.ShowSettings);
         Assert.True(viewModel.GoBack());
-        Assert.False(viewModel.ShowBackup);
+        Assert.False(viewModel.ShowSettings);
         Assert.True(viewModel.ShowLibrary);
     }
 

@@ -74,6 +74,9 @@ public sealed class StatsViewModel : ObservableModel
     /// <summary>True when the year has a goal.</summary>
     public bool HasGoal => Goal is not null;
 
+    /// <summary>The goal of the shown year in the words of the settings.</summary>
+    public string GoalSetting => $"{(Goal is int goal ? LibraryText.CountNoun(goal) : "None")} in {YearText}";
+
     /// <summary>The distance to the goal. Empty without one.</summary>
     public string GoalText => Goal is int goal ? StatsText.Goal(_stats.Count, goal, IsPast) : "";
 
@@ -146,13 +149,14 @@ public sealed class StatsViewModel : ObservableModel
     {
         IReadOnlyList<Book> books = _library.Books;
         IReadOnlyList<int> years = YearStats.Years(books, _library.Goals, ThisYear);
-        Year = _selected is int selected && years.Contains(selected) ? selected : ThisYear;
+        _selected = _selected is int selected && years.Contains(selected) ? selected : null;
+        Year = _selected ?? ThisYear;
         Years = [.. years.Select(year => new YearChoice(year, year == Year))];
         _stats = YearStats.Create(books, Year);
         UndatedText = StatsText.Books(YearStats.Undated(books).Count, "finished book has no date", "finished books have no date");
         Dates?.Refresh();
         Raise(nameof(Year), nameof(YearText), nameof(Years), nameof(HasYears), nameof(HasBooks), nameof(CountText), nameof(CountLabel), nameof(EmptyText),
-            nameof(HasGoal), nameof(GoalText), nameof(GoalPercent), nameof(SetGoalLabel), nameof(HasMonths), nameof(Months), nameof(MonthsText), nameof(WithoutMonthText),
+            nameof(HasGoal), nameof(GoalSetting), nameof(GoalText), nameof(GoalPercent), nameof(SetGoalLabel), nameof(HasMonths), nameof(Months), nameof(MonthsText), nameof(WithoutMonthText),
             nameof(HasPages), nameof(PagesText), nameof(LongestTitle), nameof(LongestLabel), nameof(WithoutPagesText), nameof(UndatedText));
     }
 

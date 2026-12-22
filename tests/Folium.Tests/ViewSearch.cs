@@ -67,6 +67,18 @@ internal static class ViewSearch
             .Where(text => text.IsEffectivelyVisible && text.TextLayout.TextLines.Any(line => line.HasCollapsed)).Select(text => text.Text ?? "")];
     }
 
+    /// <summary>The texts of one panel that are drawn over each other.</summary>
+    /// <param name="root">The view to search.</param>
+    public static string[] OverlappingText(this Control root)
+    {
+        return [.. root.GetVisualDescendants().OfType<Panel>().Where(panel => panel.IsEffectivelyVisible).SelectMany(panel =>
+        {
+            TextBlock[] texts = [.. panel.Children.OfType<TextBlock>().Where(text => text.IsVisible && text.Text?.Length > 0)];
+            return texts.SelectMany((first, index) => texts.Skip(index + 1).Where(second => first.Bounds.Deflate(1).Intersects(second.Bounds.Deflate(1)))
+                .Select(second => $"{first.Text} - {second.Text}"));
+        })];
+    }
+
     private static string? Name(Button button)
     {
         return ControlAutomationPeer.CreatePeerForElement(button).GetName();

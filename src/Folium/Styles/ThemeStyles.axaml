@@ -525,6 +525,11 @@
         <Setter Property="Opacity" Value="0.7" />
     </Style>
     <!-- One line of the book screen: a name, a value and the way to change it. -->
+    <Style Selector="ToggleSwitch">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="MinHeight" Value="48" />
+        <Setter Property="MinWidth" Value="48" />
+    </Style>
     <Style Selector="Button.folium-detail">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="{DynamicResource FoliumDividerBrush}" />
@@ -534,5 +539,16 @@
         <Setter Property="Margin" Value="0,0,0,8" />
         <Setter Property="MinHeight" Value="48" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="TextBlock.folium-detail-value">
+        <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="UserControl:large TextBlock.folium-detail-value">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+    <Style Selector="UserControl:large TextBlock.folium-detail-name">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
     </Style>
 </Styles>

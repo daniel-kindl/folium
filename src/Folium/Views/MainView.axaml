@@ -36,6 +36,12 @@
         <Panel Grid.Row="1" IsVisible="{Binding ShowDates}">
             <views:DatesScreen DataContext="{Binding Stats.Dates}" />
         </Panel>
+        <views:SettingsScreen Grid.Row="1" IsVisible="{Binding ShowSettings}" />
+        <Panel Grid.Row="1" IsVisible="{Binding ShowShelves}">
+            <views:ShelvesScreen DataContext="{Binding ShelfState}" />
+        </Panel>
+        <views:RestoreScreen Grid.Row="1" IsVisible="{Binding ShowRestore}" />
+        <views:LoadErrorScreen Grid.Row="1" IsVisible="{Binding ShowLoadError}" />
 
         <!-- Screens -->
         <Grid Grid.Row="1" Margin="16,8,16,0">
@@ -152,272 +158,95 @@
                 </Grid>
             </Grid>
 
-            <!-- Restore preview -->
-            <Grid IsVisible="{Binding ShowRestore}" RowDefinitions="Auto,*,Auto,Auto,Auto" RowSpacing="{StaticResource FoliumSpacingMd}">
-                <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
-                    <TextBlock Text="{Binding RestoreMessage}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding RestoreSummary}" Classes="folium-label-small" TextWrapping="Wrap" />
-                </StackPanel>
-                <Border Grid.Row="1" Classes="folium-card">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <TextBlock Text="{Binding RestorePreview}" TextWrapping="Wrap" />
-                    </ScrollViewer>
-                </Border>
-                <TextBlock Grid.Row="2" Text="{Binding SaveError}"
-                           Classes="folium-error"
-                           TextWrapping="Wrap"
-                           IsVisible="{Binding SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}"
-                           AutomationProperties.Name="{Binding SaveError}"
-                           AutomationProperties.LiveSetting="Assertive" />
-                <Button Grid.Row="3" Content="Replace library"
-                        Command="{Binding ConfirmRestoreCommand}"
-                        Classes="folium-danger"
-                        HorizontalAlignment="Stretch" />
-                <Button Grid.Row="4" Content="Keep current library"
-                        Command="{Binding KeepLibraryCommand}"
-                        Classes="folium-primary"
-                        Margin="0,0,0,16"
-                        HorizontalAlignment="Stretch" />
-            </Grid>
-
-            <!-- Backup and restore -->
-            <StackPanel IsVisible="{Binding ShowBackup}" Spacing="{StaticResource FoliumSpacingLg}" Margin="0,8,0,16">
-                <StackPanel Spacing="{StaticResource FoliumSpacingLg}">
-                    <Border Classes="folium-card">
-                        <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
-                            <TextBlock Text="Export backup" Classes="folium-section" />
-                            <TextBlock Text="Write your saved books and shelves to a file you choose. The file holds reading status, metadata, and saved covers." Classes="folium-muted" TextWrapping="Wrap" />
-                            <Button Content="Export backup"
-                                    Click="ExportBackupClick"
-                                    Classes="folium-primary"
-                                    AutomationProperties.Name="Export backup"
-                                    HorizontalAlignment="Stretch">
-                                <Button.ContentTemplate>
-                                    <DataTemplate>
-                                        <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
-                                            <Path Data="{StaticResource FoliumExportBackupIcon}" Classes="folium-icon folium-icon-primary" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
-                                            <TextBlock Text="{Binding}" Classes="folium-label" TextWrapping="Wrap" />
-                                        </DockPanel>
-                                    </DataTemplate>
-                                </Button.ContentTemplate>
-                            </Button>
-                        </StackPanel>
-                    </Border>
-                    <Border Classes="folium-card">
-                        <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
-                            <TextBlock Text="Restore backup" Classes="folium-section" />
-                            <TextBlock Text="Replace the books and shelves on this device with the ones in a backup file. You see the book titles before anything changes." Classes="folium-muted" TextWrapping="Wrap" />
-                            <Button Content="Choose backup file"
-                                    Click="RestoreBackupClick"
-                                    AutomationProperties.Name="Choose backup file"
-                                    HorizontalAlignment="Stretch">
-                                <Button.ContentTemplate>
-                                    <DataTemplate>
-                                        <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
-                                            <Path Data="{StaticResource FoliumRestoreBackupIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
-                                            <TextBlock Text="{Binding}" Classes="folium-label" TextWrapping="Wrap" />
-                                        </DockPanel>
-                                    </DataTemplate>
-                                </Button.ContentTemplate>
-                            </Button>
-                        </StackPanel>
-                    </Border>
-                    <TextBlock Text="Folium does not upload backups. The file contains your reading history, so keep it in a private place. Folium reads version 1 and 2 backups up to 32 MiB." Classes="folium-caption folium-muted" TextWrapping="Wrap" />
-                </StackPanel>
-            </StackPanel>
-
-            <!-- Library menu -->
-            <Panel IsVisible="{Binding ShowLibraryMenu}">
-                <Button Command="{Binding ShowLibraryMenuCommand}" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" AutomationProperties.Name="Close menu" />
-                <Border Classes="folium-menu" HorizontalAlignment="Right" VerticalAlignment="Top">
-                    <StackPanel>
-                        <Button Command="{Binding ShowBackupCommand}" Classes="folium-menu-item" AutomationProperties.Name="Backup and restore">
-                            <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingMd}">
-                                <Path Data="{StaticResource FoliumExportBackupIcon}" Classes="folium-icon" Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" />
-                                <TextBlock Text="Backup and restore" Classes="folium-label" />
-                            </DockPanel>
-                        </Button>
-                        <Button Command="{Binding Updates.ToggleSettingsCommand}" IsVisible="{Binding HasUpdateSettings}" Classes="folium-menu-item" AutomationProperties.Name="Settings">
-                            <TextBlock Text="Settings" Classes="folium-label" Margin="32,0,0,0" />
-                        </Button>
-                    </StackPanel>
-                </Border>
-            </Panel>
-
-            <!-- Load error -->
-            <StackPanel IsVisible="{Binding ShowLoadError}"
-                        Spacing="{StaticResource FoliumSpacingMd}"
-                        VerticalAlignment="Center">
-                <Border Classes="folium-icon-badge">
-                    <Path Data="{StaticResource FoliumErrorIcon}" Classes="folium-icon" Stroke="{DynamicResource FoliumErrorBrush}" Width="{StaticResource FoliumEmptyIconSize}" Height="{StaticResource FoliumEmptyIconSize}" />
-                </Border>
-                <TextBlock Text="{Binding LoadError}" TextWrapping="Wrap" TextAlignment="Center" />
-                <Button Content="Restore backup" Click="RestoreBackupClick"
-                        AutomationProperties.Name="Restore backup" HorizontalAlignment="Stretch" />
-                <TextBlock Text="{Binding SaveError}"
-                           Classes="folium-error"
-                           TextWrapping="Wrap"
-                           IsVisible="{Binding SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}"
-                           AutomationProperties.Name="{Binding SaveError}"
-                           AutomationProperties.LiveSetting="Assertive" />
-            </StackPanel>
         </Grid>
 
-        <views:MessageBar Grid.Row="1" VerticalAlignment="Bottom" Margin="16,0,16,16" />
+        <views:MessageBar Grid.Row="1" IsVisible="{Binding HasLibrary}" VerticalAlignment="Bottom" Margin="16,0,16,16" />
         <views:BottomBar Grid.Row="2" IsVisible="{Binding ShowTabBar}" />
 
         <views:FilterSheet x:Name="FilterView" Grid.RowSpan="3" IsVisible="{Binding ShowFilterSheet}" />
 
-        <!-- Shelf management sheet -->
-        <Border Grid.RowSpan="3" Classes="folium-scrim" IsVisible="{Binding ShowShelfPicker}">
-            <Button Command="{Binding BackCommand}" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" AutomationProperties.Name="Close shelves" />
-        </Border>
-        <Border Grid.RowSpan="3"
-                Classes="folium-sheet"
-                MaxHeight="{Binding $parent[views:MainView].Bounds.Height}"
-                IsVisible="{Binding ShowShelfPicker}">
-            <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="{StaticResource FoliumSpacingMd}">
-                <Border Classes="folium-sheet-handle" Margin="0,0,0,8" />
-                <TextBlock Grid.Row="1" Text="Shelves" Classes="folium-section" />
-                <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
-                        <ItemsControl ItemsSource="{Binding ShelfState.ManagedChoices}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ShelfChoice">
-                                    <Button Content="{Binding Name}"
-                                            Classes="folium-segment folium-chip"
-                                            Classes.folium-primary="{Binding IsSelected}"
-                                            Command="{Binding $parent[views:MainView].DataContext.ShelfState.SelectManagedShelfCommand}"
-                                            CommandParameter="{Binding Id}"
-                                            AutomationProperties.Name="{Binding Name}"
-                                            AutomationProperties.HelpText="Select shelf to rename or delete" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBox Text="{Binding ShelfState.ShelfNameInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 MaxLength="40"
-                                 PlaceholderText="Shelf name"
-                                 AutomationProperties.Name="Shelf name" />
-                        <TextBlock Text="{Binding ShelfState.ShelfNameError}"
-                                   Classes="folium-error"
-                                   TextWrapping="Wrap"
-                                   IsVisible="{Binding ShelfState.ShelfNameError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}"
-                                   AutomationProperties.LiveSetting="Assertive" />
-                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource FoliumSpacingSm}">
-                            <Button Content="New" Command="{Binding ShelfState.CreateShelfCommand}" AutomationProperties.Name="New shelf" />
-                            <Button Grid.Column="1" Content="Rename" Command="{Binding ShelfState.RenameShelfCommand}" AutomationProperties.Name="Rename shelf" />
-                            <Button Grid.Column="2" Content="Delete" Command="{Binding ShelfState.AskDeleteShelfCommand}" Classes="folium-danger" AutomationProperties.Name="Delete shelf" />
-                        </Grid>
-                    </StackPanel>
-                </ScrollViewer>
-                <Button Grid.Row="3" Content="Done" Command="{Binding BackCommand}" Classes="folium-primary" HorizontalAlignment="Stretch" />
-            </Grid>
-        </Border>
-
-        <!-- Settings dialog -->
-        <Border Grid.RowSpan="3" Classes="folium-scrim" IsVisible="{Binding Updates.ShowSettings, FallbackValue=False}" />
-        <Border Grid.RowSpan="3"
-                Classes="folium-dialog"
-                Margin="{StaticResource FoliumSpacingXlThickness}"
-                VerticalAlignment="Center"
-                IsVisible="{Binding Updates.ShowSettings, FallbackValue=False}">
-            <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
-                <TextBlock Text="Settings" Classes="folium-section" />
-                <TextBlock Text="{Binding Updates.VersionText}" Classes="folium-caption folium-muted" />
-                <CheckBox x:Name="KeepCoversSetting" IsChecked="{Binding Covers.KeepsCovers, Mode=TwoWay}" AutomationProperties.Name="Keep covers on this device">
-                    <TextBlock Text="Keep covers on this device" TextWrapping="Wrap" />
-                </CheckBox>
-                <CheckBox Content="Check for updates" IsChecked="{Binding Updates.ChecksEnabled, Mode=TwoWay}" />
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource FoliumSpacingSm}">
-                    <Button Content="Check now" Command="{Binding Updates.CheckNowCommand}" />
-                    <Button Grid.Column="1" Content="Done" Command="{Binding Updates.CloseSettingsCommand}" Classes="folium-primary" />
+        <!-- Without a library these sheets have no data, and a binding without data leaves them visible. The message bar has the same limit. -->
+        <Panel Grid.RowSpan="3" IsVisible="{Binding HasLibrary}">
+            <!-- Shelf checklist sheet -->
+            <Border Classes="folium-scrim" IsVisible="{Binding ShelfState.ShowChecklist}">
+                <Button Background="Transparent" BorderThickness="0" Command="{Binding ShelfState.CloseChecklistCommand}" AutomationProperties.Name="Close shelf checklist" />
+            </Border>
+            <Border Classes="folium-sheet"
+                    MaxHeight="{Binding $parent[views:MainView].Bounds.Height}"
+                    IsVisible="{Binding ShelfState.ShowChecklist}">
+                <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="{StaticResource FoliumSpacingSm}">
+                    <Border Classes="folium-sheet-handle" Margin="0,0,0,8" />
+                    <TextBlock Grid.Row="1" Text="Shelves" Classes="folium-section" />
+                    <ScrollViewer Grid.Row="2"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
+                            <ItemsControl ItemsSource="{Binding ShelfState.MembershipChoices}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ShelfChoice">
+                                        <CheckBox IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                                  Command="{Binding $parent[views:MainView].DataContext.ShelfState.ToggleMembershipCommand}"
+                                                  CommandParameter="{Binding Id}"
+                                                  AutomationProperties.Name="{Binding Name}">
+                                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                        </CheckBox>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingSm}">
+                                <TextBox Text="{Binding ShelfState.ShelfNameInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         MaxLength="40"
+                                         PlaceholderText="New shelf name"
+                                         AutomationProperties.Name="New shelf name" />
+                                <Button Grid.Column="1" Content="New shelf" Command="{Binding ShelfState.CreateShelfCommand}" />
+                            </Grid>
+                            <TextBlock Text="{Binding ShelfState.ShelfNameError}"
+                                       Classes="folium-error"
+                                       TextWrapping="Wrap"
+                                       IsVisible="{Binding ShelfState.ShelfNameError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}"
+                                       AutomationProperties.LiveSetting="Assertive" />
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource FoliumSpacingSm}" Margin="{StaticResource FoliumTopSpacingSm}">
+                        <Button Content="Cancel" Command="{Binding ShelfState.CloseChecklistCommand}" />
+                        <Button Grid.Column="1" Content="Save shelves" Command="{Binding ShelfState.SaveMembershipCommand}" Classes="folium-primary" />
+                    </Grid>
                 </Grid>
-            </StackPanel>
-        </Border>
+            </Border>
 
-        <!-- Shelf checklist sheet -->
-        <Border Grid.RowSpan="3" Classes="folium-scrim" IsVisible="{Binding ShelfState.ShowChecklist}">
-            <Button Background="Transparent" BorderThickness="0" Command="{Binding ShelfState.CloseChecklistCommand}" AutomationProperties.Name="Close shelf checklist" />
-        </Border>
-        <Border Grid.RowSpan="3"
-                Classes="folium-sheet"
-                MaxHeight="{Binding $parent[views:MainView].Bounds.Height}"
-                IsVisible="{Binding ShelfState.ShowChecklist}">
-            <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="{StaticResource FoliumSpacingSm}">
-                <Border Classes="folium-sheet-handle" Margin="0,0,0,8" />
-                <TextBlock Grid.Row="1" Text="Shelves" Classes="folium-section" />
-                <ScrollViewer Grid.Row="2"
-                              HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
-                        <ItemsControl ItemsSource="{Binding ShelfState.MembershipChoices}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ShelfChoice">
-                                    <CheckBox IsChecked="{Binding IsSelected, Mode=OneWay}"
-                                              Command="{Binding $parent[views:MainView].DataContext.ShelfState.ToggleMembershipCommand}"
-                                              CommandParameter="{Binding Id}"
-                                              AutomationProperties.Name="{Binding Name}">
-                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
-                                    </CheckBox>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingSm}">
-                            <TextBox Text="{Binding ShelfState.ShelfNameInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     MaxLength="40"
-                                     PlaceholderText="New shelf name"
-                                     AutomationProperties.Name="New shelf name" />
-                            <Button Grid.Column="1" Content="New shelf" Command="{Binding ShelfState.CreateShelfCommand}" />
-                        </Grid>
-                        <TextBlock Text="{Binding ShelfState.ShelfNameError}"
-                                   Classes="folium-error"
-                                   TextWrapping="Wrap"
-                                   IsVisible="{Binding ShelfState.ShelfNameError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}"
-                                   AutomationProperties.LiveSetting="Assertive" />
-                    </StackPanel>
-                </ScrollViewer>
-                <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource FoliumSpacingSm}" Margin="{StaticResource FoliumTopSpacingSm}">
-                    <Button Content="Cancel" Command="{Binding ShelfState.CloseChecklistCommand}" />
-                    <Button Grid.Column="1" Content="Save shelves" Command="{Binding ShelfState.SaveMembershipCommand}" Classes="folium-primary" />
-                </Grid>
-            </Grid>
-        </Border>
+            <!-- Shelf delete confirmation -->
+            <Border Classes="folium-scrim" IsVisible="{Binding ShelfState.ShowDeleteConfirmation}">
+                <Button Background="Transparent" BorderThickness="0" Command="{Binding ShelfState.CancelDeleteShelfCommand}" AutomationProperties.Name="Cancel shelf deletion" />
+            </Border>
+            <Border Classes="folium-dialog"
+                    Margin="{StaticResource FoliumSpacingXlThickness}"
+                    VerticalAlignment="Center"
+                    IsVisible="{Binding ShelfState.ShowDeleteConfirmation}">
+                <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
+                    <TextBlock Text="{Binding ShelfState.DeleteMessage}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ShelfState.ShelfNameError}"
+                               Classes="folium-error"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding ShelfState.ShelfNameError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}"
+                               AutomationProperties.LiveSetting="Assertive" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource FoliumSpacingSm}">
+                        <Button Content="Keep shelf" Command="{Binding ShelfState.CancelDeleteShelfCommand}" />
+                        <Button Grid.Column="1" Content="Delete shelf" Command="{Binding ShelfState.ConfirmDeleteShelfCommand}" Classes="folium-danger" />
+                    </Grid>
+                </StackPanel>
+            </Border>
 
-        <!-- Shelf delete confirmation -->
-        <Border Grid.RowSpan="3" Classes="folium-scrim" IsVisible="{Binding ShelfState.ShowDeleteConfirmation}">
-            <Button Background="Transparent" BorderThickness="0" Command="{Binding ShelfState.CancelDeleteShelfCommand}" AutomationProperties.Name="Cancel shelf deletion" />
-        </Border>
-        <Border Grid.RowSpan="3"
-                Classes="folium-dialog"
-                Margin="{StaticResource FoliumSpacingXlThickness}"
-                VerticalAlignment="Center"
-                IsVisible="{Binding ShelfState.ShowDeleteConfirmation}">
-            <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
-                <TextBlock Text="{Binding ShelfState.DeleteMessage}" TextWrapping="Wrap" />
-                <TextBlock Text="{Binding ShelfState.ShelfNameError}"
-                           Classes="folium-error"
-                           TextWrapping="Wrap"
-                           IsVisible="{Binding ShelfState.ShelfNameError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}"
-                           AutomationProperties.LiveSetting="Assertive" />
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource FoliumSpacingSm}">
-                    <Button Content="Keep shelf" Command="{Binding ShelfState.CancelDeleteShelfCommand}" />
-                    <Button Grid.Column="1" Content="Delete shelf" Command="{Binding ShelfState.ConfirmDeleteShelfCommand}" Classes="folium-danger" />
-                </Grid>
-            </StackPanel>
-        </Border>
-
-        <Panel Grid.RowSpan="3">
-            <views:ReadingSheets DataContext="{Binding Reading}" />
-        </Panel>
-        <Panel Grid.RowSpan="3">
-            <views:CoverQuestion DataContext="{Binding Add.Book}" />
-        </Panel>
-        <Panel Grid.RowSpan="3">
-            <views:GoalQuestion DataContext="{Binding Stats}" />
+            <Panel>
+                <views:ReadingSheets DataContext="{Binding Reading}" />
+            </Panel>
+            <Panel>
+                <views:CoverQuestion DataContext="{Binding Add.Book}" />
+            </Panel>
+            <Panel>
+                <views:GoalQuestion DataContext="{Binding Stats}" />
+            </Panel>
+            <Panel>
+                <views:ShelfNameQuestion DataContext="{Binding ShelfState}" />
+            </Panel>
         </Panel>
 
         <views:DeleteBookDialog Grid.RowSpan="3" IsVisible="{Binding ShowConfirm}" />

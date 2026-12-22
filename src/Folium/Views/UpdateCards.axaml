@@ -1,0 +1,50 @@
+<views:ScaledView xmlns="https://github.com/avaloniaui"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:conv="using:Avalonia.Data.Converters"
+                  xmlns:vm="using:Folium.ViewModels"
+                  xmlns:views="using:Folium.Views"
+                  x:Class="Folium.Views.UpdateCards"
+                  x:DataType="vm:UpdateViewModel">
+    <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
+            <Border IsVisible="{Binding HasRelease, FallbackValue=False}"
+                    Classes="folium-card"
+                    AutomationProperties.Name="{Binding OfferText}"
+                    AutomationProperties.LiveSetting="Polite">
+                <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
+                    <TextBlock Text="{Binding OfferText}" Classes="folium-label" TextWrapping="Wrap" />
+                    <Button Content="{Binding ReleaseNotesButtonText}" Command="{Binding ToggleNotesCommand}" Classes="folium-text" HorizontalAlignment="Left" AutomationProperties.Name="{Binding ReleaseNotesButtonText}" />
+                    <ScrollViewer MaxHeight="180" IsVisible="{Binding ShowNotes}">
+                        <TextBlock Text="{Binding Release.Notes}" TextWrapping="Wrap" Classes="folium-caption" />
+                    </ScrollViewer>
+                    <WrapPanel ItemSpacing="{StaticResource FoliumSpacingSm}" LineSpacing="{StaticResource FoliumSpacingSm}">
+                        <Button Content="Update" Command="{Binding UpdateCommand}" Classes="folium-primary" />
+                        <Button Content="Later" Command="{Binding LaterCommand}" />
+                        <Button Content="Skip this version" Command="{Binding SkipCommand}" Classes="folium-text" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+            <Border IsVisible="{Binding ShowProgress, FallbackValue=False}" Classes="folium-card">
+                <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
+                    <TextBlock Text="{Binding ProgressPhaseText}" Classes="folium-label" AutomationProperties.LiveSetting="Polite" />
+                    <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress}" />
+                    <TextBlock Text="{Binding ProgressText}" Classes="folium-caption folium-muted" AutomationProperties.LiveSetting="Polite" />
+                    <Button Content="Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding CanCancel}" HorizontalAlignment="Left" AutomationProperties.Name="Cancel update download" />
+                </StackPanel>
+            </Border>
+            <Border IsVisible="{Binding NeedsInstallPermission, FallbackValue=False}" Classes="folium-card">
+                <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
+                    <TextBlock Text="Allow Folium to install the downloaded update. Android asks for this permission once." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                    <Button Content="Open install settings" Command="{Binding PermissionCommand}" HorizontalAlignment="Left" AutomationProperties.Name="Open install unknown apps settings" />
+                </StackPanel>
+            </Border>
+            <Border IsVisible="{Binding HasError, FallbackValue=False}" Classes="folium-card">
+                <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
+                    <TextBlock Text="{Binding Error}" Classes="folium-error" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+                    <WrapPanel ItemSpacing="{StaticResource FoliumSpacingSm}" LineSpacing="{StaticResource FoliumSpacingSm}">
+                        <Button Content="Retry" Command="{Binding RetryCommand}" />
+                        <Button Content="Open release page" Command="{Binding OpenReleasePageCommand}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+    </StackPanel>
+</views:ScaledView>

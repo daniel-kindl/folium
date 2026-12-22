@@ -115,7 +115,7 @@
                 </StackPanel>
                 </ScrollViewer>
                 <UniformGrid Grid.Row="1" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
-                    <Button Content="Edit shelves" Command="{Binding ToggleShelfPickerCommand}" AutomationProperties.Name="Edit shelves" />
+                    <Button Content="Edit shelves" Command="{Binding ShowShelvesCommand}" AutomationProperties.Name="Edit shelves" />
                     <Button Content="{Binding ShowBooksLabel}" Command="{Binding ToggleFilterSheetCommand}" Classes="folium-primary" AutomationProperties.Name="{Binding ShowBooksLabel}" />
                 </UniformGrid>
             </Grid>

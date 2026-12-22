@@ -1,0 +1,51 @@
+<views:ScaledView xmlns="https://github.com/avaloniaui"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:conv="using:Avalonia.Data.Converters"
+                  xmlns:vm="using:Folium.ViewModels"
+                  xmlns:views="using:Folium.Views"
+                  x:Class="Folium.Views.RestoreScreen"
+                  x:DataType="vm:LibraryViewModel">
+    <UserControl.Styles>
+        <Style Selector="UniformGrid">
+            <Setter Property="Columns" Value="2" />
+        </Style>
+        <Style Selector="UserControl:large UniformGrid">
+            <Setter Property="Columns" Value="1" />
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer x:Name="RestoreScroll">
+            <StackPanel Margin="16,8,16,16">
+                <TextBlock Text="{Binding Restore.Message}" TextWrapping="Wrap" />
+                <TextBlock Text="In the backup" Classes="folium-section" Margin="0,20,0,8" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
+                <TextBlock Text="{Binding Restore.CountText}" Classes="folium-display" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Restore.DetailText}" Classes="folium-muted" TextWrapping="Wrap" Margin="0,4,0,0" />
+                <TextBlock Text="{Binding Restore.FileName}" Classes="folium-muted" TextWrapping="Wrap" Margin="0,0,0,16" />
+                <ItemsControl x:Name="RestoreBooks" ItemsSource="{Binding Restore.Books}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="3" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BookRow">
+                            <views:BookSpine Book="{Binding}" MinHeight="50" HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding Title}" Foreground="{Binding $parent[views:BookSpine].Ink}" Classes="folium-label" TextWrapping="Wrap" VerticalAlignment="Center" Margin="14,8" />
+                            </views:BookSpine>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding Restore.MoreText}" Classes="folium-muted" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding Restore.MoreText, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="1" Classes="folium-nav-bar" Padding="16,12,16,16">
+            <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
+                <TextBlock Text="{Binding SaveError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.Name="{Binding SaveError}" AutomationProperties.LiveSetting="Assertive" />
+                <UniformGrid ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
+                    <Button Content="Keep mine" Command="{Binding KeepLibraryCommand}" />
+                    <Button Content="Replace library" Command="{Binding ConfirmRestoreCommand}" Classes="folium-danger" />
+                </UniformGrid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</views:ScaledView>

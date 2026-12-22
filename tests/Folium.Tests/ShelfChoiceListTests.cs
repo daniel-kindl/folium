@@ -39,16 +39,12 @@ public sealed class ShelfChoiceListTests : IDisposable
     }
 
     [Fact]
-    public void ManagedChoicesMarkTheShelfSelectedForRenameOrDelete()
+    public void TheRowsNameEachShelfWithItsNumberOfBooks()
     {
         (ShelvesViewModel state, Shelf first, Shelf second) = OpenWithTwoShelves();
 
-        Assert.All(state.ManagedChoices, choice => Assert.False(choice.IsSelected));
-
-        state.SelectManagedShelfCommand.Execute(first.Id);
-
-        Assert.Equal([true, false], state.ManagedChoices.Select(choice => choice.IsSelected));
-        Assert.Equal([first.Name, second.Name], state.ManagedChoices.Select(choice => choice.Name), StringComparer.Ordinal);
+        Assert.Equal([new ShelfRow(first.Id, "Favourites", "0 books"), new ShelfRow(second.Id, "Science fiction", "0 books")], state.Rows);
+        Assert.Equal("2 shelves", state.CountText);
     }
 
     [Fact]
@@ -59,11 +55,13 @@ public sealed class ShelfChoiceListTests : IDisposable
         state.PropertyChanged += (_, args) => raised.Add(args.PropertyName);
 
         state.SelectFilterCommand.Execute(first.Id);
-        state.SelectManagedShelfCommand.Execute(first.Id);
+        state.EditShelfCommand.Execute(first.Id);
+        state.ShelfNameInput = "Best";
+        state.SaveNameCommand.Execute(parameter: null);
 
         Assert.Contains(raised, name => string.Equals(name, nameof(ShelvesViewModel.FilterChoices), StringComparison.Ordinal));
         Assert.Contains(raised, name => string.Equals(name, nameof(ShelvesViewModel.IsAllShelvesSelected), StringComparison.Ordinal));
-        Assert.Contains(raised, name => string.Equals(name, nameof(ShelvesViewModel.ManagedChoices), StringComparison.Ordinal));
+        Assert.Contains(raised, name => string.Equals(name, nameof(ShelvesViewModel.Rows), StringComparison.Ordinal));
     }
 
     private (ShelvesViewModel State, Shelf First, Shelf Second) OpenWithTwoShelves()

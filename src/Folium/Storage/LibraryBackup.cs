@@ -85,10 +85,24 @@ public static class LibraryBackup
     /// <exception cref="LibraryBackupException">The backup is too large, incomplete, or not supported.</exception>
     public static LibrarySnapshot ReadSnapshot(string json)
     {
+        return ReadContent(json).Library;
+    }
+
+    /// <summary>Reads a backup with the time of its export.</summary>
+    /// <param name="json">The backup text.</param>
+    /// <returns>The library in the backup and the time of the export.</returns>
+    /// <exception cref="ArgumentNullException">The text is null.</exception>
+    /// <exception cref="LibraryBackupException">The backup is too large, incomplete, or not supported.</exception>
+    public static LibraryBackupContent ReadContent(string json)
+    {
         ArgumentNullException.ThrowIfNull(json);
-        return Encoding.UTF8.GetByteCount(json) > MAXIMUM_BYTES
-            ? throw new LibraryBackupException("This backup is too large to restore.")
-            : ToSnapshot(Parse(json));
+        if (Encoding.UTF8.GetByteCount(json) > MAXIMUM_BYTES)
+        {
+            throw new LibraryBackupException("This backup is too large to restore.");
+        }
+
+        BackupDocument document = Parse(json);
+        return new(ToSnapshot(document), document.ExportedAt);
     }
 
     /// <summary>Reads backup text from a stream and stops when the byte limit is passed.</summary>

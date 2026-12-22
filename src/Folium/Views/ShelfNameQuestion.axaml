@@ -1,0 +1,36 @@
+<views:ScaledView xmlns="https://github.com/avaloniaui"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:conv="using:Avalonia.Data.Converters"
+                  xmlns:vm="using:Folium.ViewModels"
+                  xmlns:views="using:Folium.Views"
+                  x:Class="Folium.Views.ShelfNameQuestion"
+                  x:DataType="vm:ShelvesViewModel" Background="{x:Null}">
+    <UserControl.Styles>
+        <Style Selector="UniformGrid">
+            <Setter Property="Columns" Value="2" />
+        </Style>
+        <Style Selector="UserControl:large UniformGrid">
+            <Setter Property="Columns" Value="1" />
+        </Style>
+    </UserControl.Styles>
+    <Panel IsVisible="{Binding ShowName, FallbackValue=False}">
+        <Border Classes="folium-scrim">
+            <Button Command="{Binding CloseNameCommand}" Background="Transparent" BorderThickness="0" VerticalAlignment="Stretch" AutomationProperties.Name="Close question" />
+        </Border>
+        <Border Classes="folium-sheet">
+            <Grid RowDefinitions="*,Auto" RowSpacing="{StaticResource FoliumSpacingLg}">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
+                        <TextBlock Text="{Binding NameTitle}" Classes="folium-section" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
+                        <TextBox x:Name="ShelfNameField" Text="{Binding ShelfNameInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" AutomationProperties.Name="Shelf name" />
+                        <TextBlock Text="{Binding ShelfNameError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding ShelfNameError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.Name="{Binding ShelfNameError}" AutomationProperties.LiveSetting="Assertive" />
+                    </StackPanel>
+                </ScrollViewer>
+                <UniformGrid Grid.Row="1" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
+                    <Button Content="Cancel" Command="{Binding CloseNameCommand}" />
+                    <Button Content="Save shelf" Command="{Binding SaveNameCommand}" Classes="folium-primary" />
+                </UniformGrid>
+            </Grid>
+        </Border>
+    </Panel>
+</views:ScaledView>

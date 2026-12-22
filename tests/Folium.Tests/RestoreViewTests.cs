@@ -14,7 +14,7 @@ namespace Folium.Tests;
 public sealed class RestoreViewTests
 {
     private static readonly (int Width, int Height)[] LayoutSizes = [(400, 850), (850, 400)];
-    private static readonly string[] RestoreLabels = ["Replace library", "Keep current library"];
+    private static readonly string[] RestoreLabels = ["Replace library", "Keep mine"];
 
     [Fact]
     public async Task LargeRestoreKeepsConfirmationActionsVisible()
@@ -55,8 +55,7 @@ public sealed class RestoreViewTests
             Window window = new() { Content = view, Width = 400, Height = 850 };
             window.Show();
             window.UpdateLayout();
-            Button button = view.GetVisualDescendants().OfType<Button>()
-                .Single(item => Equals(item.Content, "Restore backup") && item.IsEffectivelyVisible);
+            Button button = view.VisibleButton("Choose a backup");
             Assert.True(button.Bounds.Height >= 48);
             Rect bounds = BoundsIn(view, button);
             Assert.True(bounds.Top >= 0 && bounds.Bottom <= view.Bounds.Height);

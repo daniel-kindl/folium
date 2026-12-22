@@ -25,13 +25,17 @@ public sealed class ShelvesViewModel : INotifyPropertyChanged
         _library = library;
         CreateShelfCommand = new Command(_ => CreateShelf(), _ => true);
         RenameShelfCommand = new Command(_ => RenameShelf(), _ => ManagedShelfId is not null);
-        AskDeleteShelfCommand = new Command(AskDeleteShelf, _ => ManagedShelfId is not null);
+        AskDeleteShelfCommand = new Command(AskDeleteShelf, id => id is Guid || ManagedShelfId is not null);
         ConfirmDeleteShelfCommand = new Command(_ => ConfirmDeleteShelf(), _ => ShowDeleteConfirmation);
         CancelDeleteShelfCommand = new Command(_ => CancelDeleteShelf(), _ => ShowDeleteConfirmation);
         SelectFilterCommand = new Command(SelectFilter, _ => true);
         SelectManagedShelfCommand = new Command(SelectManagedShelf, _ => true);
         ToggleMembershipCommand = new Command(ToggleMembership, _ => true);
         SaveMembershipCommand = new Command(_ => SaveMembership(), _ => _bookId is not null);
+        NewShelfCommand = new Command(_ => OpenName(id: null), _ => true);
+        EditShelfCommand = new Command(id => OpenName(id as Guid?), _ => true);
+        SaveNameCommand = new Command(_ => SaveName(), _ => true);
+        CloseNameCommand = new Command(_ => _ = CloseName(), _ => true);
         CloseChecklistCommand = new Command(_ => CloseChecklist(), _ => ShowChecklist);
     }
 
@@ -63,11 +67,20 @@ public sealed class ShelvesViewModel : INotifyPropertyChanged
     /// <summary>The shelf selected for rename or delete.</summary>
     public Guid? ManagedShelfId { get; private set; }
 
-    /// <summary>The rename and delete options. The option for the managed shelf is selected.</summary>
-    public IReadOnlyList<ShelfChoice> ManagedChoices => [.. Shelves.Select(shelf => new ShelfChoice(
+    /// <summary>The shelves with their number of books.</summary>
+    public IReadOnlyList<ShelfRow> Rows => [.. Shelves.Select(shelf => new ShelfRow(
         shelf.Id,
         shelf.Name,
-        ManagedShelfId == shelf.Id))];
+        LibraryText.CountNoun(_library.Books.Count(book => book.ShelfIds.Contains(shelf.Id)))))];
+
+    /// <summary>The number of shelves.</summary>
+    public string CountText => LibraryText.ShelfCountNoun(Shelves.Count);
+
+    /// <summary>True when the question for the name of a shelf is open.</summary>
+    public bool ShowName { get; private set; }
+
+    /// <summary>The title of the question for the name.</summary>
+    public string NameTitle => ManagedShelfId is null ? "New shelf" : "Rename shelf";
 
     private void SetManagedShelfId(Guid? value)
     {
@@ -76,7 +89,6 @@ public sealed class ShelvesViewModel : INotifyPropertyChanged
             ManagedShelfId = value;
             ShelfNameInput = Shelves.FirstOrDefault(shelf => shelf.Id == value)?.Name ?? string.Empty;
             Raise(nameof(ManagedShelfId));
-            Raise(nameof(ManagedChoices));
             ((Command)RenameShelfCommand).RaiseCanExecuteChanged();
             ((Command)AskDeleteShelfCommand).RaiseCanExecuteChanged();
         }
@@ -161,6 +173,18 @@ public sealed class ShelvesViewModel : INotifyPropertyChanged
     /// <summary>Saves checklist changes for the current book.</summary>
     public ICommand SaveMembershipCommand { get; }
 
+    /// <summary>Asks for the name of a new shelf.</summary>
+    public ICommand NewShelfCommand { get; }
+
+    /// <summary>Asks for the new name of the shelf whose identifier is the command parameter.</summary>
+    public ICommand EditShelfCommand { get; }
+
+    /// <summary>Saves the name. An invalid name keeps the question open.</summary>
+    public ICommand SaveNameCommand { get; }
+
+    /// <summary>Closes the question for the name and saves nothing.</summary>
+    public ICommand CloseNameCommand { get; }
+
     /// <summary>Closes the membership checklist.</summary>
     public ICommand CloseChecklistCommand { get; }
 
@@ -199,6 +223,56 @@ public sealed class ShelvesViewModel : INotifyPropertyChanged
         Raise(nameof(ShowChecklist));
         ((Command)SaveMembershipCommand).RaiseCanExecuteChanged();
         ((Command)CloseChecklistCommand).RaiseCanExecuteChanged();
+    }
+
+    /// <summary>Closes the question for the name. Returns false when it was not open.</summary>
+    internal bool CloseName()
+    {
+        if (!ShowName)
+        {
+            return false;
+        }
+
+        ClearShelfText();
+        SetShowName(show: false);
+        return true;
+    }
+
+    private void OpenName(Guid? id)
+    {
+        ClearShelfText();
+        SetManagedShelfId(id);
+        SetShowName(show: true);
+    }
+
+    private void SaveName()
+    {
+        if (ManagedShelfId is null)
+        {
+            CreateShelf();
+        }
+        else
+        {
+            RenameShelf();
+        }
+
+        if (ShelfNameError is null)
+        {
+            _ = CloseName();
+        }
+    }
+
+    private void SetShowName(bool show)
+    {
+        ShowName = show;
+        Raise(nameof(NameTitle));
+        Raise(nameof(ShowName));
+    }
+
+    /// <summary>Counts the books of each shelf again.</summary>
+    internal void RefreshRows()
+    {
+        Raise(nameof(Rows));
     }
 
     private void CreateShelf()
@@ -287,7 +361,6 @@ public sealed class ShelvesViewModel : INotifyPropertyChanged
                 ManagedShelfId = null;
                 _shelfNameInput = string.Empty;
                 Raise(nameof(ManagedShelfId));
-                Raise(nameof(ManagedChoices));
                 Raise(nameof(ShelfNameInput));
             }
 
@@ -412,7 +485,8 @@ public sealed class ShelvesViewModel : INotifyPropertyChanged
     private void RaiseShelfState()
     {
         Raise(nameof(Shelves));
-        Raise(nameof(ManagedChoices));
+        Raise(nameof(Rows));
+        Raise(nameof(CountText));
         RaiseFilter();
         RaiseMembership();
     }

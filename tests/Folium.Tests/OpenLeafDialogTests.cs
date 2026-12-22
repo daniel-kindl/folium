@@ -62,8 +62,10 @@ public sealed class OpenLeafDialogTests
             window.UpdateLayout();
 
             Assert.True(library.ShowRestore);
-            Assert.Contains(view.GetVisualDescendants().OfType<TextBlock>(), text =>
-                Equals(text.Text, "Folium backup.json · 2 books · 1 shelf") && text.IsEffectivelyVisible);
+            string[] texts = view.VisibleText();
+            Assert.Contains("Folium backup.json", texts, StringComparer.Ordinal);
+            Assert.Contains("2 books", texts, StringComparer.Ordinal);
+            Assert.Contains(texts, text => text.StartsWith("1 shelf, exported ", StringComparison.Ordinal));
             window.Close();
         }, TestContext.Current.CancellationToken);
     }
