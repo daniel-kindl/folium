@@ -26,7 +26,8 @@ Download the [latest GitHub release](https://github.com/daniel-kindl/folium/rele
 | Offline use | The library stays on the device. Saved details and covers work offline after restart. |
 | Find or add | One search field for saved books and Open Library. Saved books appear while you type. |
 | Reading progress | Update the page you are on. A book without a page count uses a percentage. |
-| Reading dates | Record the day or the year you started and finished a book, and see how many books you finished this year. |
+| Reading dates | Record the day or the year you started and finished a book. |
+| Stats | See the books you finished in a year by month, the pages, the longest book, and your progress to a yearly goal. |
 | Library sort | The default order is title A-Z. You can also sort by title or author in either direction. |
 | Add a book | Add a suggested edition, choose another edition, or enter a book by hand. |
 | Covers | See covers while you search. Folium asks one time whether to keep the covers of the books you add. |
@@ -59,6 +60,10 @@ A book has a title, an author, and a reading status. Folium stores the personal 
 A shelf is a named group of books. A shelf can be empty, and a book can be on more than one shelf. Create and rename shelves from the filter sheet. Assign shelves when you add or edit a book, or from its details. Deleting a shelf keeps its books and removes that shelf from them.
 
 The Library shows each book as a spine. Books you are reading come first. Their spines fill as you read. Select the status icon on a spine to change its status. When you finish a book, Folium asks for the finish date, which can be a day, a year, or unknown. When a status change removes a date or progress, **Undo** restores it until you leave the screen or change the library again. A book page shows the page count and both dates, and you can change each one there.
+
+**Stats** shows one calendar year: the current year, or another year with a finished book or a goal. A book counts in the year of its finish date. The chart shows the books with a full date by month. A line names the books with only a year. Folium uses the date of the phone.
+
+A yearly goal is from 1 to 999 books. Set, change, or remove it for the year on the screen. **Add dates** lists the finished books without a finish date. Choose a year or an exact date for each one. Select a chosen year again to remove it.
 
 **Find or add** searches all saved books by title and author while you type, whatever the status and shelf filters are. It trims the text, uses Unicode Form D normalization, removes combining marks, and compares without case. It sends nothing over the network until you choose **Search Open Library**. The status and shelf filters combine, and they stay active for the current session.
 

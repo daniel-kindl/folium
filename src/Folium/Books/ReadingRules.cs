@@ -3,9 +3,11 @@ namespace Folium.Books;
 /// <summary>The rules that connect the reading status, the progress, the page count, and the dates of a book.</summary>
 internal static class ReadingRules
 {
+    /// <summary>The largest goal for a year.</summary>
+    public const int MAXIMUM_GOAL = 999;
+
     private const int MAXIMUM_PAGE_COUNT = 99_999;
     private const int FULL_PERCENT = 100;
-    private const int MAXIMUM_GOAL = 999;
 
     /// <summary>True when the reading values can be stored. A date in the future is valid here, because the clock can be wrong.</summary>
     /// <param name="book">The book to check.</param>

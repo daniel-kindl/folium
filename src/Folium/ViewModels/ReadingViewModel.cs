@@ -120,6 +120,32 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
         }
     }
 
+    /// <summary>Opens the question that changes the finish date with one kind of answer selected.</summary>
+    /// <param name="id">The book identifier.</param>
+    /// <param name="choice">The kind of answer.</param>
+    internal void EditFinish(Guid id, DateChoice choice)
+    {
+        EditFinish(id);
+        Date?.Choose(choice);
+    }
+
+    /// <summary>Changes the finish date of a finished book without a question.</summary>
+    /// <param name="id">The book identifier.</param>
+    /// <param name="date">The date. Null removes it.</param>
+    /// <returns>The reason that the book cannot have this date. Empty when there is none.</returns>
+    internal string SetFinish(Guid id, ReadingDate? date)
+    {
+        try
+        {
+            _ = Find(id) is Book book && SaveDate(DateQuestion.Finished, book, date);
+            return "";
+        }
+        catch (ReadingInputException exception)
+        {
+            return DateSheet.Describe(exception.Problem, DateQuestion.Finished);
+        }
+    }
+
     /// <summary>Asks for the finish date of a book that is not saved yet.</summary>
     /// <param name="add">Saves the book with the date. Returns true when the book is saved.</param>
     internal void AskFinishOfNewBook(Func<ReadingDate?, bool> add)
