@@ -149,7 +149,8 @@ public sealed class StatsViewModel : ObservableModel
     {
         IReadOnlyList<Book> books = _library.Books;
         IReadOnlyList<int> years = YearStats.Years(books, _library.Goals, ThisYear);
-        Year = _selected is int selected && years.Contains(selected) ? selected : ThisYear;
+        _selected = _selected is int selected && years.Contains(selected) ? selected : null;
+        Year = _selected ?? ThisYear;
         Years = [.. years.Select(year => new YearChoice(year, year == Year))];
         _stats = YearStats.Create(books, Year);
         UndatedText = StatsText.Books(YearStats.Undated(books).Count, "finished book has no date", "finished books have no date");
