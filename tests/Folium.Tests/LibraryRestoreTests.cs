@@ -29,11 +29,10 @@ public sealed class LibraryRestoreTests : IDisposable
 
         Assert.True(viewModel.ShowRestore);
         Assert.False(viewModel.ShowLibrary);
-        Assert.Equal("Replace your library?", viewModel.Heading);
-        Assert.Equal(1, viewModel.RestoreCount);
-        Assert.Equal("Dune", Assert.Single(viewModel.RestoreTitles));
-        Assert.Equal("This backup replaces the 1 book and 0 shelves on this device. Edits made after this backup will be lost.", viewModel.RestoreMessage);
-        Assert.Equal("Backup file · 1 book · 0 shelves", viewModel.RestoreSummary);
+        Assert.Equal("Restore backup", viewModel.Heading);
+        Assert.Equal("Dune", Assert.Single(viewModel.Restore!.Books).Title);
+        Assert.Equal("This replaces the 2 books and 0 shelves on this phone with the backup.", viewModel.Restore.Message);
+        Assert.Equal(("Backup file", "1 book"), (viewModel.Restore.FileName, viewModel.Restore.CountText));
         Assert.Equal(2, LibraryViewModel.Open(new FileBookStore(path)).Books.Count);
 
         viewModel.ConfirmRestoreCommand.Execute(parameter: null);
@@ -66,10 +65,10 @@ public sealed class LibraryRestoreTests : IDisposable
         Add(viewModel, "Dune", "Frank Herbert");
         string backup = LibraryBackup.Export([]);
 
-        Assert.Equal("", viewModel.RestoreSummary);
+        Assert.Null(viewModel.Restore);
         viewModel.PrepareRestore(backup);
-        Assert.Equal("This backup replaces the 0 books and 0 shelves on this device. Edits made after this backup will be lost.", viewModel.RestoreMessage);
-        Assert.Equal("Backup file · 0 books · 0 shelves", viewModel.RestoreSummary);
+        Assert.Equal("This replaces the 1 book and 0 shelves on this phone with the backup.", viewModel.Restore!.Message);
+        Assert.Equal("0 books", viewModel.Restore.CountText);
         Assert.True(viewModel.GoBack());
 
         Assert.True(viewModel.ShowLibrary);
@@ -87,8 +86,8 @@ public sealed class LibraryRestoreTests : IDisposable
 
         viewModel.PrepareRestore(backup);
 
-        Assert.Equal("Backup file · 1 book · 1 shelf", viewModel.RestoreSummary);
-        Assert.Equal("This backup replaces the 1 book and 1 shelf on this device. Edits made after this backup will be lost.", viewModel.RestoreMessage);
+        Assert.Equal("1 book", viewModel.Restore!.CountText);
+        Assert.StartsWith("1 shelf, exported ", viewModel.Restore.DetailText, StringComparison.Ordinal);
         viewModel.ConfirmRestoreCommand.Execute(parameter: null);
 
         LibrarySnapshot restored = new FileBookStore(path).Read();

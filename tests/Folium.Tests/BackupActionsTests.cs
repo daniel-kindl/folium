@@ -73,7 +73,7 @@ public sealed class BackupActionsTests : IDisposable
         await BackupActions.RestoreAsync(viewModel, () => Task.FromResult<Stream?>(new MemoryStream(Encoding.UTF8.GetBytes(backup))));
 
         Assert.True(viewModel.ShowRestore);
-        Assert.Equal("Neuromancer", Assert.Single(viewModel.RestoreTitles));
+        Assert.Equal("Neuromancer", Assert.Single(viewModel.Restore!.Books).Title);
         Assert.Equal(before, await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
     }
 

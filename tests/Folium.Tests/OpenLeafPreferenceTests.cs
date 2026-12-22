@@ -14,7 +14,7 @@ public sealed class OpenLeafPreferenceTests
         library.SetRestoreFileName("Folium backup.json");
 
         Assert.False(library.ShowRestore);
-        Assert.Equal("Backup file", library.RestoreFileName);
+        Assert.Null(library.Restore);
         Directory.Delete(directory, recursive: true);
     }
 

@@ -69,12 +69,12 @@ public sealed class CoverQuestionTests
             MainView view = new() { DataContext = library };
             Window window = new() { Content = view, Width = 360, Height = 800 };
             window.Show();
-            updates.ToggleSettingsCommand.Execute(parameter: null);
+            library.ShowSettingsCommand.Execute(parameter: null);
             window.UpdateLayout();
-            CheckBox setting = view.Named<CheckBox>("KeepCoversSetting");
+            ToggleSwitch setting = view.Named<ToggleSwitch>("KeepCoversSetting");
             Assert.True(setting.IsEffectivelyVisible);
             Assert.False(setting.IsChecked);
-            updates.CloseSettingsCommand.Execute(parameter: null);
+            Assert.True(library.GoBack());
             window.UpdateLayout();
             Assert.False(library.Covers.IsAnswered);
 

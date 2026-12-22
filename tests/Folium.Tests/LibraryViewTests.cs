@@ -103,12 +103,16 @@ public sealed class LibraryViewTests
             window.Show();
             window.UpdateLayout();
 
-            Button export = view.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, "Export backup"));
+            library.ShowSettingsCommand.Execute(parameter: null);
+            window.UpdateLayout();
+            Button export = view.VisibleButton("Export backup");
             export.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.Equal("Folium could not open the document picker.", library.SaveError);
-            Assert.True(library.ShowLibrary);
+            Assert.True(library.ShowSettings);
             Assert.False(library.ShowRestore);
 
+            Assert.True(library.GoBack());
+            window.UpdateLayout();
             Button restore = view.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, "Restore a backup") && button.IsEffectivelyVisible);
             restore.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.Equal("Folium could not open the document picker.", library.SaveError);

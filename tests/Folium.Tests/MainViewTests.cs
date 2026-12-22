@@ -51,7 +51,7 @@ public sealed class MainViewTests : IDisposable
     [Fact]
     public void LoadErrorScreenAnnouncesSaveError()
     {
-        AssertScreenShowsSaveError("ShowLoadError");
+        AssertViewShowsSaveError("LoadErrorScreen");
     }
 
     [Fact]
@@ -70,17 +70,14 @@ public sealed class MainViewTests : IDisposable
     [Fact]
     public void ShelfControlsExposeTheCurrentShelfNameAndTheirActions()
     {
-        XElement view = XElement.Load(ViewPath());
         XElement filterButton = XElement.Load(ViewPath("LibraryScreen")).Descendants().Single(element =>
             string.Equals(Binding(element, "Command"), "ToggleFilterSheetCommand", StringComparison.Ordinal));
-        XElement selectManagedShelfButton = view.Descendants().Single(element =>
-            string.Equals(element.Attribute("AutomationProperties.HelpText")?.Value,
-                "Select shelf to rename or delete", StringComparison.Ordinal));
+        string?[] actions = [.. XElement.Load(ViewPath("ShelvesScreen")).Descendants()
+            .Select(element => element.Attribute("AutomationProperties.Name")?.Value).Where(name => name?.StartsWith("{Binding Name", StringComparison.Ordinal) == true)];
 
         Assert.Equal("FilterControlLabel", Binding(filterButton, "AutomationProperties.Name"));
         Assert.Equal("Filter and sort", filterButton.Attribute("AutomationProperties.HelpText")?.Value);
-        Assert.Equal("Name", Binding(selectManagedShelfButton, "AutomationProperties.Name"));
-        Assert.Equal("Select shelf to rename or delete", selectManagedShelfButton.Attribute("AutomationProperties.HelpText")?.Value);
+        Assert.Equal(["{Binding Name, StringFormat='Rename {0}'}", "{Binding Name, StringFormat='Delete {0}'}"], actions, StringComparer.Ordinal);
     }
 
     [Fact]
@@ -91,17 +88,6 @@ public sealed class MainViewTests : IDisposable
             string.Equals(Binding(element, "Text"), "CountLabel", StringComparison.Ordinal));
 
         Assert.Equal("Wrap", count.Attribute("TextWrapping")?.Value);
-    }
-
-    private static void AssertScreenShowsSaveError(string screen)
-    {
-        XElement view = XElement.Load(ViewPath());
-        XElement error = view.Descendants()
-            .Where(element => string.Equals(Binding(element, "IsVisible"), screen, StringComparison.Ordinal))
-            .SelectMany(panel => panel.Descendants())
-            .FirstOrDefault(IsSaveError) ?? throw new InvalidOperationException(
-            $"The {screen} screen does not show SaveError.");
-        Assert.Equal("Assertive", error.Attribute("AutomationProperties.LiveSetting")?.Value);
     }
 
     private static void AssertViewShowsSaveError(string name)

@@ -9,11 +9,11 @@ using Folium.Views;
 namespace Folium.Tests;
 
 [Collection("Avalonia UI")]
-public sealed class ShelfSheetTouchTargetTests : IDisposable
+public sealed class ShelvesScreenTouchTargetTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "folium-sheet-" + Guid.NewGuid().ToString("N"));
 
-    public ShelfSheetTouchTargetTests()
+    public ShelvesScreenTouchTargetTests()
     {
         _ = Directory.CreateDirectory(_directory);
     }
@@ -25,7 +25,7 @@ public sealed class ShelfSheetTouchTargetTests : IDisposable
     }
 
     [Fact]
-    public async Task EveryVisibleControlInTheShelfSheetIsAtLeast48Tall()
+    public async Task EveryButtonOfTheShelvesScreenIsAtLeast48Tall()
     {
         string path = Path.Combine(_directory, "library.json");
         PersonalLibrary shelves = new(new FileBookStore(path));
@@ -39,14 +39,13 @@ public sealed class ShelfSheetTouchTargetTests : IDisposable
             MainView view = new() { DataContext = library };
             Window window = new() { Content = view, Width = 412, Height = 915 };
             window.Show();
-            library.ToggleShelfPickerCommand.Execute(parameter: null);
+            library.ShowShelvesCommand.Execute(parameter: null);
             window.UpdateLayout();
 
-            Button[] chips = [.. view.GetVisualDescendants().OfType<Button>()
-                .Where(button => button.Classes.Contains("folium-chip") && button.IsEffectivelyVisible)];
+            Button[] buttons = [.. view.GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible)];
 
-            Assert.NotEmpty(chips);
-            Assert.All(chips, chip => Assert.True(chip.Bounds.Height >= 48, "A shelf chip must be 48 units tall."));
+            Assert.Equal(4, buttons.Length);
+            Assert.Empty(view.SmallButtons());
             window.Close();
         }, TestContext.Current.CancellationToken);
     }
