@@ -90,6 +90,11 @@ public sealed class BookSpine : Decorator
             return;
         }
 
+        DrawSpine(context, book, bounds);
+    }
+
+    private void DrawSpine(DrawingContext context, BookRow book, Rect bounds)
+    {
         using (context.PushClip(new RoundedRect(bounds, CORNER)))
         {
             context.FillRectangle(GetValue(UnreadProperty) ?? Brushes.Transparent, bounds);

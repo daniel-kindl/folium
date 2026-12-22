@@ -51,7 +51,10 @@ public sealed class StackBookTests
             screen.Press("Start reading");
 
             _ = screen.View.VisibleButton("Started, 22 December 2026");
-            _ = screen.View.VisibleButton("Status, Reading");
+            screen.Press("Status, Reading");
+            screen.Choose("To read");
+
+            _ = screen.View.VisibleButton("Status, To read");
         }, scale: 1, new Book(BookId, "Dune", "Frank Herbert"));
     }
 

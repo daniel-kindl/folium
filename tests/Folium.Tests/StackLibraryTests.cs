@@ -109,8 +109,8 @@ public sealed class StackLibraryTests
     {
         await StackScreen.ShowAsync(screen =>
         {
-            screen.Library.ChangeStatus(Dune.Id, ReadingStatus.Finished);
-            screen.Update();
+            screen.Press("Reading");
+            screen.Choose("Finished");
             screen.Press("Only the year");
             Assert.True(screen.View.Named<TextBox>("YearInput").IsEffectivelyVisible);
             screen.Press("Finish book");

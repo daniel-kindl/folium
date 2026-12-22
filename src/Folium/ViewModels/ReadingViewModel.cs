@@ -158,22 +158,25 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
             return;
         }
 
-        if (!sheet.TryRead(out int? pageCount))
-        {
-            sheet.Reject();
-            return;
-        }
-
         try
         {
-            if (Save(book, () => _library.SetPageCount(sheet.BookId, pageCount), canUndo: false))
-            {
-                CloseSheet();
-            }
+            SaveLength(sheet, book);
         }
         catch (ReadingInputException)
         {
             sheet.Reject();
+        }
+    }
+
+    private void SaveLength(LengthSheet sheet, Book book)
+    {
+        if (!sheet.TryRead(out int? pageCount))
+        {
+            sheet.Reject();
+        }
+        else if (Save(book, () => _library.SetPageCount(sheet.BookId, pageCount), canUndo: false))
+        {
+            CloseSheet();
         }
     }
 
@@ -190,11 +193,14 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
     /// <summary>Saves the page. An invalid page keeps the question open.</summary>
     public void SavePage()
     {
-        if (Page is not PageSheet sheet || Find(sheet.BookId) is not Book book)
+        if (Page is PageSheet sheet && Find(sheet.BookId) is Book book)
         {
-            return;
+            SavePage(sheet, book);
         }
+    }
 
+    private void SavePage(PageSheet sheet, Book book)
+    {
         if (sheet.Value is not int value)
         {
             sheet.Reject();

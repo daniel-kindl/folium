@@ -581,6 +581,11 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
             return true;
         }
 
+        return CloseSavedSearch();
+    }
+
+    private bool CloseSavedSearch()
+    {
         if (!ShowSavedSearch)
         {
             return false;
@@ -639,19 +644,18 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
             return true;
         }
 
-        if (ShowBackup || ShowStats)
-        {
-            ShowLibraryScreen();
-            return true;
-        }
-
         if (ShowConfirm)
         {
             ShowDetailsScreen();
             return true;
         }
 
-        if (!ShowDetails)
+        return LeaveForLibrary();
+    }
+
+    private bool LeaveForLibrary()
+    {
+        if (!ShowBackup && !ShowStats && !ShowDetails)
         {
             return false;
         }

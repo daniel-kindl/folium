@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 using Folium.Books;
 using Folium.ViewModels;
 using Folium.Views;
@@ -61,13 +62,20 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
         Tap(View.VisibleButton(accessibleName));
     }
 
-    /// <summary>Presses with a pointer, so a layer in front of the button makes the test fail.</summary>
-    /// <param name="button">The button to press.</param>
-    public void Tap(Button button)
+    /// <summary>Presses an item in the open menu.</summary>
+    /// <param name="header">The text of the item.</param>
+    public void Choose(string header)
     {
-        button.BringIntoView();
+        Tap(window.GetVisualDescendants().OfType<MenuItem>().Single(item => Equals(item.Header, header)));
+    }
+
+    /// <summary>Presses with a pointer, so a layer in front of the control makes the test fail.</summary>
+    /// <param name="control">The control to press.</param>
+    private void Tap(Control control)
+    {
+        control.BringIntoView();
         window.UpdateLayout();
-        Point center = button.TranslatePoint(new Rect(button.Bounds.Size).Center, window)!.Value;
+        Point center = control.TranslatePoint(new Rect(control.Bounds.Size).Center, window)!.Value;
         window.MouseDown(center, MouseButton.Left);
         window.MouseUp(center, MouseButton.Left);
         window.UpdateLayout();
