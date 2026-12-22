@@ -28,7 +28,7 @@ internal static class StatusMenu
         {
             MenuItem item = new()
             {
-                Header = LibraryViewModel.StatusText(status),
+                Header = ReadingStatusText.Label(status),
                 ToggleType = MenuItemToggleType.Radio,
                 IsChecked = status == row.ReadingStatus,
             };

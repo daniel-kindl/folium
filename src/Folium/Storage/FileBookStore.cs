@@ -9,6 +9,8 @@ namespace Folium.Storage;
 /// <summary>Stores books and shelves in JSON and saved covers in private files.</summary>
 public sealed class FileBookStore : IBookStore
 {
+    private const int VERSION = 4;
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -66,25 +68,16 @@ public sealed class FileBookStore : IBookStore
         List<StoredShelf?> shelves = ToStoredShelves(snapshot.Shelves);
         HashSet<Guid> shelfIds = [.. shelves.Select(shelf => shelf!.Id)];
         List<StoredBook?> books = ToStoredBooks(snapshot.Books, shelfIds);
+        List<StoredGoal?> goals = ToStoredGoals(snapshot.Goals);
 
         try
         {
             string directory = Path.GetDirectoryName(Path.GetFullPath(LibraryPath))!;
             _ = Directory.CreateDirectory(directory);
             KeepLegacyCopy();
-            HashSet<string> retained = new(StringComparer.Ordinal);
-            foreach (StoredBook? book in books)
-            {
-                if (book!.Metadata is { Cover.IsEmpty: false } metadata)
-                {
-                    book.CoverFile = _covers.Save(metadata.Cover.Span);
-                    _ = retained.Add(book.CoverFile);
-                    book.Metadata = metadata with { Cover = default };
-                }
-            }
-
+            HashSet<string> retained = SaveCovers(books);
             bool canCollectCovers = RetainRollbackCovers(retained);
-            LibraryDocument document = new() { Version = 3, Books = books, Shelves = shelves };
+            LibraryDocument document = new() { Version = VERSION, Books = books, Shelves = shelves, Goals = goals };
             AtomicFile.Write(LibraryPath, Encoding.UTF8.GetBytes(JsonSerializer.Serialize(document, JsonOptions)));
             if (_flushDirectory(directory) && canCollectCovers)
             {
@@ -95,6 +88,27 @@ public sealed class FileBookStore : IBookStore
         {
             throw new LibraryStoreException($"Folium could not write the library file at {LibraryPath}.", exception);
         }
+    }
+
+    private HashSet<string> SaveCovers(List<StoredBook?> books)
+    {
+        HashSet<string> saved = new(StringComparer.Ordinal);
+        foreach (StoredBook? book in books)
+        {
+            if (book!.Metadata is { Cover.IsEmpty: false } metadata)
+            {
+                book.CoverFile = _covers.Save(metadata.Cover.Span);
+                _ = saved.Add(book.CoverFile);
+                book.Metadata = metadata with { Cover = default };
+            }
+        }
+
+        return saved;
+    }
+
+    private List<StoredGoal?> ToStoredGoals(IReadOnlyDictionary<int, int> goals)
+    {
+        return StoredGoal.TryStore(goals, out List<StoredGoal?> stored) ? stored : throw Unwritable();
     }
 
     private void KeepLegacyCopy()
@@ -111,7 +125,7 @@ public sealed class FileBookStore : IBookStore
 
     private bool RetainRollbackCovers(HashSet<string> retained)
     {
-        for (int version = 1; version <= 2; version++)
+        for (int version = 1; version < VERSION; version++)
         {
             string rollbackPath = LibraryPath + string.Create(CultureInfo.InvariantCulture, $".v{version}.bak");
             if (!TryRetainRollbackCovers(rollbackPath, version, retained))
@@ -187,7 +201,7 @@ public sealed class FileBookStore : IBookStore
         try
         {
             LibraryDocument previous = ReadDocument();
-            if (previous.Version is not (1 or 2))
+            if (previous.Version is not (>= 1 and < VERSION))
             {
                 return false;
             }
@@ -218,10 +232,10 @@ public sealed class FileBookStore : IBookStore
 
     private LibraryDocument RequireVersion(LibraryDocument document)
     {
-        return document.Version is 1 or 2 or 3
+        return document.Version is >= 1 and <= VERSION
             ? document
             : throw new LibraryStoreException(
-                string.Create(CultureInfo.InvariantCulture, $"The library file at {LibraryPath} uses version {document.Version}. Folium reads versions 1, 2, and 3."));
+                string.Create(CultureInfo.InvariantCulture, $"The library file at {LibraryPath} uses version {document.Version}. Folium reads versions 1, 2, 3, and 4."));
     }
 
     private LibraryDocument? Deserialize()
@@ -249,10 +263,18 @@ public sealed class FileBookStore : IBookStore
                 throw new LibraryStoreException($"The library file at {LibraryPath} contains an empty book.");
             }
 
-            books.Add(ToBook(stored, bookIds, shelfIds));
+            books.Add(ReadReading(document.Version, stored, ToBook(stored, bookIds, shelfIds)));
         }
 
-        return new(books, shelves);
+        return new(books, shelves, ToGoals(document));
+    }
+
+    private Dictionary<int, int> ToGoals(LibraryDocument document)
+    {
+        Dictionary<int, int> goals = [];
+        return document.Version < 4 || StoredGoal.TryRead(document.Goals, out goals)
+            ? goals
+            : throw new LibraryStoreException($"The library file at {LibraryPath} contains a goal that Folium cannot use.");
     }
 
     private List<Shelf> ToShelves(LibraryDocument document)
@@ -319,6 +341,13 @@ public sealed class FileBookStore : IBookStore
                 ReadMetadata(stored),
                 stored.ShelfIds?.Where(shelfIds.Contains)),
         };
+    }
+
+    private Book ReadReading(int version, StoredBook stored, Book book)
+    {
+        return version < 4 || stored.TryApply(ref book)
+            ? book
+            : throw new LibraryStoreException($"The library file at {LibraryPath} contains reading details that Folium cannot use.");
     }
 
     private BookMetadata? ReadMetadata(StoredBook stored)
@@ -388,7 +417,8 @@ public sealed class FileBookStore : IBookStore
         HashSet<Guid> ids = [];
         foreach (Book book in books)
         {
-            stored.Add(ToStored(book, ids, shelfIds));
+            StoredBook item = ToStored(book, ids, shelfIds);
+            stored.Add(item.TryTake(book) ? item : throw Unwritable());
         }
 
         return stored;
@@ -426,6 +456,11 @@ public sealed class FileBookStore : IBookStore
         };
     }
 
+    private LibraryStoreException Unwritable()
+    {
+        return new($"Folium could not write the library file at {LibraryPath}.");
+    }
+
     private LibraryStoreException Unreadable(Exception? inner = null)
     {
         return new($"Folium could not read the library file at {LibraryPath}.", inner);
@@ -438,9 +473,11 @@ public sealed class FileBookStore : IBookStore
         public List<StoredBook?>? Books { get; set; }
 
         public List<StoredShelf?>? Shelves { get; set; }
+
+        public List<StoredGoal?>? Goals { get; set; }
     }
 
-    private sealed class StoredBook
+    private sealed class StoredBook : StoredReading
     {
         public Guid Id { get; set; }
 

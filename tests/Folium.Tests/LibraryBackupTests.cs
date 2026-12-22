@@ -61,7 +61,7 @@ public sealed class LibraryBackupTests : IDisposable
 
         Assert.Empty(LibraryBackup.Read(backup));
         Assert.Contains("\"kind\": \"personal-library-backup\"", backup, StringComparison.Ordinal);
-        Assert.Contains("\"version\": 2", backup, StringComparison.Ordinal);
+        Assert.Contains("\"version\": 3", backup, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public sealed class LibraryBackupTests : IDisposable
         LibrarySnapshot restored = LibraryBackup.ReadSnapshot(backup);
         using JsonDocument document = JsonDocument.Parse(backup);
 
-        Assert.Contains("\"version\": 2", backup, StringComparison.Ordinal);
+        Assert.Contains("\"version\": 3", backup, StringComparison.Ordinal);
         Assert.Equal(["Apple", "Zeta"], restored.Shelves.Select(shelf => shelf.Name), StringComparer.Ordinal);
         Assert.Equal(snapshot.Books[0].ShelfIds, restored.Books[0].ShelfIds);
         Assert.Equal([lowerId, higherId], document.RootElement.GetProperty("books")[0].GetProperty("shelfIds")
@@ -208,11 +208,11 @@ public sealed class LibraryBackupTests : IDisposable
     [Fact]
     public void UnsupportedVersionIsRejected()
     {
-        const string JSON = /*lang=json,strict*/ """{"kind":"personal-library-backup","version":3,"books":[]}""";
+        const string JSON = /*lang=json,strict*/ """{"kind":"personal-library-backup","version":4,"books":[]}""";
 
         LibraryBackupException exception = Assert.Throws<LibraryBackupException>(() => LibraryBackup.Read(JSON));
 
-        Assert.Equal("This backup uses version 3. Folium reads versions 1 and 2.", exception.Message);
+        Assert.Equal("This backup uses version 4. Folium reads versions 1, 2, and 3.", exception.Message);
     }
 
     [Fact]

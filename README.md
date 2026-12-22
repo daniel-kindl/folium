@@ -121,16 +121,19 @@ covers are not uploaded, published, or synchronized.
 
 ### Storage and compatibility
 
-The private `library.json` uses live storage version 3. It holds books, shelves,
-and shelf memberships. Book metadata includes SHA-256 references to optional
+The private `library.json` uses live storage version 4. It holds books, shelves,
+shelf memberships, and yearly goals. Each book can have a page count, progress,
+a start date, and a finish date. Book metadata includes SHA-256 references to optional
 cover files in `library.json.covers`.
 An unchanged cover file is not rewritten when you edit a title or reading status.
 Identical cover bytes share one file. Intact files that cannot be decoded show **No saved cover**.
 
-Version 1 and 2 libraries remain readable. The first successful save migrates them.
-Before migration, Folium keeps an exact copy at `library.json.v1.bak` or
-`library.json.v2.bak`, based on the source version. Folium keeps the first valid
-copy of each version.
+Version 1, 2, and 3 libraries remain readable. The first successful save migrates them.
+Before migration, Folium keeps an exact copy at `library.json.v1.bak`,
+`library.json.v2.bak`, or `library.json.v3.bak`, based on the source version.
+Folium keeps the first valid copy of each version.
+After migration, a finished book has no finish date. A book that you are reading
+has progress 0 and no start date.
 It writes and flushes covers before atomically replacing the metadata document.
 An interrupted save leaves the previous document available. After that replacement,
 Folium flushes the library directory and then removes unused cover files.
@@ -145,13 +148,14 @@ Canceling the confirmation keeps the current files unchanged.
 Restoring a backup replaces the library, including any edits made after that backup.
 A confirmed replace also overwrites malformed JSON, an unsupported live version,
 or a legacy library that Folium cannot read. Folium creates a versioned `.bak`
-file only when the current file is a valid version 1 or version 2 library.
+file only when the current file is a valid version 1, 2, or 3 library.
 
-Older app versions cannot read live storage version 3. Before downgrading,
+Older app versions cannot read live storage version 4. Before downgrading,
 export a personal backup with the current app. An older app may not support that
 portable backup format either. For an exact pre-migration rollback, stop the app
 and retain the whole private directory. Replace `library.json` with the matching
-`library.json.v1.bak` or `library.json.v2.bak` before installing the older app.
+`library.json.v1.bak`, `library.json.v2.bak`, or `library.json.v3.bak` before
+installing the older app.
 This restores the pre-migration state and discards later edits from the active
 library. The rollback file remains until you deliberately remove it after
 verifying a newer backup. It can retain covers that you later delete from the
@@ -165,23 +169,25 @@ See [storage measurements and recovery limits](docs/performance/cover-storage.md
 
 ### Personal library backup
 
-On the Library screen, **Export backup** writes the saved books and shelves to a file you choose.
+On the Library screen, **Export backup** writes the saved books, shelves, and yearly goals to a file you choose.
 The picker suggests `Folium backup.json`.
 The live library stays in the private `library.json` file.
 
-The backup kind is `personal-library-backup` and the version is 2.
-The file holds shelves, shelf memberships, and each book's reading status,
-metadata, source identifiers, and saved cover.
+The backup kind is `personal-library-backup` and the version is 3.
+The file holds the export time, yearly goals, shelves, shelf memberships, and
+each book's reading status, page count, progress, dates, metadata, source
+identifiers, and saved cover.
 Folium does not upload the backup.
 
-This app reads version 1 and 2 backups of 32 MiB or less. A version 1 backup
-has no shelves; Folium restores its books without shelf memberships.
+This app reads version 1, 2, and 3 backups of 32 MiB or less. A version 1 backup
+has no shelves; Folium restores its books without shelf memberships. A version 1
+or 2 backup has no goals or dates; Folium leaves them empty.
 A larger library cannot be exported or restored in this version.
-Folium rejects a file unless it is a version 1 or 2 backup.
+Folium rejects a file unless it is a version 1, 2, or 3 backup.
 Folium does not accept a raw `library.json` file as a backup.
 
 **Restore backup** shows the book and shelf counts and the titles.
-**Replace library** then replaces the books and shelves on this device.
+**Replace library** then replaces the books, shelves, and goals on this device.
 **Keep current library** leaves the saved books and shelves in place.
 A bad file, a denied permission, a cancellation, or a failed write leaves the saved books and shelves unchanged.
 A failed export can leave the selected file incomplete.
