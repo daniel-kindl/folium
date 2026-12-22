@@ -11,7 +11,7 @@ namespace Folium.Tests;
 public sealed class LibraryEmptyStateTests
 {
     [Fact]
-    public async Task EmptyLibraryAndSearchWithNoResultsShowDifferentMessages()
+    public async Task EmptyLibraryAndFilterWithNoResultsShowDifferentMessages()
     {
         await using HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
         await session.Dispatch(() =>
@@ -28,14 +28,14 @@ public sealed class LibraryEmptyStateTests
 
             Book book = new(Guid.NewGuid(), "Dune", "Frank Herbert");
             LibraryViewModel noMatchesLibrary = LibraryViewModel.Open(new SnapshotStore([book]));
-            noMatchesLibrary.SearchQuery = "missing";
+            noMatchesLibrary.FilterCommand.Execute("finished");
             MainView noMatchesView = new() { DataContext = noMatchesLibrary };
             Window noMatchesWindow = new() { Content = noMatchesView, Width = 400, Height = 850 };
             noMatchesWindow.Show();
             noMatchesWindow.UpdateLayout();
 
             TextBlock noMatchesMessage = noMatchesView.GetVisualDescendants().OfType<TextBlock>()
-                .Single(text => string.Equals(text.Text, "No books match your search.", StringComparison.Ordinal));
+                .Single(text => string.Equals(text.Text, "No books with this status.", StringComparison.Ordinal));
             Assert.True(noMatchesMessage.IsVisible);
             emptyWindow.Close();
             noMatchesWindow.Close();
@@ -43,17 +43,17 @@ public sealed class LibraryEmptyStateTests
     }
 
     [Fact]
-    public async Task SavedBookSearchAndSortControlsWorkAtPhoneWidth()
+    public async Task FilterAndSortControlsWorkAtPhoneWidth()
     {
         await using HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
         await session.Dispatch(() =>
         {
-            AssertEmptyLibraryHidesSearch();
-            AssertSavedBookSearchAtPhoneWidth();
+            AssertEmptyLibraryHidesTheControls();
+            AssertSortAtPhoneWidth();
         }, TestContext.Current.CancellationToken);
     }
 
-    private static void AssertEmptyLibraryHidesSearch()
+    private static void AssertEmptyLibraryHidesTheControls()
     {
         LibraryViewModel emptyLibrary = LibraryViewModel.Open(new SnapshotStore([]));
         MainView emptyView = new() { DataContext = emptyLibrary };
@@ -61,12 +61,11 @@ public sealed class LibraryEmptyStateTests
         emptyWindow.Show();
         emptyWindow.UpdateLayout();
 
-        Assert.False(emptyView.Named<TextBox>("LibrarySearchInput").IsEffectivelyVisible);
         Assert.False(emptyView.Named<Button>("FilterControl").IsEffectivelyVisible);
         emptyWindow.Close();
     }
 
-    private static void AssertSavedBookSearchAtPhoneWidth()
+    private static void AssertSortAtPhoneWidth()
     {
         Book book = new(Guid.NewGuid(), "Dune", "Frank Herbert");
         LibraryViewModel library = LibraryViewModel.Open(new SnapshotStore([book]));
@@ -75,26 +74,19 @@ public sealed class LibraryEmptyStateTests
         window.Show();
         window.UpdateLayout();
 
-        library.ToggleSavedSearchCommand.Execute(parameter: null);
-        window.UpdateLayout();
         library.ToggleFilterSheetCommand.Execute(parameter: null);
         window.UpdateLayout();
-        TextBox search = view.Named<TextBox>("LibrarySearchInput");
-        Button clear = ClearButton(view);
         WrapPanel sortGrid = view.Named<WrapPanel>("SortGrid");
         Button titleAscending = view.Named<Button>("TitleAscendingSort");
         Button authorDescending = view.Named<Button>("AuthorDescendingSort");
-        Assert.True(search.IsEffectivelyVisible);
-        Assert.True(search.Bounds.Width >= 200);
         Assert.True(view.Named<ScrollViewer>("LibraryContentScroll").IsEffectivelyVisible);
         Assert.Contains("folium-primary", titleAscending.Classes, StringComparer.Ordinal);
 
-        search.Text = "missing";
+        library.FilterCommand.Execute("finished");
         window.UpdateLayout();
         TextBlock noMatch = view.GetVisualDescendants().OfType<TextBlock>()
-            .Single(text => string.Equals(text.Text, "No books match your search.", StringComparison.Ordinal));
+            .Single(text => string.Equals(text.Text, "No books with this status.", StringComparison.Ordinal));
         Assert.True(noMatch.IsVisible);
-        Assert.True(clear.IsEffectivelyVisible);
         Assert.Equal(4, sortGrid.Children.OfType<Button>().Count());
 
         authorDescending.Command!.Execute(authorDescending.CommandParameter);
@@ -102,25 +94,10 @@ public sealed class LibraryEmptyStateTests
         Assert.Equal("Author Z–A", library.SortLabel);
         Assert.Contains("folium-primary", authorDescending.Classes, StringComparer.Ordinal);
         Assert.DoesNotContain("folium-primary", titleAscending.Classes, StringComparer.Ordinal);
-        library.ClearSearchCommand.Execute(parameter: null);
+        library.ClearFiltersCommand.Execute(parameter: null);
         window.UpdateLayout();
-        Assert.Equal("", search.Text);
-        Assert.False(clear.IsEffectivelyVisible);
-
-        window.Height = 420;
-        window.UpdateLayout();
-        Assert.True(search.IsEffectivelyVisible);
-        Assert.True(search.Bounds.Height >= 48);
+        Assert.False(noMatch.IsEffectivelyVisible);
         window.Close();
-    }
-
-    private static Button ClearButton(MainView view)
-    {
-        return view.GetVisualDescendants().OfType<Button>()
-            .Single(button => string.Equals(
-                Avalonia.Automation.AutomationProperties.GetName(button),
-                "Clear saved book search",
-                StringComparison.Ordinal));
     }
 
     private sealed class SnapshotStore(IReadOnlyList<Book> initialBooks) : IBookStore

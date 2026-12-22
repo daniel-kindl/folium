@@ -64,6 +64,27 @@ public sealed class LibraryCoverTests
         }, TestContext.Current.CancellationToken);
     }
 
+    [Fact]
+    public async Task UnavailableDecodedCoverShowsFallbackAndKeepsBookDetails()
+    {
+        await using HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
+        await session.Dispatch(() =>
+        {
+            BookMetadata metadata = new("/works/OL1W", "/books/OL2M", "", "", "", "", "", "", 42, new byte[] { 1, 2, 3 });
+            LibraryViewModel library = LibraryViewModel.Open(new MutableStore([new Book(Guid.NewGuid(), "Dune", "Frank Herbert", metadata: metadata)]));
+            MainView view = new() { DataContext = library };
+            Window window = new() { Content = view, Width = 400, Height = 850 };
+            window.Show();
+            library.OpenCommand.Execute(Assert.Single(library.Books).Id);
+            window.UpdateLayout();
+            // The headless decoder accepts all bytes. Reproduce the failed decoder result.
+            view.Named<LocalCover>("SavedCover").Source = null;
+            Assert.Contains(view.GetVisualDescendants().OfType<TextBlock>(), text => string.Equals(text.Text, "No saved cover", StringComparison.Ordinal) && text.IsEffectivelyVisible);
+            Assert.True(library.ShowDetails);
+            window.Close();
+        }, TestContext.Current.CancellationToken);
+    }
+
     private static void AssertBrushColor(string expected, IBrush? actual)
     {
         SolidColorBrush brush = Assert.IsType<SolidColorBrush>(actual);

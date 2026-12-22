@@ -20,7 +20,7 @@ public sealed class LibraryShelfViewModelTests : IDisposable
     }
 
     [Fact]
-    public void ShelfStatusAndSearchFiltersCombineAndStayInSession()
+    public void ShelfAndStatusFiltersCombineAndStayInSession()
     {
         string path = LibraryPath;
         PersonalLibrary library = new(new FileBookStore(path));
@@ -32,30 +32,28 @@ public sealed class LibraryShelfViewModelTests : IDisposable
 
         viewModel.ShelfState!.SelectFilterCommand.Execute(shelf.Id);
         viewModel.FilterCommand.Execute("reading");
-        viewModel.SearchQuery = "CAFE";
 
         Assert.Equal(["Café Society"], Titles(viewModel));
         Assert.Equal("Reading, Favourites", viewModel.FilterLabel);
-        Assert.Equal("1 book matches your search, status, and shelf", viewModel.CountLabel);
-        viewModel.SearchQuery = "missing";
-        Assert.Equal("No books match your search, status, and shelf.", viewModel.NoMatchMessage);
-        Assert.Equal("0 books match your search, status, and shelf", viewModel.CountLabel);
+        Assert.Equal("1 book matches status and shelf", viewModel.CountLabel);
+        viewModel.FilterCommand.Execute("finished");
+        Assert.Equal("No books match status and shelf.", viewModel.NoMatchMessage);
+        Assert.Equal("0 books match status and shelf", viewModel.CountLabel);
 
-        viewModel.SearchQuery = "CAFE";
+        viewModel.FilterCommand.Execute("reading");
         viewModel.OpenCommand.Execute(match.Id);
         viewModel.EditCommand.Execute(parameter: null);
         viewModel.CancelCommand.Execute(parameter: null);
         viewModel.BackCommand.Execute(parameter: null);
 
         Assert.True(viewModel.ShowLibrary);
-        Assert.Equal("CAFE", viewModel.SearchQuery);
+        Assert.Equal("Reading, Favourites", viewModel.FilterLabel);
         Assert.Equal(shelf.Id, viewModel.ShelfState.FilterId);
         _ = Assert.Single(viewModel.ShownBooks);
 
         LibraryViewModel reopened = LibraryViewModel.Open(new FileBookStore(path));
 
         Assert.Null(reopened.ShelfState!.FilterId);
-        Assert.Equal(string.Empty, reopened.SearchQuery);
         Assert.True(reopened.IsAllSelected);
         Assert.Equal(2, reopened.ShownBooks.Count);
     }
@@ -70,11 +68,9 @@ public sealed class LibraryShelfViewModelTests : IDisposable
         LibraryViewModel viewModel = LibraryViewModel.Open(new FileBookStore(path));
         ShelvesViewModel shelves = viewModel.ShelfState!;
 
-        viewModel.ShowAddCommand.Execute(parameter: null);
-        viewModel.TitleInput = "Dune";
-        viewModel.AuthorInput = "Frank Herbert";
+        AddBookViewModel book = viewModel.StartByHand("Dune", "Frank Herbert");
         shelves.ToggleMembershipCommand.Execute(first.Id);
-        viewModel.SaveCommand.Execute(parameter: null);
+        book.SaveCommand.Execute(parameter: null);
 
         Book saved = Assert.Single(viewModel.Books);
         Assert.Contains(first.Id, (IReadOnlySet<Guid>)saved.ShelfIds);

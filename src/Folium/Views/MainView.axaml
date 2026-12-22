@@ -24,18 +24,19 @@
 
         <views:LibraryScreen x:Name="LibraryView" Grid.Row="1" IsVisible="{Binding ShowLibrary}" />
         <views:BookScreen x:Name="BookView" Grid.Row="1" IsVisible="{Binding ShowDetailsLayer}" />
+        <Panel Grid.Row="1" IsVisible="{Binding ShowFind}">
+            <views:FindScreen DataContext="{Binding Add}" />
+        </Panel>
+        <Panel Grid.Row="1" IsVisible="{Binding ShowAddBook}">
+            <views:AddBookScreen DataContext="{Binding Add.Book}" />
+        </Panel>
         <Panel Grid.Row="1" IsVisible="{Binding ShowStats}">
             <views:StatsScreen DataContext="{Binding Stats}" />
         </Panel>
 
         <!-- Screens -->
         <Grid Grid.Row="1" Margin="16,8,16,0">
-            <!-- Find online -->
-            <Grid IsVisible="{Binding ShowSearch}">
-                <views:SearchView DataContext="{Binding Search}" />
-            </Grid>
-
-            <!-- Add and edit -->
+            <!-- Edit -->
             <Grid IsVisible="{Binding ShowEditor}" RowDefinitions="*,Auto">
                 <ScrollViewer>
                     <StackPanel Spacing="{StaticResource FoliumSpacingLg}" Margin="0,8,0,16">
@@ -261,43 +262,6 @@
 
         <views:MessageBar Grid.Row="1" VerticalAlignment="Bottom" Margin="16,0,16,16" />
         <views:BottomBar Grid.Row="2" IsVisible="{Binding ShowTabBar}" />
-
-        <!-- Add a book sheet -->
-        <Border Grid.RowSpan="3" Classes="folium-scrim" IsVisible="{Binding ShowAddSheet}">
-            <Button Command="{Binding DismissAddSheetCommand}" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" AutomationProperties.Name="Close add book" />
-        </Border>
-        <Border Grid.RowSpan="3" Classes="folium-sheet" IsVisible="{Binding ShowAddSheet}">
-            <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
-                <Border Classes="folium-sheet-handle" Margin="0,0,0,8" />
-                <TextBlock Text="Find or add" Classes="folium-section" />
-                <Button Command="{Binding ToggleSavedSearchCommand}" IsVisible="{Binding ShowSavedBookControls}" AutomationProperties.Name="Search saved books">
-                    <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
-                            <Path Data="{StaticResource FoliumLibraryIcon}" Classes="folium-icon" Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center" />
-                            <TextBlock Text="Search saved books" Classes="folium-label" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        </DockPanel>
-                </Button>
-                <Button Content="Find a book online" Command="{Binding ShowSearchCommand}" Classes="folium-primary" HorizontalAlignment="Stretch">
-                    <Button.ContentTemplate>
-                        <DataTemplate>
-                            <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
-                                <Path Data="{StaticResource FoliumSearchIcon}" Classes="folium-icon folium-icon-primary" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
-                                <TextBlock Text="{Binding}" Classes="folium-label" TextWrapping="Wrap" />
-                            </DockPanel>
-                        </DataTemplate>
-                    </Button.ContentTemplate>
-                </Button>
-                <Button Content="Add a book by hand" Command="{Binding AddByHandCommand}" HorizontalAlignment="Stretch">
-                    <Button.ContentTemplate>
-                        <DataTemplate>
-                            <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
-                                <Path Data="{StaticResource FoliumEditIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
-                                <TextBlock Text="{Binding}" Classes="folium-label" TextWrapping="Wrap" />
-                            </DockPanel>
-                        </DataTemplate>
-                    </Button.ContentTemplate>
-                </Button>
-            </StackPanel>
-        </Border>
 
         <views:FilterSheet x:Name="FilterView" Grid.RowSpan="3" IsVisible="{Binding ShowFilterSheet}" />
 

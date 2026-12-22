@@ -43,7 +43,7 @@ public sealed class ThemeResourceTests
         await using HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
         await session.Dispatch(() =>
         {
-            foreach (UserControl view in new UserControl[] { new MainView(), new SearchView() })
+            foreach (UserControl view in new UserControl[] { new MainView(), new AddBookScreen() })
             {
                 Window window = new()
                 {
@@ -133,10 +133,10 @@ public sealed class ThemeResourceTests
     }
 
     [Fact]
-    public void MainAndSearchViewsUseSharedColorResources()
+    public void MainAndAddViewsUseSharedColorResources()
     {
         string views = Path.Combine(RepositoryRoot(), "src", "Folium", "Views");
-        foreach (string name in new[] { "MainView.axaml", "SearchView.axaml" })
+        foreach (string name in new[] { "MainView.axaml", "FindScreen.axaml", "AddBookScreen.axaml", "SpineRow.axaml" })
         {
             XDocument view = XDocument.Load(Path.Combine(views, name));
             Assert.DoesNotContain(view.Descendants().Attributes(), attribute => attribute.Value.StartsWith('#'));

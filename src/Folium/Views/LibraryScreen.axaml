@@ -91,23 +91,6 @@
                     </WrapPanel>
                 </StackPanel>
             </Border>
-            <Grid IsVisible="{Binding ShowSavedSearch}">
-                <TextBox x:Name="LibrarySearchInput"
-                         Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                         PlaceholderText="Search saved books"
-                         AutomationProperties.Name="Search saved books">
-                    <TextBox.InnerLeftContent>
-                        <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}"><Path Data="{StaticResource FoliumSearchIcon}" Classes="folium-icon" Stroke="{DynamicResource FoliumMutedBrush}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-                    </TextBox.InnerLeftContent>
-                </TextBox>
-                <Button Content="Clear"
-                        Command="{Binding ClearSearchCommand}"
-                        IsVisible="{Binding ShowClearSearch}"
-                        Classes="folium-text"
-                        HorizontalAlignment="Right"
-                        Margin="0,0,4,0"
-                        AutomationProperties.Name="Clear saved book search" />
-            </Grid>
             <TextBlock Text="{Binding SaveError}"
              Classes="folium-error"
              TextWrapping="Wrap"
@@ -128,7 +111,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <TextBlock Text="{Binding EmptyMessage}" Classes="folium-section" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
-                <Button Command="{Binding ShowSearchCommand}" Classes="folium-primary" AutomationProperties.Name="Find a book">
+                <Button Command="{Binding FindOrAddCommand}" Classes="folium-primary" AutomationProperties.Name="Find a book">
                     <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
                             <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumSearchIcon}" Classes="folium-icon folium-icon-primary" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                             <TextBlock Text="Find a book" Classes="folium-label" TextWrapping="Wrap" VerticalAlignment="Center" />
@@ -208,30 +191,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:BookRow">
-                        <views:BookSpine Book="{Binding}" MinHeight="50" HorizontalAlignment="Left">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Button Classes="folium-spine"
-                                        Classes.folium-outlined="{Binding IsToRead}"
-                                        Foreground="{Binding $parent[views:BookSpine].Ink}"
-                                        Command="{Binding $parent[views:LibraryScreen].DataContext.OpenCommand}"
-                                        CommandParameter="{Binding Id}"
-                                        AutomationProperties.Name="{Binding AccessibleName}">
-                                    <TextBlock Text="{Binding Title}" Classes="folium-label folium-spine-title" VerticalAlignment="Center" />
-                                </Button>
-                                <Button Grid.Column="1"
-                                        Classes="folium-spine-icon folium-status-button"
-                                        Foreground="{Binding $parent[views:BookSpine].Ink}"
-                                        Click="StatusClick"
-                                        AutomationProperties.Name="{Binding Status}"
-                                        AutomationProperties.HelpText="Change reading status">
-                                    <Panel Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}">
-                                        <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsToRead}"><Path Data="{StaticResource FoliumToReadIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-<Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsReading}"><Path Data="{StaticResource FoliumReadingIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-<Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsFinished}"><Path Data="{StaticResource FoliumReadIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-                                    </Panel>
-                                </Button>
-                            </Grid>
-                        </views:BookSpine>
+                        <views:SpineRow />
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

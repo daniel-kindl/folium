@@ -9,7 +9,9 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 - Edit the page count, dates, and shelves from the book page.
 - Add a Stats tab with the number of books finished this year.
 - Combine the status filter, shelf filter, and sort in one sheet.
-- Search Open Library by title, author or ISBN, and send the phone's language with the search.
+- Find saved books and search Open Library by title, author or ISBN in one field. The search sends the phone's language. Text search inside a status or shelf filter is removed.
+- Add a suggested edition in two taps, or change its edition, page count, status, shelves, and details first.
+- Filter the editions of a book by language.
 - Store page counts, progress, start and finish dates, and yearly goals in live storage version 4 and version 3 backups. The first save after the update keeps an exact copy of a version 3 library at `library.json.v3.bak`.
 
 ## 0.3.0

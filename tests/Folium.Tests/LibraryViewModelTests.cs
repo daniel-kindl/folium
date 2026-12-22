@@ -36,17 +36,15 @@ public sealed class LibraryViewModelTests : IDisposable
     public void AddRejectsBlankTitleAndKeepsTheEnteredText()
     {
         LibraryViewModel viewModel = Open();
-        viewModel.ShowAddCommand.Execute(parameter: null);
-        viewModel.TitleInput = "   ";
-        viewModel.AuthorInput = "Frank Herbert";
+        AddBookViewModel book = viewModel.StartByHand("   ", "Frank Herbert");
 
-        viewModel.SaveCommand.Execute(parameter: null);
+        book.SaveCommand.Execute(parameter: null);
 
-        Assert.Equal("Add a book", viewModel.Heading);
-        Assert.True(viewModel.ShowEditor);
-        Assert.Equal("Enter a title.", viewModel.InputError);
-        Assert.Equal("   ", viewModel.TitleInput);
-        Assert.Equal("Frank Herbert", viewModel.AuthorInput);
+        Assert.Equal("Add by hand", viewModel.Heading);
+        Assert.True(viewModel.ShowAddBook);
+        Assert.Equal("Enter a title.", book.InputError);
+        Assert.Equal("   ", book.Title);
+        Assert.Equal("Frank Herbert", book.Author);
         Assert.Empty(viewModel.Books);
     }
 
@@ -54,14 +52,12 @@ public sealed class LibraryViewModelTests : IDisposable
     public void AddRejectsBlankAuthorAndKeepsTheEnteredText()
     {
         LibraryViewModel viewModel = Open();
-        viewModel.ShowAddCommand.Execute(parameter: null);
-        viewModel.TitleInput = "Dune";
-        viewModel.AuthorInput = " ";
+        AddBookViewModel book = viewModel.StartByHand("Dune", " ");
 
-        viewModel.SaveCommand.Execute(parameter: null);
+        book.SaveCommand.Execute(parameter: null);
 
-        Assert.Equal("Enter an author.", viewModel.InputError);
-        Assert.Equal("Dune", viewModel.TitleInput);
+        Assert.Equal("Enter an author.", book.InputError);
+        Assert.Equal("Dune", book.Title);
         Assert.Empty(viewModel.Books);
     }
 
@@ -69,13 +65,11 @@ public sealed class LibraryViewModelTests : IDisposable
     public void AddRejectsBlankTitleAndAuthor()
     {
         LibraryViewModel viewModel = Open();
-        viewModel.ShowAddCommand.Execute(parameter: null);
-        viewModel.TitleInput = "";
-        viewModel.AuthorInput = "";
+        AddBookViewModel book = viewModel.StartByHand("", "");
 
-        viewModel.SaveCommand.Execute(parameter: null);
+        book.SaveCommand.Execute(parameter: null);
 
-        Assert.Equal("Enter a title and an author.", viewModel.InputError);
+        Assert.Equal("Enter a title and an author.", book.InputError);
         Assert.Empty(viewModel.Books);
     }
 
@@ -83,11 +77,7 @@ public sealed class LibraryViewModelTests : IDisposable
     public void AddShowsTheSavedBookAfterRestart()
     {
         (LibraryViewModel viewModel, string path) = OpenAtPath();
-        viewModel.ShowAddCommand.Execute(parameter: null);
-        viewModel.TitleInput = "  Dune  ";
-        viewModel.AuthorInput = "  Frank Herbert  ";
-
-        viewModel.SaveCommand.Execute(parameter: null);
+        viewModel.AddByHand("  Dune  ", "  Frank Herbert  ");
 
         Assert.True(viewModel.ShowLibrary);
         Assert.False(viewModel.IsEmpty);
@@ -227,8 +217,7 @@ public sealed class LibraryViewModelTests : IDisposable
         Assert.True(viewModel.GoBack());
         Assert.True(viewModel.ShowLibrary);
 
-        viewModel.ShowAddCommand.Execute(parameter: null);
-        viewModel.TitleInput = "Neuromancer";
+        _ = viewModel.StartByHand("Neuromancer", "");
         Assert.True(viewModel.GoBack());
         Assert.True(viewModel.ShowLibrary);
         _ = Assert.Single(viewModel.Books);
@@ -248,10 +237,28 @@ public sealed class LibraryViewModelTests : IDisposable
         Assert.False(viewModel.ShowLibrary);
         Assert.False(viewModel.IsEmpty);
         Assert.Equal("Folium could not open your library. The saved file is unchanged.", viewModel.LoadError);
-        viewModel.ShowAddCommand.Execute(parameter: null);
-        Assert.False(viewModel.ShowEditor);
+        viewModel.AddByHandCommand.Execute(parameter: null);
+        Assert.False(viewModel.ShowAddBook);
         Assert.False(viewModel.GoBack());
         Assert.Equal(bytes, File.ReadAllBytes(path));
+    }
+
+    [Fact]
+    public void FailedEditKeepsTheEnteredTextAndTheSavedBook()
+    {
+        string path = NewPath();
+        LibraryViewModel viewModel = LibraryViewModel.Open(new FailOnSecondWriteStore(new FileBookStore(path)));
+        Add(viewModel, "Dune", "Frank Herbert");
+        viewModel.OpenCommand.Execute(viewModel.Books[0].Id);
+        viewModel.EditCommand.Execute(parameter: null);
+        viewModel.TitleInput = "Neuromancer";
+
+        viewModel.SaveCommand.Execute(parameter: null);
+
+        Assert.True(viewModel.ShowEditor);
+        Assert.Equal("Neuromancer", viewModel.TitleInput);
+        Assert.Equal("Folium could not save this book. The text is still in the form.", viewModel.SaveError);
+        Assert.Equal("Dune", Assert.Single(viewModel.Books).Title);
     }
 
     [Fact]
@@ -260,16 +267,14 @@ public sealed class LibraryViewModelTests : IDisposable
         string path = NewPath();
         LibraryViewModel viewModel = LibraryViewModel.Open(new FailOnSecondWriteStore(new FileBookStore(path)));
         Add(viewModel, "Dune", "Frank Herbert");
-        viewModel.ShowAddCommand.Execute(parameter: null);
-        viewModel.TitleInput = "Neuromancer";
-        viewModel.AuthorInput = "William Gibson";
+        AddBookViewModel book = viewModel.StartByHand("Neuromancer", "William Gibson");
 
-        viewModel.SaveCommand.Execute(parameter: null);
+        book.SaveCommand.Execute(parameter: null);
 
-        Assert.True(viewModel.ShowEditor);
-        Assert.Equal("Neuromancer", viewModel.TitleInput);
-        Assert.Equal("William Gibson", viewModel.AuthorInput);
-        Assert.Equal("Folium could not save this book. The text is still in the form.", viewModel.SaveError);
+        Assert.True(viewModel.ShowAddBook);
+        Assert.Equal("Neuromancer", book.Title);
+        Assert.Equal("William Gibson", book.Author);
+        Assert.Equal("Folium could not save this book. The text is still in the form.", book.SaveError);
         Assert.Equal("Dune", Assert.Single(viewModel.Books).Title);
         Assert.Equal("Dune", Assert.Single(LibraryViewModel.Open(new FileBookStore(path)).Books).Title);
     }
@@ -360,9 +365,7 @@ public sealed class LibraryViewModelTests : IDisposable
     [Fact]
     public void TypingClearsAnInputError()
     {
-        LibraryViewModel viewModel = Open();
-        viewModel.ShowAddCommand.Execute(parameter: null);
-        viewModel.SaveCommand.Execute(parameter: null);
+        LibraryViewModel viewModel = OpenEditorWithInputError();
 
         viewModel.TitleInput = "Dune";
 
@@ -373,14 +376,24 @@ public sealed class LibraryViewModelTests : IDisposable
     [Fact]
     public void BackClearsAnInputError()
     {
-        LibraryViewModel viewModel = Open();
-        viewModel.ShowAddCommand.Execute(parameter: null);
-        viewModel.SaveCommand.Execute(parameter: null);
+        LibraryViewModel viewModel = OpenEditorWithInputError();
 
         Assert.True(viewModel.GoBack());
 
         Assert.Null(viewModel.InputError);
-        Assert.True(viewModel.ShowLibrary);
+        Assert.True(viewModel.ShowDetails);
+    }
+
+    private LibraryViewModel OpenEditorWithInputError()
+    {
+        LibraryViewModel viewModel = Open();
+        Add(viewModel, "Dune", "Frank Herbert");
+        viewModel.OpenCommand.Execute(viewModel.Books[0].Id);
+        viewModel.EditCommand.Execute(parameter: null);
+        viewModel.TitleInput = " ";
+        viewModel.SaveCommand.Execute(parameter: null);
+        Assert.Equal("Enter a title.", viewModel.InputError);
+        return viewModel;
     }
 
     [Fact]
@@ -388,12 +401,12 @@ public sealed class LibraryViewModelTests : IDisposable
     {
         LibraryViewModel viewModel = Open();
         int changes = 0;
-        viewModel.ShowAddCommand.CanExecuteChanged += (_, _) => changes++;
+        viewModel.AddByHandCommand.CanExecuteChanged += (_, _) => changes++;
 
-        viewModel.ShowAddCommand.Execute(parameter: null);
+        viewModel.AddByHandCommand.Execute(parameter: null);
 
         Assert.True(changes > 0);
-        Assert.True(viewModel.ShowEditor);
+        Assert.True(viewModel.ShowAddBook);
     }
 
     [Fact]
@@ -606,9 +619,9 @@ public sealed class LibraryViewModelTests : IDisposable
         Add(viewModel, "Dune", "Frank Herbert");
         Add(viewModel, "Neuromancer", "William Gibson");
 
-        viewModel.SearchQuery = "  fRaNk  ";
+        viewModel.Add.Find.Query = "  fRaNk  ";
 
-        BookRow row = Assert.Single(viewModel.ShownBooks);
+        BookRow row = Assert.Single(viewModel.Add.Find.Saved);
         Assert.Equal("Dune", row.Title);
         Assert.Equal("Frank Herbert", row.Author);
     }
@@ -619,18 +632,18 @@ public sealed class LibraryViewModelTests : IDisposable
         LibraryViewModel viewModel = Open();
         Add(viewModel, "Café", "José Saramago");
 
-        viewModel.SearchQuery = "cafe\u0301";
+        viewModel.Add.Find.Query = "cafe\u0301";
 
-        BookRow row = Assert.Single(viewModel.ShownBooks);
+        BookRow row = Assert.Single(viewModel.Add.Find.Saved);
         Assert.Equal("Café", row.Title);
 
-        viewModel.SearchQuery = "jose";
+        viewModel.Add.Find.Query = "jose";
 
-        Assert.Equal("Café", Assert.Single(viewModel.ShownBooks).Title);
+        Assert.Equal("Café", Assert.Single(viewModel.Add.Find.Saved).Title);
     }
 
     [Fact]
-    public void SearchCombinesWithStatusFilterAndKeepsBothAfterEditing()
+    public void StatusFilterStaysAfterEditing()
     {
         LibraryViewModel viewModel = Open();
         Add(viewModel, "Dune", "Frank Herbert");
@@ -638,7 +651,6 @@ public sealed class LibraryViewModelTests : IDisposable
         viewModel.OpenCommand.Execute(viewModel.Books[0].Id);
         viewModel.SetStatusCommand.Execute("reading");
         Assert.True(viewModel.GoBack());
-        viewModel.SearchQuery = "dune";
         viewModel.FilterCommand.Execute("reading");
 
         viewModel.OpenCommand.Execute(viewModel.Books[0].Id);
@@ -647,7 +659,6 @@ public sealed class LibraryViewModelTests : IDisposable
         viewModel.SaveCommand.Execute(parameter: null);
         Assert.True(viewModel.GoBack());
 
-        Assert.Equal("dune", viewModel.SearchQuery);
         Assert.Equal("Reading", viewModel.FilterLabel);
         Assert.Equal("Dune: The Desert Planet", Assert.Single(viewModel.ShownBooks).Title);
     }
@@ -687,21 +698,22 @@ public sealed class LibraryViewModelTests : IDisposable
         LibraryViewModel viewModel = Open();
         Add(viewModel, "Dune", "Frank Herbert");
 
-        viewModel.SearchQuery = "missing";
+        FindViewModel find = viewModel.Add.Find;
+        find.Query = "missing";
 
-        Assert.True(viewModel.ShowNoMatches);
-        Assert.Equal("No books match your search.", viewModel.NoMatchMessage);
+        Assert.True(find.HasNoSaved);
         Assert.False(viewModel.IsEmpty);
 
-        viewModel.ClearSearchCommand.Execute(parameter: null);
+        find.ClearCommand.Execute(parameter: null);
 
-        Assert.Equal("", viewModel.SearchQuery);
+        Assert.Equal("", find.Query);
+        Assert.False(find.HasNoSaved);
         Assert.True(viewModel.ShowBooks);
 
-        viewModel.SearchQuery = "   ";
+        find.Query = "   ";
 
-        _ = Assert.Single(viewModel.ShownBooks);
-        Assert.False(viewModel.ShowNoMatches);
+        Assert.Empty(find.Saved);
+        Assert.False(find.HasNoSaved);
     }
 
     [Fact]
@@ -709,17 +721,17 @@ public sealed class LibraryViewModelTests : IDisposable
     {
         LibraryViewModel viewModel = Open();
         Add(viewModel, "Dune", "Frank Herbert");
-        viewModel.SearchQuery = "dune";
+        viewModel.Add.Find.Query = "dune";
 
         Add(viewModel, "Dune Messiah", "Frank Herbert");
 
-        Assert.Equal(2, viewModel.ShownBooks.Count);
+        Assert.Equal(2, viewModel.Add.Find.Saved.Count);
         Guid editedId = viewModel.Books.Single(book => string.Equals(book.Title, "Dune Messiah", StringComparison.Ordinal)).Id;
         viewModel.OpenCommand.Execute(editedId);
         viewModel.EditCommand.Execute(parameter: null);
         viewModel.TitleInput = "Messiah";
         viewModel.SaveCommand.Execute(parameter: null);
-        Assert.Equal("Dune", Assert.Single(viewModel.ShownBooks).Title);
+        Assert.Equal("Dune", Assert.Single(viewModel.Add.Find.Saved).Title);
         Assert.True(viewModel.GoBack());
 
         viewModel.OpenCommand.Execute(viewModel.Books.Single(book => string.Equals(book.Title, "Dune", StringComparison.Ordinal)).Id);
@@ -733,6 +745,7 @@ public sealed class LibraryViewModelTests : IDisposable
         viewModel.AskRemoveCommand.Execute(parameter: null);
         viewModel.ConfirmRemoveCommand.Execute(parameter: null);
 
+        Assert.Empty(viewModel.Add.Find.Saved);
         Assert.Empty(viewModel.ShownBooks);
         Assert.True(viewModel.ShowNoMatches);
         _ = Assert.Single(viewModel.Books);
@@ -764,7 +777,7 @@ public sealed class LibraryViewModelTests : IDisposable
     }
 
     [Fact]
-    public void StatusFilterAndSearchKeepTheSelectedSort()
+    public void StatusFilterKeepsTheSelectedSort()
     {
         LibraryViewModel viewModel = Open();
         Add(viewModel, "Zola", "Émile");
@@ -779,7 +792,6 @@ public sealed class LibraryViewModelTests : IDisposable
         }
 
         viewModel.FilterCommand.Execute("reading");
-        viewModel.SearchQuery = "";
         viewModel.SortCommand.Execute("author-asc");
 
         Assert.Equal(["Cesta", "Zola", "Čapek"], Titles(viewModel));
@@ -791,13 +803,13 @@ public sealed class LibraryViewModelTests : IDisposable
         LibraryViewModel viewModel = Open();
         Add(viewModel, "Dune", "Frank Herbert");
 
-        viewModel.SearchQuery = "\uD800dune";
+        viewModel.Add.Find.Query = "\uD800dune";
 
-        Assert.Equal("Dune", Assert.Single(viewModel.ShownBooks).Title);
+        Assert.Equal("Dune", Assert.Single(viewModel.Add.Find.Saved).Title);
 
-        viewModel.SearchQuery = "\uD800";
+        viewModel.Add.Find.Query = "\uD800";
 
-        Assert.Equal("Dune", Assert.Single(viewModel.ShownBooks).Title);
+        Assert.Equal("Dune", Assert.Single(viewModel.Add.Find.Saved).Title);
     }
 
     [Fact]
@@ -806,26 +818,24 @@ public sealed class LibraryViewModelTests : IDisposable
         LibraryViewModel viewModel = Open();
         Add(viewModel, "ka\u093e", "o\u20DDn");
 
-        viewModel.SearchQuery = "ka";
+        viewModel.Add.Find.Query = "ka";
 
-        Assert.Equal("ka\u093e", Assert.Single(viewModel.ShownBooks).Title);
+        Assert.Equal("ka\u093e", Assert.Single(viewModel.Add.Find.Saved).Title);
 
-        viewModel.SearchQuery = "on";
+        viewModel.Add.Find.Query = "on";
 
-        Assert.Equal("o\u20DDn", Assert.Single(viewModel.ShownBooks).Author);
+        Assert.Equal("o\u20DDn", Assert.Single(viewModel.Add.Find.Saved).Author);
     }
 
     [Fact]
-    public void MarkOnlyQueryUsesTheStatusEmptyMessage()
+    public void MarkOnlyQueryDoesNotHideBooks()
     {
         LibraryViewModel viewModel = Open();
         Add(viewModel, "Dune", "Frank Herbert");
-        viewModel.FilterCommand.Execute("reading");
 
-        viewModel.SearchQuery = "\u0301";
+        viewModel.Add.Find.Query = "\u0301";
 
-        Assert.Equal("No books with this status.", viewModel.NoMatchMessage);
-        Assert.Empty(viewModel.ShownBooks);
+        Assert.Equal("Dune", Assert.Single(viewModel.Add.Find.Saved).Title);
     }
 
     [Fact]
@@ -833,11 +843,6 @@ public sealed class LibraryViewModelTests : IDisposable
     {
         LibraryViewModel viewModel = Open();
         Add(viewModel, "Dune", "Frank Herbert");
-
-        viewModel.ShowAddSheetCommand.Execute(parameter: null);
-        Assert.True(viewModel.ShowAddSheet);
-        Assert.True(viewModel.GoBack());
-        Assert.False(viewModel.ShowAddSheet);
 
         viewModel.ShowLibraryMenuCommand.Execute(parameter: null);
         Assert.True(viewModel.ShowLibraryMenu);
@@ -849,12 +854,6 @@ public sealed class LibraryViewModelTests : IDisposable
         Assert.True(viewModel.GoBack());
         Assert.False(viewModel.ShowFilterSheet);
 
-        viewModel.ToggleSavedSearchCommand.Execute(parameter: null);
-        viewModel.SearchQuery = "Dune";
-        Assert.True(viewModel.ShowSavedSearch);
-        Assert.True(viewModel.GoBack());
-        Assert.False(viewModel.ShowSavedSearch);
-        Assert.Equal("", viewModel.SearchQuery);
         Assert.True(viewModel.ShowLibrary);
     }
 
@@ -976,10 +975,7 @@ public sealed class LibraryViewModelTests : IDisposable
 
     private static void Add(LibraryViewModel viewModel, string title, string author)
     {
-        viewModel.ShowAddCommand.Execute(parameter: null);
-        viewModel.TitleInput = title;
-        viewModel.AuthorInput = author;
-        viewModel.SaveCommand.Execute(parameter: null);
+        viewModel.AddByHand(title, author);
     }
 
     private sealed class MissingOnSecondWriteStore(IBookStore store) : IBookStore

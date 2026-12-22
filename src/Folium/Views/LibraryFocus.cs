@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Folium.ViewModels;
 
 namespace Folium.Views;
@@ -22,23 +23,33 @@ internal sealed class LibraryFocus(Control root)
 
     private void Changed(object? sender, PropertyChangedEventArgs args)
     {
-        if (_observed is null)
+        if (_observed is not null && FirstField(_observed, args.PropertyName) is string field)
         {
-            return;
+            FocusLater(field);
         }
+    }
 
-        if (string.Equals(args.PropertyName, nameof(LibraryViewModel.ShowSavedSearch), StringComparison.Ordinal) && _observed.ShowSavedSearch)
+    private static string? FirstField(LibraryViewModel library, string? changed)
+    {
+        return changed switch
         {
-            FocusLater("LibrarySearchInput");
-        }
-        else if (string.Equals(args.PropertyName, nameof(LibraryViewModel.ShowEditor), StringComparison.Ordinal) && _observed.ShowEditor)
-        {
-            FocusLater("TitleField");
-        }
+            // On the way back to a search the keyboard must not cover the results.
+            nameof(LibraryViewModel.ShowFind) when library is { ShowFind: true, Add.Find.HasQuery: false } => "FindInput",
+            nameof(LibraryViewModel.ShowEditor) when library.ShowEditor => "TitleField",
+            nameof(LibraryViewModel.ShowAddBook) when library.ShowAddBook => "AddTitleInput",
+            _ => null,
+        };
     }
 
     private void FocusLater(string name)
     {
-        Dispatcher.UIThread.Post(() => root.FindControl<TextBox>(name)?.Focus());
+        Dispatcher.UIThread.Post(() => Field(name)?.Focus());
+    }
+
+    /// <summary>Finds the field on its screen. Each screen has its own name scope. A hidden field takes no focus.</summary>
+    /// <param name="name">The name of the field.</param>
+    private TextBox? Field(string name)
+    {
+        return root.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(field => string.Equals(field.Name, name, StringComparison.Ordinal) && field.IsEffectivelyVisible);
     }
 }

@@ -5,6 +5,7 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using Folium.Books;
+using Folium.Search;
 using Folium.ViewModels;
 using Folium.Views;
 
@@ -26,25 +27,38 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
 
     public static LibraryViewModel Open(params Book[] books)
     {
-        return LibraryViewModel.Open(new MemoryStore(books), clock: new LocalClock(Now, TimeSpan.Zero));
+        return Open(search: null, books);
     }
 
-    public static async Task ShowAsync(Action<StackScreen> test, double scale, params Book[] books)
+    /// <summary>Opens a library in memory with a fake Open Library.</summary>
+    /// <param name="search">The metadata provider.</param>
+    /// <param name="books">The saved books.</param>
+    public static LibraryViewModel Open(IBookSearch? search, params Book[] books)
+    {
+        return LibraryViewModel.Open(new MemoryStore(books), search, clock: new LocalClock(Now, TimeSpan.Zero));
+    }
+
+    public static Task ShowAsync(Action<StackScreen> test, double scale, params Book[] books)
+    {
+        return ShowAsync(test, scale, search: null, books);
+    }
+
+    public static async Task ShowAsync(Action<StackScreen> test, double scale, IBookSearch? search, params Book[] books)
     {
         HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
         await using (session.ConfigureAwait(false))
         {
-            await session.Dispatch(() => Show(test, scale, books), TestContext.Current.CancellationToken).ConfigureAwait(false);
+            await session.Dispatch(() => Show(test, scale, search, books), TestContext.Current.CancellationToken).ConfigureAwait(false);
         }
     }
 
-    private static void Show(Action<StackScreen> test, double scale, Book[] books)
+    private static void Show(Action<StackScreen> test, double scale, IBookSearch? search, Book[] books)
     {
         App app = Assert.IsType<App>(Application.Current);
         app.ApplySystemFontScale(scale);
         try
         {
-            LibraryViewModel library = Open(books);
+            LibraryViewModel library = Open(search, books);
             MainView view = new() { DataContext = library };
             Window window = new() { Content = view, Width = 360, Height = 800 };
             window.Show();
@@ -103,6 +117,14 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
         window.UpdateLayout();
     }
 
+    /// <summary>Presses Enter in the field that has the focus.</summary>
+    public void PressEnter()
+    {
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        window.UpdateLayout();
+    }
+
     public void Update()
     {
         window.UpdateLayout();
@@ -111,6 +133,22 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
     public Rect BoundsOf(Control control)
     {
         return new Rect(control.TranslatePoint(default, View)!.Value, control.Bounds.Size);
+    }
+
+    /// <summary>Checks the size and the distance of the buttons, and that no text is cut or outside the screen.</summary>
+    public void AssertFits()
+    {
+        Assert.Empty(View.CrowdedButtons());
+        Assert.Empty(View.SmallButtons());
+        Assert.Empty(View.CutText());
+        Assert.Empty(OutsideTheScreen());
+    }
+
+    /// <summary>The texts that are partly left or right of the screen.</summary>
+    public string[] OutsideTheScreen()
+    {
+        return [.. View.GetVisualDescendants().OfType<TextBlock>()
+            .Where(text => text.IsEffectivelyVisible && BoundsOf(text) is { Width: > 0 } bounds && (bounds.Right > 360 || bounds.Left < 0)).Select(text => text.Text ?? "")];
     }
 
     private sealed class MemoryStore(Book[] books) : IBookStore
