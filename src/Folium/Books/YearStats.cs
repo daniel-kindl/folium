@@ -11,8 +11,8 @@ public sealed record YearStats
     /// <summary>The books of each month, from January, in title order. A book with only a year is in no month.</summary>
     public IReadOnlyList<IReadOnlyList<Book>> Months { get; private init; } = [];
 
-    /// <summary>The number of books with only a year.</summary>
-    public int WithoutMonth { get; private init; }
+    /// <summary>The books with only a year, in title order.</summary>
+    public IReadOnlyList<Book> WithoutMonth { get; private init; } = [];
 
     /// <summary>The sum of the known page counts.</summary>
     public long Pages { get; private init; }
@@ -34,7 +34,7 @@ public sealed record YearStats
         {
             Count = finished.Length,
             Months = [.. Enumerable.Range(1, MONTHS).Select(month => finished.Where(book => book.FinishedOn!.Day?.Month == month).ToArray())],
-            WithoutMonth = finished.Count(book => book.FinishedOn!.Day is null),
+            WithoutMonth = [.. finished.Where(book => book.FinishedOn!.Day is null)],
             Pages = measured.Sum(book => (long)book.PageCount!.Value),
             WithoutPages = finished.Length - measured.Length,
             Longest = measured.MaxBy(book => book.PageCount),

@@ -50,6 +50,27 @@ public sealed class StatsScreenTests
         }, scale, Books);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task TheKeyboardDoesNotCoverTheGoal(double scale)
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.ShowStatsCommand.Execute(parameter: null);
+            screen.Update();
+            screen.Press("Set a goal for 2026");
+            TextBox goal = screen.View.Named<TextBox>("GoalInput");
+            Assert.True(goal.Focus());
+
+            screen.View.Keyboard.Leave(new Rect(0, 450, 360, 350));
+            screen.Update();
+
+            Assert.True(screen.BoundsOf(screen.View.VisibleButton("Save goal")).Bottom <= 450);
+            Assert.True(screen.BoundsOf(goal).Bottom <= 450);
+        }, scale, Books);
+    }
+
     [Fact]
     public async Task AYearIsChosenFromTheMenu()
     {
@@ -131,7 +152,7 @@ public sealed class StatsScreenTests
             screen.Library.ShowStatsCommand.Execute(parameter: null);
             screen.Update();
 
-            Assert.Contains("1 book has only a year", screen.View.VisibleText(), StringComparer.Ordinal);
+            Assert.Contains("1 book has only a year: Dune", screen.View.VisibleText(), StringComparer.Ordinal);
             Assert.DoesNotContain("Finished by month", screen.View.VisibleText(), StringComparer.Ordinal);
             Assert.False(screen.View.Named<ItemsControl>("MonthChart").IsEffectivelyVisible);
         }, scale: 1, YearStatsTests.Finished("Dune", "2026"));

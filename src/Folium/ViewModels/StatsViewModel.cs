@@ -84,7 +84,7 @@ public sealed class StatsViewModel : ObservableModel
     public string SetGoalLabel => $"Set a goal for {YearText}";
 
     /// <summary>True when a book of the year has a full date.</summary>
-    public bool HasMonths => _stats.Count > _stats.WithoutMonth;
+    public bool HasMonths => _stats.Count > _stats.WithoutMonth.Count;
 
     /// <summary>The twelve months of the chart.</summary>
     public IReadOnlyList<MonthColumn> Months => [.. _stats.Months.Select((books, index) => new MonthColumn(StatsText.MonthName(index)[..1],
@@ -93,8 +93,8 @@ public sealed class StatsViewModel : ObservableModel
     /// <summary>The chart in words.</summary>
     public string MonthsText => StatsText.Months(_stats);
 
-    /// <summary>The number of books with only a year. Empty for none.</summary>
-    public string WithoutMonthText => StatsText.Books(_stats.WithoutMonth, "book has only a year", "books have only a year");
+    /// <summary>The number and the titles of the books with only a year. Empty for none.</summary>
+    public string WithoutMonthText => StatsText.YearOnly(_stats.WithoutMonth);
 
     /// <summary>True when a finished book of the year has a page count.</summary>
     public bool HasPages => _stats.Longest is not null;

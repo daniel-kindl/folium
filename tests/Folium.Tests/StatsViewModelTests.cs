@@ -223,7 +223,7 @@ public sealed class StatsViewModelTests
         StatsViewModel stats = Open([], YearStatsTests.Finished("Dune", "2026-01-02", 1200), YearStatsTests.Finished("Emma", "2026", 454), YearStatsTests.Finished("Circe", "2026")).Stats!;
 
         Assert.Equal(("1,654", "Dune", "longest, 1,200 pages"), (stats.PagesText, stats.LongestTitle, stats.LongestLabel));
-        Assert.Equal(("1 book has no page count", "2 books have only a year", ""), (stats.WithoutPagesText, stats.WithoutMonthText, stats.UndatedText));
+        Assert.Equal(("1 book has no page count", "2 books have only a year: Circe, Emma", ""), (stats.WithoutPagesText, stats.WithoutMonthText, stats.UndatedText));
         Assert.Equal("Finished by month: January 1, February 0, March 0, April 0, May 0, June 0, July 0, August 0, September 0, October 0, November 0, December 0", stats.MonthsText);
         Assert.Equal("JFMAMJJASOND", string.Concat(stats.Months.Select(month => month.Letter)));
     }

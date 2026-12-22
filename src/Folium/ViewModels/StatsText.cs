@@ -30,6 +30,14 @@ internal static class StatsText
         return count == 0 ? "" : Text($"{count} {(count == 1 ? one : many)}");
     }
 
+    /// <summary>The books that the chart cannot show. Empty for none.</summary>
+    /// <param name="books">The books with only a year.</param>
+    internal static string YearOnly(IReadOnlyList<Book> books)
+    {
+        string count = Books(books.Count, "book has only a year", "books have only a year");
+        return count.Length == 0 ? "" : $"{count}: {string.Join(", ", books.Select(book => book.Title))}";
+    }
+
     /// <summary>The chart in words, with each month and its number of books.</summary>
     /// <param name="stats">The stats of the year.</param>
     internal static string Months(YearStats stats)

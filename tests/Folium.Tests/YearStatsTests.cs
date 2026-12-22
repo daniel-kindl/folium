@@ -22,7 +22,7 @@ public sealed class YearStatsTests : IDisposable
 
         YearStats stats = YearStats.Create(books, year: 2026);
 
-        Assert.Equal((4, 1), (stats.Count, stats.WithoutMonth));
+        Assert.Equal((4, "Ulysses"), (stats.Count, Assert.Single(stats.WithoutMonth).Title));
         Assert.Equal("1,0,0,0,0,0,0,0,0,0,0,2", string.Join(',', stats.Months.Select(month => month.Count)));
         Assert.Equal(["Circe", "Dune"], stats.Months[11].Select(book => book.Title), StringComparer.Ordinal);
     }

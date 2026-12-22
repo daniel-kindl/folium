@@ -61,7 +61,7 @@ A shelf is a named group of books. A shelf can be empty, and a book can be on mo
 
 The Library shows each book as a spine. Books you are reading come first. Their spines fill as you read. Select the status icon on a spine to change its status. When you finish a book, Folium asks for the finish date, which can be a day, a year, or unknown. When a status change removes a date or progress, **Undo** restores it until you leave the screen or change the library again. A book page shows the page count and both dates, and you can change each one there.
 
-**Stats** shows one calendar year: the current year, or another year with a finished book or a goal. A book counts in the year of its finish date. The chart shows the books with a full date by month. A line gives the number of books with only a year. Folium uses the date of the phone.
+**Stats** shows one calendar year: the current year, or another year with a finished book or a goal. A book counts in the year of its finish date. The chart shows the books with a full date by month. A line names the books with only a year. Folium uses the date of the phone.
 
 A yearly goal is from 1 to 999 books. Set, change, or remove it for the year on the screen. **Add dates** lists the finished books without a finish date. Choose a year or an exact date for each one. Select a chosen year again to remove it.
 
