@@ -127,29 +127,9 @@ public sealed class OpenLibrary(HttpClient http, TimeProvider? time = null, Func
         try
         {
             // The request before this one can have been for the same address.
-            if (_cache.TryGetValue(url, out byte[]? cached))
-            {
-                return cached;
-            }
-
-            // A canceled request sends nothing, so it must not hold up the next one.
-            cancellationToken.ThrowIfCancellationRequested();
-            using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(TimeSpan.FromSeconds(20));
-            using HttpRequestMessage request = new(HttpMethod.Get, url);
-            request.Headers.UserAgent.ParseAdd("Folium/1.0 (+https://github.com/daniel-kindl/folium)");
-            _queue.HoldUntil(_time.GetUtcNow().AddSeconds(1));
-            using HttpResponseMessage response = await http.SendAsync(request, timeout.Token).ConfigureAwait(false);
-            ApplyStatus(response);
-            if (response.StatusCode == HttpStatusCode.NotFound && isCover)
-            {
-                return null;
-            }
-
-            _ = response.EnsureSuccessStatusCode();
-            byte[] bytes = await response.Content.ReadAsByteArrayAsync(timeout.Token).ConfigureAwait(false);
-            CacheResponse(url, bytes);
-            return bytes;
+            return _cache.TryGetValue(url, out byte[]? cached)
+                ? cached
+                : await SendAsync(url, isCover, cancellationToken).ConfigureAwait(false);
         }
         catch (HttpRequestException exception)
         {
@@ -163,6 +143,28 @@ public sealed class OpenLibrary(HttpClient http, TimeProvider? time = null, Func
         {
             _queue.Leave();
         }
+    }
+
+    private async Task<byte[]?> SendAsync(string url, bool isCover, CancellationToken cancellationToken)
+    {
+        // A canceled request sends nothing, so it must not hold up the next one.
+        cancellationToken.ThrowIfCancellationRequested();
+        using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(20));
+        using HttpRequestMessage request = new(HttpMethod.Get, url);
+        request.Headers.UserAgent.ParseAdd("Folium/1.0 (+https://github.com/daniel-kindl/folium)");
+        _queue.HoldUntil(_time.GetUtcNow().AddSeconds(1));
+        using HttpResponseMessage response = await http.SendAsync(request, timeout.Token).ConfigureAwait(false);
+        ApplyStatus(response);
+        if (response.StatusCode == HttpStatusCode.NotFound && isCover)
+        {
+            return null;
+        }
+
+        _ = response.EnsureSuccessStatusCode();
+        byte[] bytes = await response.Content.ReadAsByteArrayAsync(timeout.Token).ConfigureAwait(false);
+        CacheResponse(url, bytes);
+        return bytes;
     }
 
     private void CacheResponse(string url, byte[] bytes)
