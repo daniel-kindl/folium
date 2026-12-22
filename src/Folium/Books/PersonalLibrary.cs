@@ -166,6 +166,25 @@ public sealed class PersonalLibrary
         });
     }
 
+    /// <summary>Changes or removes the goal of a year.</summary>
+    /// <param name="year">The calendar year.</param>
+    /// <param name="books">The number of books to finish, from 1 to 999. Null removes the goal.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The year or the number is outside the range.</exception>
+    /// <exception cref="Storage.LibraryStoreException">The store cannot write the change.</exception>
+    public void SetGoal(int year, int? books)
+    {
+        Dictionary<int, int> goals = new(Goals);
+        _ = goals.Remove(year);
+        if (books is int goal)
+        {
+            goals[year] = ReadingRules.IsGoal(year, goal) ? goal : throw new ArgumentOutOfRangeException(nameof(books), "A goal must be from 1 to 999 books.");
+        }
+
+        LibrarySnapshot next = new(_books, _shelves, goals);
+        _store.Replace(next);
+        Goals = next.Goals;
+    }
+
     /// <summary>Replaces every saved book and removes shelves, their memberships, and goals.</summary>
     /// <param name="books">The books that replace the saved list.</param>
     /// <exception cref="ArgumentNullException">The book list is null.</exception>

@@ -15,14 +15,6 @@
         <Style Selector="UserControl:large DatePicker">
             <Setter Property="MonthFormat" Value="MMM" />
         </Style>
-        <Style Selector="TextBox.folium-number">
-            <Setter Property="FontFamily" Value="{StaticResource FoliumHeadingFont}" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="FontSize" Value="{DynamicResource FoliumTitleFontSize}" />
-            <Setter Property="LineHeight" Value="{DynamicResource FoliumTitleLineHeight}" />
-            <Setter Property="TextAlignment" Value="Center" />
-            <Setter Property="Padding" Value="8,12" />
-        </Style>
     </UserControl.Styles>
     <Panel IsVisible="{Binding HasSheet}">
         <Border Classes="folium-scrim">

@@ -1,0 +1,37 @@
+<views:ScaledView xmlns="https://github.com/avaloniaui"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:conv="using:Avalonia.Data.Converters"
+                  xmlns:vm="using:Folium.ViewModels"
+                  xmlns:views="using:Folium.Views"
+                  x:Class="Folium.Views.DatesScreen"
+                  x:DataType="vm:MissingDatesViewModel">
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer x:Name="DatesScroll">
+            <ItemsControl x:Name="DateRows" ItemsSource="{Binding Rows}" Margin="16,8,16,16">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FinishDateRow">
+                        <Border BorderBrush="{DynamicResource FoliumDividerBrush}" BorderThickness="0,0,0,1" Padding="0,12">
+                            <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
+                                <TextBlock Text="{Binding Title}" Classes="folium-label" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
+                                <TextBlock Text="{Binding Author}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />
+                                <WrapPanel>
+                                    <Button ContentTemplate="{StaticResource FilterSegmentContent}" Content="{Binding ThisYearLabel}" Classes="folium-segment folium-chip" Classes.folium-primary="{Binding IsThisYear}" Command="{Binding ThisYearCommand}" AutomationProperties.Name="{Binding ThisYearName}" />
+                                    <Button ContentTemplate="{StaticResource FilterSegmentContent}" Content="{Binding LastYearLabel}" Classes="folium-segment folium-chip" Classes.folium-primary="{Binding IsLastYear}" Command="{Binding LastYearCommand}" AutomationProperties.Name="{Binding LastYearName}" />
+                                    <Button ContentTemplate="{StaticResource FilterSegmentContent}" Content="{Binding OtherYearLabel}" Classes="folium-segment folium-chip" Classes.folium-primary="{Binding IsOtherYear}" Command="{Binding OtherYearCommand}" AutomationProperties.Name="{Binding OtherYearName}" />
+                                    <Button ContentTemplate="{StaticResource FilterSegmentContent}" Content="{Binding DayLabel}" Classes="folium-segment folium-chip" Classes.folium-primary="{Binding IsDay}" Command="{Binding DayCommand}" AutomationProperties.Name="{Binding DayName}" />
+                                </WrapPanel>
+                                <TextBlock Text="{Binding Error}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        <Border Grid.Row="1" Classes="folium-nav-bar" Padding="16,12,16,16">
+            <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
+                <TextBlock Text="{Binding $parent[views:MainView].((vm:LibraryViewModel)DataContext).SaveError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding $parent[views:MainView].((vm:LibraryViewModel)DataContext).SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
+                <Button Content="Done" Command="{Binding $parent[views:MainView].((vm:LibraryViewModel)DataContext).BackCommand}" Classes="folium-primary" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</views:ScaledView>

@@ -1,0 +1,45 @@
+<views:ScaledView xmlns="https://github.com/avaloniaui"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:conv="using:Avalonia.Data.Converters"
+                  xmlns:vm="using:Folium.ViewModels"
+                  xmlns:views="using:Folium.Views"
+                  x:Class="Folium.Views.GoalQuestion"
+                  x:DataType="vm:StatsViewModel" Background="{x:Null}">
+    <UserControl.Styles>
+        <Style Selector="UniformGrid">
+            <Setter Property="Columns" Value="2" />
+        </Style>
+        <Style Selector="UserControl:large UniformGrid">
+            <Setter Property="Columns" Value="1" />
+        </Style>
+    </UserControl.Styles>
+    <Panel IsVisible="{Binding GoalSheet, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+        <Border Classes="folium-scrim">
+            <Button Command="{Binding CloseGoalCommand}" Background="Transparent" BorderThickness="0" VerticalAlignment="Stretch" AutomationProperties.Name="Close question" />
+        </Border>
+        <Border Classes="folium-sheet">
+            <Grid RowDefinitions="*,Auto" RowSpacing="{StaticResource FoliumSpacingLg}">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
+                        <TextBlock Text="{Binding GoalSheet.Title}" Classes="folium-section" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource FoliumSpacingSm}">
+                            <Button Command="{Binding StepBackCommand}" MinWidth="50" Padding="0" VerticalAlignment="Center" AutomationProperties.Name="One less">
+                                <Path Data="{StaticResource FoliumLessIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
+                            </Button>
+                            <TextBox x:Name="GoalInput" Grid.Column="1" Classes="folium-number" Text="{Binding GoalSheet.ValueText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextInputOptions.ContentType="Digits" AutomationProperties.Name="{Binding GoalSheet.Title}" />
+                            <Button Grid.Column="2" Command="{Binding StepForwardCommand}" MinWidth="50" Padding="0" VerticalAlignment="Center" AutomationProperties.Name="One more">
+                                <Path Data="{StaticResource FoliumAddIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
+                            </Button>
+                        </Grid>
+                        <TextBlock Text="{Binding GoalSheet.Error}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding GoalSheet.Error, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
+                        <Button Content="Remove goal" Command="{Binding RemoveGoalCommand}" Classes="folium-text" HorizontalAlignment="Stretch" IsVisible="{Binding GoalSheet.HasGoal, FallbackValue=False}" />
+                    </StackPanel>
+                </ScrollViewer>
+                <UniformGrid Grid.Row="1" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
+                    <Button Content="Cancel" Command="{Binding CloseGoalCommand}" />
+                    <Button Content="Save goal" Command="{Binding SaveGoalCommand}" Classes="folium-primary" />
+                </UniformGrid>
+            </Grid>
+        </Border>
+    </Panel>
+</views:ScaledView>

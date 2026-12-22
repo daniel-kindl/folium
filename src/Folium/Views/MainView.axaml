@@ -33,6 +33,9 @@
         <Panel Grid.Row="1" IsVisible="{Binding ShowStats}">
             <views:StatsScreen DataContext="{Binding Stats}" />
         </Panel>
+        <Panel Grid.Row="1" IsVisible="{Binding ShowDates}">
+            <views:DatesScreen DataContext="{Binding Stats.Dates}" />
+        </Panel>
 
         <!-- Screens -->
         <Grid Grid.Row="1" Margin="16,8,16,0">
@@ -412,6 +415,9 @@
         </Panel>
         <Panel Grid.RowSpan="3">
             <views:CoverQuestion DataContext="{Binding Add.Book}" />
+        </Panel>
+        <Panel Grid.RowSpan="3">
+            <views:GoalQuestion DataContext="{Binding Stats}" />
         </Panel>
 
         <views:DeleteBookDialog Grid.RowSpan="3" IsVisible="{Binding ShowConfirm}" />

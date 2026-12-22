@@ -19,6 +19,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         [Screen.ConfirmRestore] = "Replace your library?",
         [Screen.Backup] = "Backup and restore",
         [Screen.Stats] = "Stats",
+        [Screen.Dates] = "Add finish dates",
     };
     private PersonalLibrary? _library;
     private readonly IBookStore _store;
@@ -89,6 +90,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         ToggleFilterSheetCommand = new RelayCommand(_ => ToggleFilterSheet(), _ => ShowSavedBookControls);
         FindOrAddCommand = new RelayCommand(_ => FindOrAdd(), _ => _library is not null);
         ShowStatsCommand = new RelayCommand(_ => ShowStatsScreen(), _ => _library is not null);
+        OpenDatesCommand = new RelayCommand(_ => ShowDatesScreen(), _ => ShowStats);
         DismissSnackbarCommand = new RelayCommand(_ => DismissSnackbar(), _ => ShowSnackbar);
         OpenSnackbarCommand = new RelayCommand(_ => OpenSnackbar(), _ => ShowSnackbar);
         SelectLibraryCommand = new RelayCommand(_ => ShowLibraryScreen(), _ => _library is not null);
@@ -197,6 +199,9 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     /// <summary>Shows the stats tab.</summary>
     public ICommand ShowStatsCommand { get; private set; } = null!;
 
+    /// <summary>Opens the list that adds finish dates.</summary>
+    public ICommand OpenDatesCommand { get; private set; } = null!;
+
     /// <summary>Closes the save snackbar.</summary>
     public ICommand DismissSnackbarCommand { get; private set; } = null!;
 
@@ -245,11 +250,14 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     /// <summary>The reading status, progress and dates, with their questions and Undo.</summary>
     public ReadingViewModel? Reading { get; private set; }
 
-    /// <summary>The books that were finished this year.</summary>
+    /// <summary>The finished books of one year and its goal.</summary>
     public StatsViewModel? Stats { get; private set; }
 
     /// <summary>True when the stats tab is open.</summary>
     public bool ShowStats => _library is not null && _screen == Screen.Stats;
+
+    /// <summary>True when the list that adds finish dates is open.</summary>
+    public bool ShowDates => _library is not null && _screen == Screen.Dates;
 
     /// <summary>The words on the filter and sort control: the active filter, or the sort order without one.</summary>
     public string FilterControlLabel => FilterLabel ?? SortLabel;
@@ -505,9 +513,8 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
             return true;
         }
 
-        if (Reading?.HasSheet == true)
+        if (CloseQuestion())
         {
-            Reading.CloseSheet();
             return true;
         }
 
@@ -524,6 +531,17 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         }
 
         return false;
+    }
+
+    private bool CloseQuestion()
+    {
+        if (Reading?.HasSheet == true)
+        {
+            Reading.CloseSheet();
+            return true;
+        }
+
+        return Stats?.CloseGoal() == true;
     }
 
     private bool CloseShelfTransientLayer()
@@ -554,6 +572,12 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         if (ShowAddBook)
         {
             LeaveAdding();
+            return true;
+        }
+
+        if (ShowDates)
+        {
+            SetScreen(Screen.Stats);
             return true;
         }
 
@@ -838,6 +862,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         Raise(nameof(ShowAddBook));
         Raise(nameof(ShowBackup));
         Raise(nameof(ShowStats));
+        Raise(nameof(ShowDates));
         Raise(nameof(ShowTabBar));
         Raise(nameof(ShowBack));
         RaiseChrome();
@@ -957,7 +982,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         AttachShelfState(library);
         ReadingViewModel reading = new(library, _clock);
         Reading = reading;
-        Stats = new StatsViewModel(library, _clock);
+        Stats = new StatsViewModel(library, reading, _clock);
         reading.PropertyChanged += (_, args) =>
         {
             if (string.Equals(args.PropertyName, nameof(ReadingViewModel.SaveError), StringComparison.Ordinal))
@@ -980,6 +1005,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         }
 
         UseBooks(library.Books);
+        Stats?.Refresh();
         if (_selected is not null)
         {
             _selected = library.Books.FirstOrDefault(book => book.Id == _selected.Id);
@@ -995,6 +1021,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         }
 
         Reading?.EndUndo();
+        _ = Stats?.CloseGoal();
     }
 
     private void AttachShelfState(PersonalLibrary library)
@@ -1099,7 +1126,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
             FilterCommand, SortCommand, AddByHandCommand, ShowLibraryMenuCommand,
             ShowBackupCommand, ToggleFilterSheetCommand, ClearFiltersCommand,
             ToggleShelfPickerCommand, OpenShelfChecklistCommand,
-            DismissSnackbarCommand, OpenSnackbarCommand, SelectLibraryCommand, FindOrAddCommand, ShowStatsCommand,
+            DismissSnackbarCommand, OpenSnackbarCommand, SelectLibraryCommand, FindOrAddCommand, ShowStatsCommand, OpenDatesCommand,
         })
         {
             if (command is RelayCommand relay)
@@ -1125,6 +1152,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         ConfirmRestore = 6,
         Backup = 7,
         Stats = 8,
+        Dates = 9,
     }
 
     private void UpdatesChanged(object? sender, PropertyChangedEventArgs args)
@@ -1187,8 +1215,14 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     private void ShowStatsScreen()
     {
         CloseLayers();
-        Stats?.Refresh();
+        Stats?.Select(year: null);
         SetScreen(Screen.Stats);
+    }
+
+    private void ShowDatesScreen()
+    {
+        Stats?.OpenDates();
+        SetScreen(Screen.Dates);
     }
 
     private void DismissSnackbar()

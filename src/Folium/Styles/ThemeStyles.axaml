@@ -441,6 +441,14 @@
         <Setter Property="BorderBrush" Value="{DynamicResource FoliumDividerBrush}" />
         <Setter Property="BorderThickness" Value="0,1,0,0" />
     </Style>
+    <Style Selector="TextBox.folium-number">
+        <Setter Property="FontFamily" Value="{StaticResource FoliumHeadingFont}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="{DynamicResource FoliumTitleFontSize}" />
+        <Setter Property="LineHeight" Value="{DynamicResource FoliumTitleLineHeight}" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="Padding" Value="8,12" />
+    </Style>
     <Style Selector="Border.folium-scrim">
         <Setter Property="Background" Value="{DynamicResource FoliumScrimBrush}" />
         <Setter Property="Opacity" Value="0.48" />

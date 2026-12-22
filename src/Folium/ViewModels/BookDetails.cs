@@ -68,7 +68,9 @@ public sealed record BookDetails(BookRow Row)
     /// <summary>True for a book that has a start date to show.</summary>
     public bool HasDates => !Row.IsToRead;
 
-    private static string DateText(ReadingDate? date)
+    /// <summary>A date in words, or Unknown.</summary>
+    /// <param name="date">The date, or null.</param>
+    internal static string DateText(ReadingDate? date)
     {
         return date?.Day?.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)
             ?? date?.Year.ToString(CultureInfo.InvariantCulture)

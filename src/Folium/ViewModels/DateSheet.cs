@@ -125,12 +125,20 @@ public sealed class DateSheet : ObservableModel
 
     internal void Reject(ReadingInputProblem problem)
     {
-        SetError((problem, Question) switch
+        SetError(Describe(problem, Question));
+    }
+
+    /// <summary>Tells the person why a date cannot be saved.</summary>
+    /// <param name="problem">The reason.</param>
+    /// <param name="question">The date that the person entered.</param>
+    internal static string Describe(ReadingInputProblem problem, DateQuestion question)
+    {
+        return (problem, question) switch
         {
             (ReadingInputProblem.FinishBeforeStart, DateQuestion.Started) => "This is after the day you finished.",
             (ReadingInputProblem.FinishBeforeStart, _) => "This is before the day you started.",
             _ => "This date is in the future.",
-        });
+        };
     }
 
     private bool TryReadDay(out ReadingDate? date)
