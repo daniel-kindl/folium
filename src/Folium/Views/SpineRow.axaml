@@ -29,7 +29,7 @@
                     Foreground="{Binding $parent[views:BookSpine].Ink}"
                     Click="StatusClick"
                     AutomationProperties.Name="{Binding Status}"
-                    AutomationProperties.HelpText="Change reading status">
+                    AutomationProperties.HelpText="{Binding Status, StringFormat='{}{0}, change reading status'}">
                 <Panel Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}">
                         <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsToRead}"><Path Data="{StaticResource FoliumToReadIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                         <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsReading}"><Path Data="{StaticResource FoliumReadingIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>

@@ -156,12 +156,13 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
         return new Rect(control.TranslatePoint(default, View)!.Value, control.Bounds.Size);
     }
 
-    /// <summary>Checks the size and the distance of the buttons, that a screen reader hears each selected choice, and that no text is cut, covered or outside the screen.</summary>
+    /// <summary>Checks the size and the distance of the buttons, that a screen reader hears each name and selected choice, and that no text is cut, covered or outside the screen.</summary>
     public void AssertFits()
     {
         Assert.Empty(View.CrowdedButtons());
         Assert.Empty(View.SmallButtons());
         Assert.Empty(View.SilentChoices());
+        Assert.Empty(View.HiddenNames());
         Assert.Empty(View.CutText());
         Assert.Empty(View.OverlappingText());
         Assert.Empty(OutsideTheScreen());

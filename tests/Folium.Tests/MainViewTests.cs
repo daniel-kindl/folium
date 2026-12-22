@@ -76,7 +76,7 @@ public sealed class MainViewTests : IDisposable
             .Select(element => element.Attribute("AutomationProperties.Name")?.Value).Where(name => name?.StartsWith("{Binding Name", StringComparison.Ordinal) == true)];
 
         Assert.Equal("FilterControlLabel", Binding(filterButton, "AutomationProperties.Name"));
-        Assert.Equal("Filter and sort", filterButton.Attribute("AutomationProperties.HelpText")?.Value);
+        Assert.Equal("{Binding FilterControlLabel, StringFormat='{}{0}, filter and sort'}", filterButton.Attribute("AutomationProperties.HelpText")?.Value);
         Assert.Equal(["{Binding Name, StringFormat='Rename {0}'}", "{Binding Name, StringFormat='Delete {0}'}"], actions, StringComparer.Ordinal);
     }
 
