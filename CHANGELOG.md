@@ -7,7 +7,7 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 - Show the library as a stack of book spines, with the books you are reading first. The cover grid and its saved choice are removed.
 - Track reading progress by page or percentage, record start and finish dates, and undo a status change.
 - Edit the page count, dates, and shelves from the book page.
-- Add a Stats tab with the number of books finished this year.
+- Add a Stats tab with the books finished in a year: the number, a chart by month, the pages, the longest book and a yearly goal. A list adds missing finish dates.
 - Combine the status filter, shelf filter, and sort in one sheet.
 - Find saved books and search Open Library by title, author or ISBN in one field. The search sends the phone's language. Text search inside a status or shelf filter is removed.
 - Add a suggested edition in two taps, or change its edition, page count, status, shelves, and details first.
