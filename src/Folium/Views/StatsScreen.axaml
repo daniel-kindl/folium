@@ -21,8 +21,8 @@
     </UserControl.Styles>
     <ScrollViewer x:Name="StatsScroll">
         <StackPanel Margin="16,8,16,32" Spacing="{StaticResource FoliumSpacingLg}">
-            <WrapPanel MinHeight="56" ItemSpacing="{StaticResource FoliumSpacingMd}">
-                <TextBlock Text="Stats" Classes="folium-title" VerticalAlignment="Center" AutomationProperties.HeadingLevel="1" />
+            <WrapPanel ItemSpacing="{StaticResource FoliumSpacingMd}">
+                <TextBlock Text="Stats" Classes="folium-title" Margin="0,8" VerticalAlignment="Center" AutomationProperties.HeadingLevel="1" />
                 <TextBlock Text="{Binding YearText}" Classes="folium-label" VerticalAlignment="Center" IsVisible="{Binding !HasYears}" />
                 <Button x:Name="YearButton" Click="YearClick" IsVisible="{Binding HasYears}" AutomationProperties.Name="{Binding YearText, StringFormat='Year, {0}'}">
                     <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
@@ -43,8 +43,8 @@
             </StackPanel>
             <Button Content="{Binding SetGoalLabel}" Command="{Binding OpenGoalCommand}" IsVisible="{Binding !HasGoal}" HorizontalAlignment="Left" />
             <StackPanel IsVisible="{Binding HasBooks}" Spacing="{StaticResource FoliumSpacingMd}">
-                <TextBlock Text="Finished by month" Classes="folium-section" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
-                <ItemsControl x:Name="MonthChart" ItemsSource="{Binding Months}" AutomationProperties.Name="{Binding MonthsText}" AutomationProperties.ControlTypeOverride="Image">
+                <TextBlock Text="Finished by month" Classes="folium-section" TextWrapping="Wrap" IsVisible="{Binding HasMonths}" AutomationProperties.HeadingLevel="2" />
+                <ItemsControl x:Name="MonthChart" ItemsSource="{Binding Months}" IsVisible="{Binding HasMonths}" AutomationProperties.Name="{Binding MonthsText}" AutomationProperties.ControlTypeOverride="Image">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <UniformGrid Classes="folium-months" ColumnSpacing="4" RowSpacing="12" />

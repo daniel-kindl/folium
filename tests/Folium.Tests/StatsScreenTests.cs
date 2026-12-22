@@ -124,6 +124,20 @@ public sealed class StatsScreenTests
     }
 
     [Fact]
+    public async Task BooksWithOnlyAYearShowTheLineWithoutAnEmptyChart()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.ShowStatsCommand.Execute(parameter: null);
+            screen.Update();
+
+            Assert.Contains("1 book has only a year", screen.View.VisibleText(), StringComparer.Ordinal);
+            Assert.DoesNotContain("Finished by month", screen.View.VisibleText(), StringComparer.Ordinal);
+            Assert.False(screen.View.Named<ItemsControl>("MonthChart").IsEffectivelyVisible);
+        }, scale: 1, YearStatsTests.Finished("Dune", "2026"));
+    }
+
+    [Fact]
     public async Task AYearWithoutBooksShowsNoChartAndNoBar()
     {
         await StackScreen.ShowAsync(screen =>

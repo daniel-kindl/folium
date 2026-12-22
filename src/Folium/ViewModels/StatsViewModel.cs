@@ -83,6 +83,9 @@ public sealed class StatsViewModel : ObservableModel
     /// <summary>The label of the button that sets the first goal.</summary>
     public string SetGoalLabel => $"Set a goal for {YearText}";
 
+    /// <summary>True when a book of the year has a full date.</summary>
+    public bool HasMonths => _stats.Count > _stats.WithoutMonth;
+
     /// <summary>The twelve months of the chart.</summary>
     public IReadOnlyList<MonthColumn> Months => [.. _stats.Months.Select((books, index) => new MonthColumn(StatsText.MonthName(index)[..1],
         [.. books.Select(book => BookRow.Create(book, ReadingStatusText.Label(book.Status), shelves: null))], Highest: _stats.Months.Max(month => month.Count)))];
@@ -149,7 +152,7 @@ public sealed class StatsViewModel : ObservableModel
         UndatedText = StatsText.Books(YearStats.Undated(books).Count, "finished book has no date", "finished books have no date");
         Dates?.Refresh();
         Raise(nameof(Year), nameof(YearText), nameof(Years), nameof(HasYears), nameof(HasBooks), nameof(CountText), nameof(CountLabel), nameof(EmptyText),
-            nameof(HasGoal), nameof(GoalText), nameof(GoalPercent), nameof(SetGoalLabel), nameof(Months), nameof(MonthsText), nameof(WithoutMonthText),
+            nameof(HasGoal), nameof(GoalText), nameof(GoalPercent), nameof(SetGoalLabel), nameof(HasMonths), nameof(Months), nameof(MonthsText), nameof(WithoutMonthText),
             nameof(HasPages), nameof(PagesText), nameof(LongestTitle), nameof(LongestLabel), nameof(WithoutPagesText), nameof(UndatedText));
     }
 
