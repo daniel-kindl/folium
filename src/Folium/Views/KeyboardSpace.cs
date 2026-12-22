@@ -23,7 +23,12 @@ internal sealed class KeyboardSpace
     /// <param name="keyboard">The part of the window behind the keyboard. Empty when the keyboard is closed.</param>
     public void Leave(Rect keyboard)
     {
-        _view.Padding = new Thickness(0, 0, 0, Covered(keyboard));
+        if (_view.Content is Control content)
+        {
+            // The view padding is not used here: Avalonia keeps the system bars clear with it.
+            content.Margin = new Thickness(0, 0, 0, Covered(keyboard));
+        }
+
         _view.UpdateLayout();
         if (TopLevel.GetTopLevel(_view)?.FocusManager?.GetFocusedElement() is Control field)
         {
@@ -34,7 +39,7 @@ internal sealed class KeyboardSpace
     private double Covered(Rect keyboard)
     {
         Point? top = TopLevel.GetTopLevel(_view)?.TranslatePoint(keyboard.TopLeft, _view);
-        return keyboard.Height > 0 && top is { } point ? Math.Max(0, _view.Bounds.Height - point.Y) : 0;
+        return keyboard.Height > 0 && top is { } point ? Math.Max(0, _view.Bounds.Height - _view.Padding.Bottom - point.Y) : 0;
     }
 
     private void Follow(IInputPane? keyboard)

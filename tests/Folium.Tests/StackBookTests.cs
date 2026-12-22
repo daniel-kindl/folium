@@ -131,7 +131,10 @@ public sealed class StackBookTests
         {
             screen.Library.OpenCommand.Execute(BookId);
             screen.Library.Reading!.OpenPage(BookId);
+            Thickness systemBars = new(0, 24, 0, 48);
+            screen.View.Padding = systemBars;
             screen.Update();
+            double bottom = screen.BoundsOf(screen.View.VisibleButton("Save page")).Bottom;
             TextBox page = screen.View.Named<TextBox>("PageInput");
             Assert.True(page.Focus());
 
@@ -142,7 +145,7 @@ public sealed class StackBookTests
             Assert.True(screen.BoundsOf(page).Bottom <= 450);
             screen.View.Keyboard.Leave(default);
             screen.Update();
-            Assert.True(screen.BoundsOf(screen.View.VisibleButton("Save page")).Bottom > 450);
+            Assert.Equal((systemBars, bottom), (screen.View.Padding, screen.BoundsOf(screen.View.VisibleButton("Save page")).Bottom));
         }, scale, Reading);
     }
 
