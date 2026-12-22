@@ -15,8 +15,12 @@ public partial class MainView : UserControl
     {
         AvaloniaXamlLoader.Load(this);
         _focus = new LibraryFocus(this);
+        Keyboard = new KeyboardSpace(this);
         DataContextChanged += (_, _) => _focus.Observe(DataContext);
     }
+
+    /// <summary>The space that the view leaves for the screen keyboard.</summary>
+    internal KeyboardSpace Keyboard { get; }
 
     private async void ExportBackupClick(object? sender, RoutedEventArgs e)
     {

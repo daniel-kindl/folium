@@ -35,6 +35,9 @@ public sealed record BookDetails(BookRow Row)
     /// <summary>The page and the page count. Empty for a percentage or a book that is not being read.</summary>
     public string ProgressText { get; private init; } = "";
 
+    /// <summary>The label of the action that changes the progress.</summary>
+    public string UpdateLabel => Row.Page is null ? "Update progress" : "Update page";
+
     /// <summary>The start date.</summary>
     public string StartedText { get; private init; } = "";
 

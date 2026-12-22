@@ -111,7 +111,7 @@
                     </WrapPanel>
                     <views:BookSpine x:Name="ProgressSpine" Book="{Binding SelectedBook.Row}" Height="28" AutomationProperties.AccessibilityView="Raw" />
                     <UniformGrid ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
-                        <Button Content="Update page" Command="{Binding Reading.OpenPageCommand}" CommandParameter="{Binding SelectedBook.Row.Id}" Classes="folium-primary" />
+                        <Button Content="{Binding SelectedBook.UpdateLabel}" Command="{Binding Reading.OpenPageCommand}" CommandParameter="{Binding SelectedBook.Row.Id}" Classes="folium-primary" />
                         <Button Command="{Binding SetStatusCommand}" CommandParameter="finished" AutomationProperties.Name="Finish">
                             <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
                             <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumReadIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>

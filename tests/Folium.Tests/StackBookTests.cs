@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using Folium.Books;
@@ -116,6 +117,44 @@ public sealed class StackBookTests
                 Assert.True(button.Bounds.Height >= 48, label);
             });
         }, scale, Reading);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task TheKeyboardDoesNotCoverTheQuestion(double scale)
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.OpenCommand.Execute(BookId);
+            screen.Library.Reading!.OpenPage(BookId);
+            screen.Update();
+            TextBox page = screen.View.Named<TextBox>("PageInput");
+            Assert.True(page.Focus());
+
+            screen.View.Keyboard.Leave(new Rect(0, 450, 360, 350));
+            screen.Update();
+
+            Assert.True(screen.BoundsOf(screen.View.VisibleButton("Save page")).Bottom <= 450);
+            Assert.True(screen.BoundsOf(page).Bottom <= 450);
+            screen.View.Keyboard.Leave(default);
+            screen.Update();
+            Assert.True(screen.BoundsOf(screen.View.VisibleButton("Save page")).Bottom > 450);
+        }, scale, Reading);
+    }
+
+    [Fact]
+    public async Task ABookWithoutAPageCountUpdatesItsProgress()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.OpenCommand.Execute(BookId);
+            screen.Update();
+
+            screen.Press("Update progress");
+
+            Assert.True(screen.Library.Reading!.HasSheet);
+        }, scale: 1, Reading with { PageCount = null, Progress = 40 });
     }
 
     [Fact]
