@@ -2,7 +2,7 @@
 
 - Related area/domain: whole app UI, search, library storage, backup
 - Complexity: High (new look on every screen and a new storage version)
-- Specification version: 0.1
+- Specification version: 0.2
 - Status: DRAFT
 - Author: Claude (Opus 5.6) for Daniel Kindl
 - Revision date: 2026-12-22
@@ -10,7 +10,7 @@
 - Independent review: none
 - Approved snapshot: none (until first approval)
 - Supersedes: none. When approved, it replaces the Open Leaf visual decisions in `docs/design/README.md`.
-- Revision reason: first draft
+- Revision reason: fixes from the independent review of 0.1
 
 ## 1. Problem statement
 
@@ -48,8 +48,8 @@ search, reading progress, start and finish dates, page counts, yearly stats and
 goal, the cover setting, storage version 4 and backup version 3.
 
 Out of scope: barcode scanning ([issue 45](https://github.com/daniel-kindl/folium/issues/45)),
-reading a book more than once, a reading log per day, reminders, sharing, a
-tablet layout, translation of the app, a new app icon.
+reading a book more than once, a reading log per day, reminders, sharing, text
+search inside a status or shelf filter (R-020), a tablet layout, translation of the app, a new app icon.
 
 Owner decisions, all from the design conversation on 2026-12-22:
 
@@ -84,28 +84,28 @@ counts and dates in the screens are samples.
 
 - R-001: The app uses the Stack visual system from the screens in light and dark: seven spine colours, a cool neutral ground, ink actions, corners of 4 to 6 units. AC-001: `docs/design/tokens.json` holds each value, the app resources equal it in a test, and the contrast check passes. Text on a spine has at least 4.5:1 on the filled and on the unfilled part. Trace: R-001 -> AC-001 -> token tests.
 - R-002: A saved book has the same spine colour after a restart, an edit, and a backup and restore. AC-002: a test compares the colour of one book before and after each of these. Trace: R-002 -> AC-002 -> unit tests.
-- R-003: A spine shows the status. To read is outlined with a colour edge. Reading is filled in proportion to progress. Finished is filled. Each also has the status icon and an accessible name with title, author, status and, for Reading, the progress. AC-003: a headless view test reads the names for the three statuses. Trace: R-003 -> AC-003 -> view tests.
-- R-004: Spine width grows with the page count, from 74% of the row at 100 pages or fewer to 100% at 800 or more. A book without a page count uses 85%. At a text scale of 150% or more, each spine is full width. AC-004: tests cover 100, 450, 800, no count and text scale 150%. Trace: R-004 -> AC-004 -> unit and view tests.
+- R-003: A spine shows the status. To read is outlined with a colour edge. Reading is filled in proportion to progress. Finished is filled. Each, also a large Reading spine, has the status icon and an accessible name with title, author, status and, for Reading, the progress. AC-003: a headless view test reads the names for the three statuses. Trace: R-003 -> AC-003 -> view tests.
+- R-004: A large Reading spine is always full width. For other spines the width is 74% of the row at 100 pages or fewer and 100% at 800 or more, linear between them. A book without a page count uses 85%. At a text scale of 150% or more, each spine is full width. AC-004: tests cover 100, 450 (87%), 800, no count, a Reading book and text scale 150%. Trace: R-004 -> AC-004 -> unit and view tests.
 - R-005: Every screen works at text scale 200% on a 360-unit wide phone. No text is cut except a spine title at scales below 150%, which can end in an ellipsis. AC-005: layout tests at 100%, 150% and 200%, and A14 captures at 200%. Trace: R-005 -> AC-005 -> view tests, device captures.
 
 ### Library
 
 - R-010: With no filter, books with the status Reading are at the top as large spines under "Reading", in the chosen sort order. All other books are below under "Library". A Reading book is not repeated below. With no Reading book, the screen starts with "Library". AC-010: view model tests for zero, one and three Reading books. Trace: R-010 -> AC-010 -> unit tests.
 - R-011: One control opens status, shelf and sort. The control shows the active filter, or the sort when no filter is active. With a filter active, all matches are in one list. Filters reset on restart, as today. AC-011: tests combine a status, a shelf and a sort, and check the count on the confirm button. Trace: R-011 -> AC-011 -> unit and view tests.
-- R-012: The status icon on a spine opens the three statuses, with the same results as R-032 and R-033. AC-012: a view test changes the status from the library. Trace: R-012 -> AC-012 -> view tests.
+- R-012: The status icon on every spine opens the three statuses, with the same results as R-033, R-034 and R-035. AC-012: view tests change the status from a large and from a normal spine, and reach the finish question and Undo. Trace: R-012 -> AC-012 -> view tests.
 - R-013: An empty library offers Find a book, Add by hand and Restore a backup. A filter without matches says so and offers to clear it. AC-013: view tests for both states. Trace: R-013 -> AC-013 -> view tests.
 - R-014: The bottom bar has Library, "Find or add" and Stats. AC-014: each target is at least 48 x 48 units, has an accessible name, and works at text scale 200%. Trace: R-014 -> AC-014 -> view tests.
 
 ### Search and add
 
-- R-020: Typing filters saved books by title and author with the current folding rules, without a network request. AC-020: a fake client records zero requests while the person types. Trace: R-020 -> AC-020 -> view model tests.
-- R-021: An Open Library request starts only when the person submits the field or chooses the search action. It matches title, author or ISBN. AC-021: tests check one request for each submit, and the encoded query. Trace: R-021 -> AC-021 -> client tests.
+- R-020: Typing in "Find or add" searches all saved books by title and author with the current folding rules, without a network request. It ignores the status and shelf filter of the library screen. This drops one 0.3.0 function: text search inside a status or shelf filter. AC-020: a fake client records zero requests while the person types, and a match outside the active filter shows. Trace: R-020 -> AC-020 -> view model tests.
+- R-021: An Open Library request starts only when the person submits the field or chooses the search action. It is `search.json` with the text in `q` and the phone's language in `lang`. An ISBN uses the same request. AC-021: tests check one request for each submit, and the encoded text and language. Trace: R-021 -> AC-021 -> client tests.
 - R-022: Each result shows title, author, year, language when known, and the suggested edition's cover. Show more adds the next page under the current results. AC-022: tests parse a stored response with and without a suggested edition, cover and author. Trace: R-022 -> AC-022 -> parser tests.
 - R-023: Covers load for visible results only, after the results. A request that the person starts goes before waiting covers. Leaving the search cancels waiting covers. A missing or failed cover shows the placeholder and no error. AC-023: tests with a fake clock and client check the order, the cancel and the one request per second limit. Trace: R-023 -> AC-023 -> client tests.
-- R-024: Choosing a result opens "Add book" with the suggested edition, page count, status To read and no shelf. The person can change the edition, the details, the page count, the status and the shelves, then save. Without a suggested edition, "Choose edition" opens first. AC-024: a view test saves a book from a result with two taps after the results show. Trace: R-024 -> AC-024 -> view tests.
+- R-024: Choosing a result opens "Add book" with the suggested edition, page count, status To read and no shelf. The person can change the edition, the details, the page count, the status and the shelves, then save. Without a suggested edition, "Choose edition" opens first. "Choose edition" lists the work's editions, with Show more for the next page. Its language choices filter the editions loaded so far. AC-024: view tests save a book from a result with two taps after the results show, and filter editions by language. Trace: R-024 -> AC-024 -> view tests.
 - R-025: The page count is the edition's value, else the work's median from the search, else empty. AC-025: tests cover the three cases. Trace: R-025 -> AC-025 -> unit tests.
 - R-026: Offline, timeout and server errors keep the query and the saved matches, and offer Try again and Add by hand. A failure to load the edition offers the same, and Add by hand then has the title and author filled in. AC-026: tests for each failure at both steps. Trace: R-026 -> AC-026 -> view model tests.
-- R-027: The first time a person saves a book whose edition has a cover, Folium asks whether to keep covers on the device. The answer applies to later adds and can be changed in Settings. It does not delete or hide covers that are already saved. With "Don't keep", no cover bytes are written. AC-027: tests for not asked, keep, don't keep, a changed answer, and a restart. Trace: R-027 -> AC-027 -> unit and view tests.
+- R-027: The first time a person saves a book whose edition has a cover, Folium asks whether to keep covers on the device. The answer applies to later adds and can be changed in Settings. Back from the question returns to Add book and saves nothing. While not asked, the Settings switch is off, and using it counts as the answer. A change does not delete or hide covers that are already saved. With "Don't keep", no cover bytes are written. AC-027: tests for not asked, keep, don't keep, Back, an answer in Settings first, a changed answer, and a restart. Trace: R-027 -> AC-027 -> unit and view tests.
 - R-028: If the cover cannot be loaded at save time, the book is saved without it. AC-028: a test with a failing cover request. Trace: R-028 -> AC-028 -> view model tests.
 - R-029: The same edition can be added again as a separate book, as today. AC-029: the existing test stays green. Trace: R-029 -> AC-029 -> unit tests.
 
@@ -123,28 +123,39 @@ counts and dates in the screens are samples.
 | Reading to Finished | unchanged | asked | none |
 | Finished to Reading | unchanged | removed | 0 |
 | Any to To read | removed | removed | none |
+| Added as Reading | today | empty | 0 |
+| Added as Finished | empty | asked | none |
+| Added as To read | empty | empty | none |
 
-- R-034: A status change that removes a date or progress shows a message with Undo. Undo restores the exact previous values. AC-034: a test for each removing change in R-033. Trace: R-034 -> AC-034 -> view model tests.
-- R-035: The finish question offers today, yesterday, a date, only a year, and unknown. Cancel keeps the old status. It also appears when a book is added as Finished. AC-035: view model tests for the five answers and Cancel. Trace: R-035 -> AC-035 -> view model tests.
-- R-036: A start or finish date is a full date or a year. It is not in the future and not before 1900. When both dates are full, the finish is not before the start. With a year on either side, the finish year is not before the start year. An invalid date shows a message and is not saved. AC-036: tests for each rule. Trace: R-036 -> AC-036 -> unit tests.
-- R-037: The person can edit or clear both dates of a book later. AC-037: a view test edits and clears each date. Trace: R-037 -> AC-037 -> view tests.
+- R-034: A status change that removes a date, or progress above 0, shows a message with Undo. A change that removes neither shows no Undo. Undo restores the exact previous status, dates and progress. It is available until the person dismisses it, goes to another screen, or changes the library again. It has no time limit. AC-034: a test for each removing change in R-033, for a change that removes nothing, and for each way that Undo ends. Trace: R-034 -> AC-034 -> view model tests.
+- R-035: The finish question offers today, yesterday, a date, only a year, and unknown. R-036 checks the answer before it is saved. Cancel keeps the old status. For a book that is added as Finished, the question appears on save, and Cancel returns to Add book and saves nothing. AC-035: view model tests for the five answers, for yesterday when the book started today, and for Cancel in both cases. Trace: R-035 -> AC-035 -> view model tests.
+- R-036: A date that a person enters is a full date or a year. It is not in the future and not before 1900. When both dates are full, the finish is not before the start. With a year on either side, the finish year is not before the start year. An invalid date shows a message and is not saved. AC-036: tests for each rule. Trace: R-036 -> AC-036 -> unit tests.
+- R-037: The person can edit or clear the start date of a Reading book, and both dates of a Finished book. A To read book has no dates and shows none. AC-037: view tests edit and clear each allowed date. Trace: R-037 -> AC-037 -> view tests.
 
 ### Stats
 
-- R-040: Stats shows one calendar year. The choices are the current year and each year with a finished book. It uses the phone's local date. AC-040: tests with a fixed clock on 31 December and 1 January. Trace: R-040 -> AC-040 -> unit tests.
+- R-040: Stats shows one calendar year. The choices are the current year, each year with a finished book and each year with a goal. It uses the phone's local date. AC-040: tests with a fixed clock on 31 December and 1 January, and a past year that has only a goal. Trace: R-040 -> AC-040 -> unit tests.
 - R-041: The year shows the number of Finished books with a finish date in it, and a chart by month for full dates. Books with only a year are counted in the total and named in a line under the chart. AC-041: the months plus the year-only count equal the total in each test. Trace: R-041 -> AC-041 -> unit tests.
-- R-042: The year shows the sum of the page counts of its finished books, and the longest book. When some have no page count, a line gives their number. AC-042: tests with all, some and no page counts. Trace: R-042 -> AC-042 -> unit tests.
+- R-042: The year shows the sum of the page counts of its finished books, and the longest book. For equal lengths, the first in title order shows. When no book has a page count, neither shows. When some have none, a line gives their number. AC-042: tests with all, some and no page counts, and a tie. Trace: R-042 -> AC-042 -> unit tests.
 - R-043: The person can set, change and remove a goal from 1 to 999 books for the shown year. Without a goal, no progress bar shows. Past the goal, the bar is full and the text says how many more than the goal. AC-043: tests for none, below, equal and above. Trace: R-043 -> AC-043 -> unit tests.
 - R-044: Stats gives the number of finished books without a date and opens a list to add dates. AC-044: a view test adds a year to one book and the counts change. Trace: R-044 -> AC-044 -> view tests.
 - R-045: The chart has a text equivalent for a screen reader. AC-045: a view test reads the accessible name with each month and its count. Trace: R-045 -> AC-045 -> view tests.
 
 ### Storage, upgrade and backup
 
-- R-050: Live storage version 4 adds page count, progress, start date, finish date and yearly goals. Versions 1, 2 and 3 open. The first successful save migrates them and keeps an exact copy, for version 3 at `library.json.v3.bak`. AC-050: a test opens a stored file of each version, saves, and compares every old field and the copy byte for byte. Trace: R-050 -> AC-050 -> storage tests.
+- R-050: Live storage version 4 adds page count, progress, start date, finish date and yearly goals. Versions 1, 2 and 3 open. The first successful save migrates them and keeps an exact copy, for version 3 at `library.json.v3.bak`. Cover cleanup keeps every cover that a rollback copy uses, for version 3 as for 1 and 2. When a rollback copy cannot be read, cleanup deletes no cover. AC-050: a test opens a stored file of each version, saves, and compares every old field and the copy byte for byte. Tests then delete a book with a cover, check that the version 3 copy still opens with that cover, and check the unreadable copy case. Trace: R-050 -> AC-050 -> storage tests.
 - R-051: After migration, a Finished book has no finish date and a Reading book has progress 0 and no start date. Folium invents no value. AC-051: a migration test checks the new fields. Trace: R-051 -> AC-051 -> storage tests.
 - R-052: Backup version 3 holds the new fields, the goals and the export time. Versions 1 and 2 still restore. AC-052: export and restore gives an equal library, and stored version 1 and 2 files restore. Trace: R-052 -> AC-052 -> backup tests.
-- R-053: A file with an invalid new field is rejected as a whole and the saved library stays unchanged. AC-053: tests for a page above the count, a future date, an unknown version and a goal of 0. A date that was valid at export and is after the phone's current date is accepted at open and at restore. Trace: R-053 -> AC-053 -> storage and backup tests.
-- R-054: The restore question gives the counts of the library on the phone and, apart from them, the counts of the backup. For an empty library it says that no saved book is replaced. AC-054: view model tests with 0 and 13 saved books. Trace: R-054 -> AC-054 -> view model tests.
+- R-053: A library file or backup that breaks a stored rule below is rejected as a whole and the saved library stays unchanged. A date after the phone's current date is not an error in a file, so a wrong clock never locks the library. AC-053: a test for each rule, an unknown version, and a file with a date after today that opens and restores. Trace: R-053 -> AC-053 -> storage and backup tests.
+
+Stored rules for version 4 and backup version 3:
+
+- A page count is from 1 to 99,999, or absent.
+- Only a Reading book has progress. It is a page from 0 to the page count when there is a page count, else a percentage from 0 to 100. A Reading book always has progress.
+- A To read book has no dates. A Reading book has no finish date.
+- A date is a valid calendar date or a year, not before 1900. The finish is not before the start, compared as in R-036.
+- A goal is from 1 to 999, with one goal at most for a year, and the year is not before 1900.
+- R-054: The restore question gives the counts of the library on the phone and, apart from them, the counts of the backup. For an empty library it says that no saved book is replaced. For a library that cannot be opened it says that the unreadable library on this phone is replaced, and gives no count for it. AC-054: view model tests with 0 books, 13 books and an unreadable library. Trace: R-054 -> AC-054 -> view model tests.
 - R-055: The cover answer is an app setting. It is not in the library or the backup. AC-055: a backup test finds no such field. Trace: R-055 -> AC-055 -> backup tests.
 
 ### Settings and existing functions
@@ -213,3 +224,4 @@ Limits: a small sample on one day. The response shape is not a documented promis
 | Version | Status | Author/date | Changed IDs/reason | Snapshot | Independent review | Owner approval |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0.1 | DRAFT | Claude, 2026-12-22 | First draft | none | none | none |
+| 0.2 | DRAFT | Claude, 2026-12-22 | R-003, R-004, R-012, R-020, R-021, R-024, R-027, R-033 to R-037, R-040, R-042, R-050, R-053, R-054 | none | Antigravity on 0.1 (3e3a721): REQUEST CHANGES | none |
