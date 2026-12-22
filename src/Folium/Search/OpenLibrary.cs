@@ -132,6 +132,8 @@ public sealed class OpenLibrary(HttpClient http, TimeProvider? time = null, Func
                 return cached;
             }
 
+            // A canceled request sends nothing, so it must not hold up the next one.
+            cancellationToken.ThrowIfCancellationRequested();
             using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(TimeSpan.FromSeconds(20));
             using HttpRequestMessage request = new(HttpMethod.Get, url);
