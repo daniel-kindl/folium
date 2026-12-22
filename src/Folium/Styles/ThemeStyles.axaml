@@ -1,8 +1,22 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:Folium.Views">
     <Style Selector=":is(UserControl)">
         <Setter Property="Background" Value="{DynamicResource FoliumBackgroundBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource FoliumTextBrush}" />
+    </Style>
+    <!-- TalkBack takes the role from the Android class name. Avalonia.Android 12.1 passes on its own class names. -->
+    <Style Selector="Button">
+        <Setter Property="AutomationProperties.ClassNameOverride" Value="android.widget.Button" />
+    </Style>
+    <Style Selector="CheckBox">
+        <Setter Property="AutomationProperties.ClassNameOverride" Value="android.widget.CheckBox" />
+    </Style>
+    <Style Selector="ToggleSwitch">
+        <Setter Property="AutomationProperties.ClassNameOverride" Value="android.widget.Switch" />
+    </Style>
+    <Style Selector="TextBox">
+        <Setter Property="AutomationProperties.ClassNameOverride" Value="android.widget.EditText" />
     </Style>
     <Style Selector="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource FoliumBodyFont}" />
@@ -466,6 +480,9 @@
         <Setter Property="Padding" Value="16,0" />
         <Setter Property="Margin" Value="0,0,8,8" />
         <Setter Property="FontSize" Value="{DynamicResource FoliumLabelSmallFontSize}" />
+    </Style>
+    <Style Selector="Button.folium-chip.folium-primary, Button.folium-tab.folium-selected">
+        <Setter Property="views:ChoiceButton.IsSelected" Value="True" />
     </Style>
     <Style Selector="Button.folium-chip.folium-primary">
         <Setter Property="Background" Value="{DynamicResource FoliumPrimaryBrush}" />

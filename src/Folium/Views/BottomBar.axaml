@@ -29,7 +29,7 @@
     </UserControl.Styles>
     <Border Classes="folium-nav-bar" Padding="8,10,8,14">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource FoliumSpacingSm}" AutomationProperties.Name="Main">
-            <Button
+            <views:ChoiceButton
                     Command="{Binding SelectLibraryCommand}"
                     Classes="folium-tab"
                     Classes.folium-selected="{Binding ShowLibrary}"
@@ -39,14 +39,14 @@
                     <TextBlock Text="Library" Classes="folium-label-small folium-when-normal" HorizontalAlignment="Center" />
                     <Border Classes="folium-tab-marker" />
                 </StackPanel>
-            </Button>
+            </views:ChoiceButton>
             <Button x:Name="FindOrAddButton" Grid.Column="1" Command="{Binding FindOrAddCommand}" Classes="folium-find" AutomationProperties.Name="Find or add">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource FoliumSpacingSm}">
                     <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumSearchIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                     <TextBlock Text="Find or add" Classes="folium-label folium-when-normal" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
-            <Button Grid.Column="2"
+            <views:ChoiceButton Grid.Column="2"
                     Command="{Binding ShowStatsCommand}"
                     Classes="folium-tab"
                     Classes.folium-selected="{Binding ShowStats}"
@@ -56,7 +56,7 @@
                     <TextBlock Text="Stats" Classes="folium-label-small folium-when-normal" HorizontalAlignment="Center" />
                     <Border Classes="folium-tab-marker" />
                 </StackPanel>
-            </Button>
+            </views:ChoiceButton>
         </Grid>
     </Border>
 </views:ScaledView>

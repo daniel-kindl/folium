@@ -73,7 +73,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:StatusChoice">
-                                    <Button ContentTemplate="{StaticResource FilterSegmentContent}" Content="{Binding Name}" Classes="folium-segment folium-chip" Classes.folium-primary="{Binding IsSelected}" Command="{Binding $parent[views:AddBookScreen].((vm:AddBookViewModel)DataContext).SelectStatusCommand}" CommandParameter="{Binding Status}" />
+                                    <views:ChoiceButton ContentTemplate="{StaticResource FilterSegmentContent}" Content="{Binding Name}" Classes="folium-segment folium-chip" Classes.folium-primary="{Binding IsSelected}" Command="{Binding $parent[views:AddBookScreen].((vm:AddBookViewModel)DataContext).SelectStatusCommand}" CommandParameter="{Binding Status}" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -88,7 +88,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ShelfChoice">
-                                    <Button ContentTemplate="{StaticResource FilterSegmentContent}" Content="{Binding Name}" Classes="folium-segment folium-chip" Classes.folium-primary="{Binding IsSelected}" Command="{Binding $parent[views:AddBookScreen].((vm:AddBookViewModel)DataContext).Shelves.ToggleMembershipCommand}" CommandParameter="{Binding Id}" />
+                                    <views:ChoiceButton ContentTemplate="{StaticResource FilterSegmentContent}" Content="{Binding Name}" Classes="folium-segment folium-chip" Classes.folium-primary="{Binding IsSelected}" Command="{Binding $parent[views:AddBookScreen].((vm:AddBookViewModel)DataContext).Shelves.ToggleMembershipCommand}" CommandParameter="{Binding Id}" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -158,7 +158,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:LanguageChoice">
-                            <Button ContentTemplate="{StaticResource FilterSegmentContent}" Content="{Binding Name}" Classes="folium-segment folium-chip" Classes.folium-primary="{Binding IsSelected}" Command="{Binding $parent[views:AddBookScreen].((vm:AddBookViewModel)DataContext).Editions.FilterCommand}" CommandParameter="{Binding Name}" />
+                            <views:ChoiceButton ContentTemplate="{StaticResource FilterSegmentContent}" Content="{Binding Name}" Classes="folium-segment folium-chip" Classes.folium-primary="{Binding IsSelected}" Command="{Binding $parent[views:AddBookScreen].((vm:AddBookViewModel)DataContext).Editions.FilterCommand}" CommandParameter="{Binding Name}" />
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
