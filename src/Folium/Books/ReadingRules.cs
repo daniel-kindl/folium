@@ -99,7 +99,9 @@ internal static class ReadingRules
         };
     }
 
-    private static bool IsPageCount(int? pageCount)
+    /// <summary>True when a book can have this page count. A book can also have none.</summary>
+    /// <param name="pageCount">The page count, or null.</param>
+    internal static bool IsPageCount(int? pageCount)
     {
         return pageCount is null or (>= 1 and <= MAXIMUM_PAGE_COUNT);
     }

@@ -69,7 +69,7 @@ public sealed class SearchRetryViewTests
     {
         public int SearchCalls { get; private set; }
 
-        public Task<SearchPage<SearchWork>> SearchAsync(string title, int page, CancellationToken cancellationToken)
+        public Task<SearchPage<SearchWork>> SearchAsync(string text, int page, CancellationToken cancellationToken)
         {
             SearchCalls++;
             return SearchCalls == 1

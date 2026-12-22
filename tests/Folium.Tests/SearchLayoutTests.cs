@@ -67,7 +67,7 @@ public sealed class SearchLayoutTests
 
     private sealed class OneWork : IBookSearch
     {
-        public Task<SearchPage<SearchWork>> SearchAsync(string title, int page, CancellationToken cancellationToken)
+        public Task<SearchPage<SearchWork>> SearchAsync(string text, int page, CancellationToken cancellationToken)
         {
             SearchWork[] works =
             [

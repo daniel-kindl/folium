@@ -306,7 +306,7 @@ public sealed class SearchViewModelTests
         public bool Empty { get; set; }
         public TaskCompletionSource<SearchPage<SearchWork>>? Pending { get; set; }
 
-        public Task<SearchPage<SearchWork>> SearchAsync(string title, int page, CancellationToken cancellationToken)
+        public Task<SearchPage<SearchWork>> SearchAsync(string text, int page, CancellationToken cancellationToken)
         {
             LastPage = page;
             return WaitForCancel ? WaitAsync(cancellationToken) : ReadSearchPage();

@@ -50,7 +50,7 @@ public sealed class SearchPagerVisibilityTests
     {
         public TaskCompletionSource? Gate { get; set; }
 
-        public async Task<SearchPage<SearchWork>> SearchAsync(string title, int page, CancellationToken cancellationToken)
+        public async Task<SearchPage<SearchWork>> SearchAsync(string text, int page, CancellationToken cancellationToken)
         {
             if (Gate is not null)
             {

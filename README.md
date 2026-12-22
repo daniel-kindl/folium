@@ -80,7 +80,8 @@ the saved library.
 The client uses the [Open Library APIs](https://openlibrary.org/developers/api) and
 [covers service](https://openlibrary.org/dev/docs/api/covers). Requests start after
 user actions, run at most once per second, and identify Folium by its repository
-URL. Successful responses stay in a bounded session cache. The client honors
+URL. A search sends the text that you entered and the phone's two-letter language.
+A cover waits until other requests are done. Successful responses stay in a bounded session cache. The client honors
 Retry-After and does not retry automatically. Result pages contain at most 20
 works or editions. No API key or backend is required.
 
