@@ -16,26 +16,26 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         [Screen.Edit] = "Edit book",
         [Screen.Details] = "Book",
         [Screen.ConfirmRemove] = "Delete this book?",
-        [Screen.ConfirmRestore] = "Replace your library?",
-        [Screen.Backup] = "Backup and restore",
+        [Screen.ConfirmRestore] = "Restore backup",
         [Screen.Stats] = "Stats",
         [Screen.Dates] = "Add finish dates",
+        [Screen.Settings] = "Settings",
+        [Screen.Shelves] = "Shelves",
     };
     private PersonalLibrary? _library;
     private readonly IBookStore _store;
     private Screen _screen = Screen.Library;
     private Screen _addedFrom = Screen.Library;
     private Screen _openedFrom = Screen.Library;
+    private Screen _shelvesFrom = Screen.Library;
+    private Screen _restoredFrom = Screen.Library;
     private Book? _selected;
     private ReadingStatus? _filter;
     private string _sort = "title-asc";
     private string _titleInput = "";
-    private LibrarySnapshot? _pendingRestore;
     private string _authorInput = "";
     private readonly TimeProvider _clock;
-    private bool _showLibraryMenu;
     private bool _showFilterSheet;
-    private bool _showShelfPicker;
     private Guid? _snackbarBookId;
     private string SnackbarTitle { get; set; } = "";
 
@@ -56,7 +56,6 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
             Raise(nameof(AppBarHeading));
         };
         Updates = updates;
-        updates?.PropertyChanged += UpdatesChanged;
         if (library is not null)
         {
             Books = library.Books;
@@ -76,7 +75,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         KeepLibraryCommand = new RelayCommand(_ => CancelRestore(), _ => ShowRestore);
         FilterCommand = new RelayCommand(ApplyFilter, _ => ShowLibrary);
         SortCommand = new RelayCommand(ApplySort, _ => ShowLibrary);
-        ToggleShelfPickerCommand = new RelayCommand(_ => ToggleShelfPicker(), _ => ShowLibrary);
+        ShowShelvesCommand = new RelayCommand(_ => ShowShelvesScreen(), _ => ShowLibrary || ShowSettings);
         OpenShelfChecklistCommand = new RelayCommand(_ => ShelfState?.OpenChecklist(), _ => ShowDetails);
         ClearFiltersCommand = new RelayCommand(_ => ClearFilters(), _ => ShowLibrary);
         AssignChromeCommands();
@@ -85,8 +84,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     private void AssignChromeCommands()
     {
         AddByHandCommand = new RelayCommand(_ => StartAdding(result: null), _ => ShowLibrary);
-        ShowLibraryMenuCommand = new RelayCommand(_ => ToggleLibraryMenu(), _ => ShowLibrary);
-        ShowBackupCommand = new RelayCommand(_ => ShowBackupScreen(), _ => ShowLibrary);
+        ShowSettingsCommand = new RelayCommand(_ => ShowSettingsScreen(), _ => ShowLibrary);
         ToggleFilterSheetCommand = new RelayCommand(_ => ToggleFilterSheet(), _ => ShowSavedBookControls);
         FindOrAddCommand = new RelayCommand(_ => FindOrAdd(), _ => _library is not null);
         ShowStatsCommand = new RelayCommand(_ => ShowStatsScreen(), _ => _library is not null);
@@ -172,8 +170,8 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     /// <summary>Sorts the visible books by title or author. The parameter is title-asc, title-desc, author-asc, or author-desc.</summary>
     public ICommand SortCommand { get; }
 
-    /// <summary>Opens or closes the shelf picker.</summary>
-    public ICommand ToggleShelfPickerCommand { get; }
+    /// <summary>Opens the shelves, to add, rename or delete one.</summary>
+    public ICommand ShowShelvesCommand { get; }
 
     /// <summary>Opens the selected book's shelf checklist.</summary>
     public ICommand OpenShelfChecklistCommand { get; }
@@ -184,11 +182,8 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     /// <summary>Opens the form that adds a book by hand.</summary>
     public ICommand AddByHandCommand { get; private set; } = null!;
 
-    /// <summary>Opens or closes the library menu.</summary>
-    public ICommand ShowLibraryMenuCommand { get; private set; } = null!;
-
-    /// <summary>Opens backup and restore.</summary>
-    public ICommand ShowBackupCommand { get; private set; } = null!;
+    /// <summary>Opens the settings.</summary>
+    public ICommand ShowSettingsCommand { get; private set; } = null!;
 
     /// <summary>Opens or closes the filter and sort sheet.</summary>
     public ICommand ToggleFilterSheetCommand { get; private set; } = null!;
@@ -232,17 +227,8 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     /// <summary>The shown books in the two parts of the library screen.</summary>
     public LibrarySections Sections { get; private set; } = new([], []);
 
-    /// <summary>True when the library menu is open.</summary>
-    public bool ShowLibraryMenu => ShowLibrary && _showLibraryMenu;
-
     /// <summary>True when the filter and sort sheet is open.</summary>
     public bool ShowFilterSheet => ShowSavedBookControls && _showFilterSheet;
-
-    /// <summary>True when the shelf picker is open.</summary>
-    public bool ShowShelfPicker => ShowLibrary && _showShelfPicker;
-
-    /// <summary>True when the shelf picker button can open.</summary>
-    public bool ShowShelfPickerButton => ShowLibrary;
 
     /// <summary>The shelf list, management controls, and membership checklist.</summary>
     public ShelvesViewModel? ShelfState { get; private set; }
@@ -277,8 +263,11 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     /// <summary>True when the app bar shows Back.</summary>
     public bool ShowBack => _library is not null && !ShowLibrary && !ShowStats && !ShowFind && !ShowLoadError;
 
-    /// <summary>True when backup and restore is open.</summary>
-    public bool ShowBackup => _library is not null && _screen == Screen.Backup;
+    /// <summary>True when the settings are open.</summary>
+    public bool ShowSettings => _library is not null && _screen == Screen.Settings;
+
+    /// <summary>True when the list of shelves is open.</summary>
+    public bool ShowShelves => _library is not null && _screen == Screen.Shelves;
 
     /// <summary>True when the save snackbar is visible.</summary>
     public bool ShowSnackbar => ShowLibrary && _snackbarBookId is not null;
@@ -366,34 +355,18 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     /// <summary>True when a backup is waiting for replace confirmation.</summary>
     public bool ShowRestore => _screen == Screen.ConfirmRestore;
 
-    /// <summary>The number of books in the prepared backup. Zero when no backup is waiting.</summary>
-    public int RestoreCount => _pendingRestore?.Books.Count ?? 0;
-
-    /// <summary>The titles in the prepared backup. Empty when no backup is waiting.</summary>
-    public IReadOnlyList<string> RestoreTitles => _pendingRestore is null ? [] : [.. _pendingRestore.Books.Select(book => book.Title)];
-
-    /// <summary>The backup titles on separate lines. Empty when no backup is waiting.</summary>
-    public string RestorePreview => _pendingRestore is null ? "" : string.Join(Environment.NewLine, RestoreTitles);
-
-    /// <summary>The replace warning. Empty when no backup is waiting.</summary>
-    public string RestoreFileName { get; private set; } = "Backup file";
-
-    /// <summary>The backup file, book count, and shelf count.</summary>
-    public string RestoreSummary => _pendingRestore is null
-        ? ""
-        : $"{RestoreFileName} · {LibraryText.CountNoun(RestoreCount)} · {LibraryText.ShelfCountNoun(_pendingRestore.Shelves.Count)}";
-
-    /// <summary>The replace warning for the books and shelves. Empty when no backup is waiting.</summary>
-    public string RestoreMessage => _pendingRestore is null
-        ? ""
-        : $"This backup replaces the {LibraryText.CountNoun(RestoreCount)} and {LibraryText.ShelfCountNoun(_pendingRestore.Shelves.Count)} on this device. Edits made after this backup will be lost.";
+    /// <summary>What a restore replaces and what is in the backup. Null when no backup is waiting.</summary>
+    public RestoreQuestion? Restore { get; private set; }
 
     /// <summary>True when the library file did not open.</summary>
     public bool ShowLoadError => _library is null && !ShowRestore;
 
+    /// <summary>Whether a library is open.</summary>
+    public bool HasLibrary => _library is not null;
+
     /// <summary>The message when the library file did not open. Null when the library is open.</summary>
     public string? LoadError => ShowLoadError
-        ? "Folium could not open your library. The saved file is unchanged."
+        ? "A saved file is missing or damaged. Folium has not changed anything."
         : null;
 
     /// <summary>The title of the selected book. Empty when no book is selected.</summary>
@@ -441,7 +414,12 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     /// <exception cref="LibraryBackupException">The open library cannot be exported.</exception>
     public string? CreateBackup()
     {
-        return _library is null ? null : LibraryBackup.ExportSnapshot(new(_library.Books, _library.Shelves, _library.Goals), clock: _clock);
+        return CurrentLibrary() is LibrarySnapshot library ? LibraryBackup.ExportSnapshot(library, clock: _clock) : null;
+    }
+
+    private LibrarySnapshot? CurrentLibrary()
+    {
+        return _library is null ? null : new(_library.Books, _library.Shelves, _library.Goals);
     }
 
     /// <summary>Prepares a backup for replace confirmation. An invalid backup leaves the saved books unchanged.</summary>
@@ -451,17 +429,20 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     {
         try
         {
-            _pendingRestore = LibraryBackup.ReadSnapshot(json);
+            Restore = new RestoreQuestion(LibraryBackup.ReadContent(json), CurrentLibrary(), _clock);
+            if (!ShowRestore)
+            {
+                _restoredFrom = _screen;
+            }
+
             ClearErrors();
             SetScreen(Screen.ConfirmRestore);
         }
         catch (LibraryBackupException exception)
         {
             Trace.TraceError(exception.ToString());
-            _pendingRestore = null;
             SaveError = exception.Message;
             Raise(nameof(SaveError));
-            RaiseRestore();
         }
     }
 
@@ -507,12 +488,6 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
 
     private bool CloseTransientLayer()
     {
-        if (Updates?.ShowSettings == true)
-        {
-            Updates.CloseSettingsCommand.Execute(parameter: null);
-            return true;
-        }
-
         if (CloseQuestion())
         {
             return true;
@@ -523,7 +498,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
             return true;
         }
 
-        if (ShowLibraryMenu || ShowFilterSheet)
+        if (ShowFilterSheet)
         {
             CloseLayers();
             RaiseChrome();
@@ -558,13 +533,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
             return true;
         }
 
-        if (!ShowShelfPicker)
-        {
-            return false;
-        }
-
-        ToggleShelfPicker();
-        return true;
+        return ShelfState?.CloseName() == true;
     }
 
     private bool CloseScreen()
@@ -575,9 +544,9 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
             return true;
         }
 
-        if (ShowDates)
+        if (ShowDates || ShowShelves)
         {
-            SetScreen(Screen.Stats);
+            SetScreen(ShowDates ? Screen.Stats : _shelvesFrom);
             return true;
         }
 
@@ -604,7 +573,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
 
     private bool LeaveForLibrary()
     {
-        if (!ShowBackup && !ShowStats && !ShowDetails && !ShowFind)
+        if (!ShowSettings && !ShowStats && !ShowDetails && !ShowFind)
         {
             return false;
         }
@@ -855,12 +824,14 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         Raise(nameof(ShowDetails));
         Raise(nameof(ShowConfirm));
         Raise(nameof(ShowLoadError));
+        Raise(nameof(HasLibrary));
         Raise(nameof(LoadError));
         Raise(nameof(ShowRestore));
-        RaiseRestore();
+        Raise(nameof(Restore));
         Raise(nameof(ShowFind));
         Raise(nameof(ShowAddBook));
-        Raise(nameof(ShowBackup));
+        Raise(nameof(ShowSettings));
+        Raise(nameof(ShowShelves));
         Raise(nameof(ShowStats));
         Raise(nameof(ShowDates));
         Raise(nameof(ShowTabBar));
@@ -1123,9 +1094,9 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
             SaveCommand, CancelCommand, OpenCommand, EditCommand,
             AskRemoveCommand, ConfirmRemoveCommand, KeepBookCommand, SetStatusCommand,
             ConfirmRestoreCommand, KeepLibraryCommand,
-            FilterCommand, SortCommand, AddByHandCommand, ShowLibraryMenuCommand,
-            ShowBackupCommand, ToggleFilterSheetCommand, ClearFiltersCommand,
-            ToggleShelfPickerCommand, OpenShelfChecklistCommand,
+            FilterCommand, SortCommand, AddByHandCommand, ShowSettingsCommand,
+            ToggleFilterSheetCommand, ClearFiltersCommand,
+            ShowShelvesCommand, OpenShelfChecklistCommand,
             DismissSnackbarCommand, OpenSnackbarCommand, SelectLibraryCommand, FindOrAddCommand, ShowStatsCommand, OpenDatesCommand,
         })
         {
@@ -1150,49 +1121,30 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         ConfirmRemove = 4,
         Find = 5,
         ConfirmRestore = 6,
-        Backup = 7,
         Stats = 8,
         Dates = 9,
+        Settings = 10,
+        Shelves = 11,
     }
 
-    private void UpdatesChanged(object? sender, PropertyChangedEventArgs args)
-    {
-        if (string.Equals(args.PropertyName, nameof(UpdateViewModel.ShowSettings), StringComparison.Ordinal)
-            && Updates?.ShowSettings == true
-            && _showLibraryMenu)
-        {
-            _showLibraryMenu = false;
-            RaiseChrome();
-        }
-    }
-
-    private void ToggleLibraryMenu()
-    {
-        _showLibraryMenu = !_showLibraryMenu;
-        _showFilterSheet = false;
-        _showShelfPicker = false;
-        RaiseChrome();
-    }
-
-    private void ShowBackupScreen()
+    private void ShowSettingsScreen()
     {
         CloseLayers();
-        SetScreen(Screen.Backup);
+        Stats?.Select(year: null);
+        SetScreen(Screen.Settings);
+    }
+
+    private void ShowShelvesScreen()
+    {
+        CloseLayers();
+        _shelvesFrom = _screen;
+        ShelfState?.RefreshRows();
+        SetScreen(Screen.Shelves);
     }
 
     private void ToggleFilterSheet()
     {
         _showFilterSheet = !_showFilterSheet;
-        _showLibraryMenu = false;
-        _showShelfPicker = false;
-        RaiseChrome();
-    }
-
-    private void ToggleShelfPicker()
-    {
-        _showShelfPicker = !_showShelfPicker;
-        _showFilterSheet = false;
-        _showLibraryMenu = false;
         RaiseChrome();
     }
 
@@ -1242,42 +1194,29 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
 
     private void CloseLayers()
     {
-        _showLibraryMenu = false;
         _showFilterSheet = false;
-        _showShelfPicker = false;
     }
 
     private void RaiseChrome()
     {
-        Raise(nameof(ShowLibraryMenu));
         Raise(nameof(ShowFilterSheet));
-        Raise(nameof(ShowShelfPicker));
-        Raise(nameof(ShowShelfPickerButton));
         Raise(nameof(ShowSnackbar));
         Raise(nameof(SnackbarMessage));
         Raise(nameof(ShowTabBar));
         ((RelayCommand)DismissSnackbarCommand).RaiseCanExecuteChanged();
         ((RelayCommand)OpenSnackbarCommand).RaiseCanExecuteChanged();
-        ((RelayCommand)ToggleShelfPickerCommand).RaiseCanExecuteChanged();
     }
 
     /// <summary>Records the backup file name shown before replace.</summary>
-    /// <param name="name">The file name. A blank name uses "Backup file". Nothing changes when no restore waits.</param>
+    /// <param name="name">The file name. Nothing changes when no restore waits.</param>
     public void SetRestoreFileName(string name)
     {
-        if (!ShowRestore)
-        {
-            return;
-        }
-
-        RestoreFileName = string.IsNullOrWhiteSpace(name) ? "Backup file" : name.Trim();
-        Raise(nameof(RestoreFileName));
-        Raise(nameof(RestoreSummary));
+        Restore?.FileName = name;
     }
 
     private void ConfirmRestore()
     {
-        if (_pendingRestore is null)
+        if (Restore?.Backup is not LibrarySnapshot backup)
         {
             return;
         }
@@ -1286,15 +1225,15 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         {
             if (_library is null)
             {
-                _library = PersonalLibrary.Restore(_store, _pendingRestore, _clock);
+                _library = PersonalLibrary.Restore(_store, backup, _clock);
             }
             else
             {
-                _library.ReplaceSnapshot(_pendingRestore);
+                _library.ReplaceSnapshot(backup);
             }
 
             Attach(_library);
-            _pendingRestore = null;
+            Restore = null;
             UseBooks(_library.Books);
             ShowLibraryScreen();
         }
@@ -1308,15 +1247,8 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
 
     private void CancelRestore()
     {
-        _pendingRestore = null;
-        ShowLibraryScreen();
-    }
-
-    private void RaiseRestore()
-    {
-        Raise(nameof(RestoreCount));
-        Raise(nameof(RestoreTitles));
-        Raise(nameof(RestorePreview));
-        Raise(nameof(RestoreMessage));
+        Restore = null;
+        ClearErrors();
+        SetScreen(_restoredFrom);
     }
 }

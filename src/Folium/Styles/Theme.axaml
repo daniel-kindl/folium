@@ -52,6 +52,24 @@
             <SolidColorBrush x:Key="CheckBoxForegroundChecked" Color="#141A25" />
             <SolidColorBrush x:Key="CheckBoxForegroundCheckedPointerOver" Color="#141A25" />
             <SolidColorBrush x:Key="CheckBoxForegroundCheckedPressed" Color="#141A25" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#141A25" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#141A25" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#141A25" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#141A25" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="#141A25" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#141A25" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#141A25" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#141A25" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="#141A25" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPressed" Color="#141A25" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#141A25" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#141A25" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
             <SolidColorBrush x:Key="FoliumBackgroundBrush" Color="#11151C" />
@@ -104,8 +122,29 @@
             <SolidColorBrush x:Key="CheckBoxForegroundChecked" Color="#EEF2F6" />
             <SolidColorBrush x:Key="CheckBoxForegroundCheckedPointerOver" Color="#EEF2F6" />
             <SolidColorBrush x:Key="CheckBoxForegroundCheckedPressed" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#1B212B" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#11151C" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#1B212B" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#11151C" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="#1B212B" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPressed" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#11151C" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
+    <Thickness x:Key="ToggleSwitchTopHeaderMargin">0</Thickness>
+    <GridLength x:Key="ToggleSwitchPreContentMargin">14</GridLength>
+    <GridLength x:Key="ToggleSwitchPostContentMargin">14</GridLength>
     <SolidColorBrush x:Key="FoliumSpineRedBrush" Color="#8A2433" />
     <SolidColorBrush x:Key="FoliumSpineRedUnreadBrush" Color="#3E1017" />
     <SolidColorBrush x:Key="FoliumSpineRedInkBrush" Color="#FFFFFF" />

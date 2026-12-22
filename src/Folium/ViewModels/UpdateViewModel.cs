@@ -25,13 +25,11 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
         UpdateCommand = new Command(_ => InstallAsync(), _ => Release is not null && !IsBusy && _installer is not null);
         SkipCommand = new Command(_ => Skip(), _ => Release is not null);
         LaterCommand = new Command(_ => Later(), _ => Release is not null);
-        ToggleSettingsCommand = new Command(_ => SetShowSettings(!ShowSettings), _ => true);
         CancelCommand = new Command(_ => _installCancellation?.Cancel(throwOnFirstException: false), _ => IsBusy && CanCancel);
         PermissionCommand = new Command(_ => _installer?.OpenInstallPermissionSettings(), _ => NeedsInstallPermission);
         RetryCommand = new Command(_ => InstallAsync(), _ => Release is not null && !IsBusy && _installer is not null);
         OpenReleasePageCommand = new Command(_ => OpenReleasePage(), _ => Release is not null && _installer is not null);
         ToggleNotesCommand = new Command(_ => SetShowNotes(!ShowNotes), _ => Release is not null);
-        CloseSettingsCommand = new Command(_ => SetShowSettings(show: false), _ => ShowSettings);
     }
 
     /// <summary>Notifies bound controls when an update value changes.</summary>
@@ -87,9 +85,6 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
     /// <summary>The banner text for the available version.</summary>
     public string OfferText => Release is null ? string.Empty : $"Folium {Release.Version} is available";
 
-    /// <summary>Whether the settings panel is visible.</summary>
-    public bool ShowSettings { get; private set; }
-
     /// <summary>Whether an update operation is active.</summary>
     public bool IsBusy { get; private set; }
 
@@ -124,7 +119,7 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
     public string CurrentVersion { get; }
 
     /// <summary>The settings line that shows the installed version.</summary>
-    public string VersionText => $"Folium {CurrentVersion}";
+    public string VersionText => $"Version {CurrentVersion}";
 
     /// <summary>Whether automatic checks are enabled.</summary>
     public bool ChecksEnabled
@@ -145,8 +140,6 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
     public ICommand SkipCommand { get; }
     /// <summary>Hides the offer until a later check.</summary>
     public ICommand LaterCommand { get; }
-    /// <summary>Opens or closes update settings.</summary>
-    public ICommand ToggleSettingsCommand { get; }
     /// <summary>Cancels the APK download.</summary>
     public ICommand CancelCommand { get; }
     /// <summary>Opens the Android install permission setting.</summary>
@@ -157,8 +150,6 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
     public ICommand OpenReleasePageCommand { get; }
     /// <summary>Shows or hides the release notes.</summary>
     public ICommand ToggleNotesCommand { get; }
-    /// <summary>Closes update settings.</summary>
-    public ICommand CloseSettingsCommand { get; }
 
     private async Task CheckAsync(bool force, CancellationToken cancellationToken)
     {
@@ -283,13 +274,6 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
 
         RaiseCommands();
         ((Command)ToggleNotesCommand).RaiseCanExecuteChanged();
-    }
-
-    private void SetShowSettings(bool show)
-    {
-        ShowSettings = show;
-        Raise(nameof(ShowSettings));
-        ((Command)CloseSettingsCommand).RaiseCanExecuteChanged();
     }
 
     private void SetShowNotes(bool show)

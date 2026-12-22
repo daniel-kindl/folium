@@ -1,7 +1,5 @@
 using Avalonia.Controls;
-using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Folium.ViewModels;
 
 namespace Folium.Views;
 
@@ -21,20 +19,4 @@ public partial class MainView : UserControl
 
     /// <summary>The space that the view leaves for the screen keyboard.</summary>
     internal KeyboardSpace Keyboard { get; }
-
-    private async void ExportBackupClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is LibraryViewModel viewModel)
-        {
-            await BackupPickers.ExportAsync(this, viewModel).ConfigureAwait(true);
-        }
-    }
-
-    private async void RestoreBackupClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is LibraryViewModel viewModel)
-        {
-            await BackupPickers.RestoreAsync(this, viewModel).ConfigureAwait(true);
-        }
-    }
 }

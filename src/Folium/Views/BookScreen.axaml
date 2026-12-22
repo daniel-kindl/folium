@@ -6,22 +6,11 @@
                   x:Class="Folium.Views.BookScreen"
                   x:DataType="vm:LibraryViewModel">
     <UserControl.Styles>
-        <Style Selector="TextBlock.folium-detail-value">
-            <Setter Property="Grid.Column" Value="1" />
-        </Style>
         <Style Selector=":is(Control).folium-cover-column">
             <Setter Property="Grid.Column" Value="1" />
         </Style>
         <Style Selector="UniformGrid">
             <Setter Property="Columns" Value="2" />
-        </Style>
-        <Style Selector="UserControl:large TextBlock.folium-detail-value">
-            <Setter Property="Grid.Row" Value="1" />
-            <Setter Property="Grid.Column" Value="0" />
-            <Setter Property="Grid.ColumnSpan" Value="2" />
-        </Style>
-        <Style Selector="UserControl:large TextBlock.folium-detail-name">
-            <Setter Property="Grid.ColumnSpan" Value="2" />
         </Style>
         <Style Selector="UserControl:large UniformGrid">
             <Setter Property="Columns" Value="1" />

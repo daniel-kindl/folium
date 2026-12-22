@@ -45,52 +45,13 @@
             <Grid ColumnDefinitions="*,Auto" MinHeight="56" Margin="0,0,-12,0">
                 <TextBlock Text="{Binding Sections.Heading}" Classes="folium-title" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.HeadingLevel="1" />
                 <Button Grid.Column="1"
-                        Command="{Binding ShowLibraryMenuCommand}"
-                        AutomationProperties.Name="More options"
+                        Command="{Binding ShowSettingsCommand}"
+                        AutomationProperties.Name="Settings"
                         Classes="folium-icon-button">
-                    <Path Data="{StaticResource FoliumOverflowIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
+                    <Path Data="{StaticResource FoliumSettingsIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
                 </Button>
             </Grid>
-            <Border IsVisible="{Binding Updates.HasRelease, FallbackValue=False}"
-                    Classes="folium-card"
-                    AutomationProperties.Name="{Binding Updates.OfferText}"
-                    AutomationProperties.LiveSetting="Polite">
-                <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
-                    <TextBlock Text="{Binding Updates.OfferText}" Classes="folium-label" TextWrapping="Wrap" />
-                    <Button Content="{Binding Updates.ReleaseNotesButtonText}" Command="{Binding Updates.ToggleNotesCommand}" Classes="folium-text" HorizontalAlignment="Left" AutomationProperties.Name="{Binding Updates.ReleaseNotesButtonText}" />
-                    <ScrollViewer MaxHeight="180" IsVisible="{Binding Updates.ShowNotes}">
-                        <TextBlock Text="{Binding Updates.Release.Notes}" TextWrapping="Wrap" Classes="folium-caption" />
-                    </ScrollViewer>
-                    <WrapPanel ItemSpacing="{StaticResource FoliumSpacingSm}" LineSpacing="{StaticResource FoliumSpacingSm}">
-                        <Button Content="Update" Command="{Binding Updates.UpdateCommand}" Classes="folium-primary" />
-                        <Button Content="Later" Command="{Binding Updates.LaterCommand}" />
-                        <Button Content="Skip this version" Command="{Binding Updates.SkipCommand}" Classes="folium-text" />
-                    </WrapPanel>
-                </StackPanel>
-            </Border>
-            <Border IsVisible="{Binding Updates.ShowProgress, FallbackValue=False}" Classes="folium-card">
-                <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
-                    <TextBlock Text="{Binding Updates.ProgressPhaseText}" Classes="folium-label" AutomationProperties.LiveSetting="Polite" />
-                    <ProgressBar Minimum="0" Maximum="1" Value="{Binding Updates.Progress}" />
-                    <TextBlock Text="{Binding Updates.ProgressText}" Classes="folium-caption folium-muted" AutomationProperties.LiveSetting="Polite" />
-                    <Button Content="Cancel" Command="{Binding Updates.CancelCommand}" IsVisible="{Binding Updates.CanCancel}" HorizontalAlignment="Left" AutomationProperties.Name="Cancel update download" />
-                </StackPanel>
-            </Border>
-            <Border IsVisible="{Binding Updates.NeedsInstallPermission, FallbackValue=False}" Classes="folium-card">
-                <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
-                    <TextBlock Text="Allow Folium to install the downloaded update. Android asks for this permission once." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                    <Button Content="Open install settings" Command="{Binding Updates.PermissionCommand}" HorizontalAlignment="Left" AutomationProperties.Name="Open install unknown apps settings" />
-                </StackPanel>
-            </Border>
-            <Border IsVisible="{Binding Updates.HasError, FallbackValue=False}" Classes="folium-card">
-                <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
-                    <TextBlock Text="{Binding Updates.Error}" Classes="folium-error" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
-                    <WrapPanel ItemSpacing="{StaticResource FoliumSpacingSm}" LineSpacing="{StaticResource FoliumSpacingSm}">
-                        <Button Content="Retry" Command="{Binding Updates.RetryCommand}" />
-                        <Button Content="Open release page" Command="{Binding Updates.OpenReleasePageCommand}" />
-                    </WrapPanel>
-                </StackPanel>
-            </Border>
+            <views:UpdateCards DataContext="{Binding Updates}" />
             <TextBlock Text="{Binding SaveError}"
              Classes="folium-error"
              TextWrapping="Wrap"

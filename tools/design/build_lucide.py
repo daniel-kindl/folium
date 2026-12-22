@@ -38,6 +38,7 @@ ICONS = {
     "FoliumClearIcon": "x",
     "FoliumCheckIcon": "check",
     "FoliumExpandIcon": "chevron-down",
+    "FoliumSettingsIcon": "settings",
 }
 SVG_NAMESPACE = "{http://www.w3.org/2000/svg}"
 
