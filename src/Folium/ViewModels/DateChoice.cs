@@ -1,12 +1,12 @@
 namespace Folium.ViewModels;
 
-/// <summary>The answers to the question when a person finished a book.</summary>
-public enum FinishChoice
+/// <summary>The answers to the question when a person started or finished a book.</summary>
+public enum DateChoice
 {
-    /// <summary>The book was finished today.</summary>
+    /// <summary>The date is today.</summary>
     Today = 0,
 
-    /// <summary>The book was finished yesterday.</summary>
+    /// <summary>The date is yesterday.</summary>
     Yesterday = 1,
 
     /// <summary>The person chooses the day.</summary>

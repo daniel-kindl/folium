@@ -3,29 +3,57 @@ using Folium.Books;
 
 namespace Folium.ViewModels;
 
-/// <summary>The question when the person finished a book.</summary>
-public sealed class FinishSheet : ObservableModel
+/// <summary>The question when the person started or finished a book.</summary>
+public sealed class DateSheet : ObservableModel
 {
     private readonly DateOnly _today;
 
-    internal FinishSheet(Guid bookId, DateOnly today)
+    internal DateSheet(Guid bookId, DateOnly today)
     {
         BookId = bookId;
         _today = today;
         YearText = today.Year.ToString(CultureInfo.InvariantCulture);
     }
 
+    internal DateSheet(Guid bookId, DateOnly today, DateQuestion question, ReadingDate? saved) : this(bookId, today)
+    {
+        Question = question;
+        Choice = (saved, saved?.Day) switch
+        {
+            (null, _) => DateChoice.Unknown,
+            (_, null) => DateChoice.Year,
+            _ => DateChoice.Day,
+        };
+        Day = saved?.Day;
+        YearText = (saved?.Year ?? today.Year).ToString(CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The question in the words of the sheet.</summary>
+    public string Title => Question == DateQuestion.Started ? "When did you start?" : "When did you finish?";
+
+    /// <summary>The label of the button that saves the answer.</summary>
+    public string ConfirmLabel => Question == DateQuestion.Finish ? "Finish book" : "Save date";
+
+    /// <summary>The reason for the question.</summary>
+    public DateQuestion Question { get; }
+
     /// <summary>The selected answer.</summary>
-    public FinishChoice Choice
+    public DateChoice Choice
     {
         get;
         set
         {
             field = value;
             SetError("");
-            Raise(nameof(Choice));
+            Raise(nameof(Choice), nameof(AsksForDay), nameof(AsksForYear));
         }
     }
+
+    /// <summary>True when the person must choose a day.</summary>
+    public bool AsksForDay => Choice == DateChoice.Day;
+
+    /// <summary>True when the person must enter a year.</summary>
+    public bool AsksForYear => Choice == DateChoice.Year;
 
     /// <summary>The chosen day. Null until the person chooses one.</summary>
     public DateOnly? Day
@@ -56,22 +84,32 @@ public sealed class FinishSheet : ObservableModel
 
     internal Guid BookId { get; }
 
+    /// <summary>Selects an answer.</summary>
+    /// <param name="choice">The <see cref="DateChoice"/> to select. Another value is ignored.</param>
+    public void Choose(object? choice)
+    {
+        if (choice is DateChoice selected)
+        {
+            Choice = selected;
+        }
+    }
+
     internal bool TryRead(out ReadingDate? date)
     {
         date = null;
         switch (Choice)
         {
-            case FinishChoice.Today:
+            case DateChoice.Today:
                 date = ReadingDate.ForDay(_today);
                 return true;
-            case FinishChoice.Yesterday:
+            case DateChoice.Yesterday:
                 date = ReadingDate.ForDay(_today.AddDays(-1));
                 return true;
-            case FinishChoice.Day:
+            case DateChoice.Day:
                 return TryReadDay(out date);
-            case FinishChoice.Year:
+            case DateChoice.Year:
                 return TryReadYear(out date);
-            case FinishChoice.Unknown:
+            case DateChoice.Unknown:
                 return true;
             default:
                 throw new InvalidOperationException("The finish answer is not a defined value.");
@@ -80,7 +118,12 @@ public sealed class FinishSheet : ObservableModel
 
     internal void Reject(ReadingInputProblem problem)
     {
-        SetError(problem == ReadingInputProblem.FinishBeforeStart ? "This is before the day you started." : "This date is in the future.");
+        SetError((problem, Question) switch
+        {
+            (ReadingInputProblem.FinishBeforeStart, DateQuestion.Started) => "This is after the day you finished.",
+            (ReadingInputProblem.FinishBeforeStart, _) => "This is before the day you started.",
+            _ => "This date is in the future.",
+        });
     }
 
     private bool TryReadDay(out ReadingDate? date)

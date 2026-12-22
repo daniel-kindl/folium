@@ -16,28 +16,28 @@ public sealed class ReadingViewModelTests
 
         reading.RequestStatus(id, ReadingStatus.Finished);
 
-        Assert.NotNull(reading.Finish);
-        Assert.Equal(FinishChoice.Today, reading.Finish.Choice);
+        Assert.NotNull(reading.Date);
+        Assert.Equal(DateChoice.Today, reading.Date.Choice);
         Assert.Equal(ReadingStatus.Reading, store.Only.Status);
     }
 
     [Theory]
-    [InlineData(FinishChoice.Today, "2026-12-22")]
-    [InlineData(FinishChoice.Yesterday, "2026-12-21")]
-    [InlineData(FinishChoice.Day, "2026-12-14")]
-    [InlineData(FinishChoice.Year, "2026")]
-    [InlineData(FinishChoice.Unknown, null)]
-    public void EachAnswerSavesItsDate(FinishChoice choice, string? expected)
+    [InlineData(DateChoice.Today, "2026-12-22")]
+    [InlineData(DateChoice.Yesterday, "2026-12-21")]
+    [InlineData(DateChoice.Day, "2026-12-14")]
+    [InlineData(DateChoice.Year, "2026")]
+    [InlineData(DateChoice.Unknown, null)]
+    public void EachAnswerSavesItsDate(DateChoice choice, string? expected)
     {
         (ReadingViewModel reading, MemoryStore store, Guid id) = Open(Reading());
         reading.RequestStatus(id, ReadingStatus.Finished);
-        reading.Finish!.Day = new DateOnly(2026, 12, 14);
-        reading.Finish.YearText = "2026";
-        reading.Finish.Choice = choice;
+        reading.Date!.Day = new DateOnly(2026, 12, 14);
+        reading.Date.YearText = "2026";
+        reading.Date.Choice = choice;
 
-        reading.ConfirmFinish();
+        reading.ConfirmDate();
 
-        Assert.Null(reading.Finish);
+        Assert.Null(reading.Date);
         Assert.Equal((ReadingStatus.Finished, expected), (store.Only.Status, store.Only.FinishedOn?.ToString()));
         Assert.Equal(Started, store.Only.StartedOn);
     }
@@ -50,7 +50,7 @@ public sealed class ReadingViewModelTests
 
         reading.CloseSheet();
 
-        Assert.Null(reading.Finish);
+        Assert.Null(reading.Date);
         Assert.Equal((ReadingStatus.Reading, 140), (store.Only.Status, store.Only.Progress));
         Assert.Equal(0, store.Writes);
     }
@@ -60,16 +60,16 @@ public sealed class ReadingViewModelTests
     {
         (ReadingViewModel reading, MemoryStore store, Guid id) = Open(Reading() with { StartedOn = ReadingDate.ForDay(Today) });
         reading.RequestStatus(id, ReadingStatus.Finished);
-        reading.Finish!.Choice = FinishChoice.Yesterday;
+        reading.Date!.Choice = DateChoice.Yesterday;
 
-        reading.ConfirmFinish();
+        reading.ConfirmDate();
 
-        Assert.Equal("This is before the day you started.", reading.Finish.Error);
+        Assert.Equal("This is before the day you started.", reading.Date.Error);
         Assert.Equal(ReadingStatus.Reading, store.Only.Status);
 
-        reading.Finish.Choice = FinishChoice.Today;
+        reading.Date.Choice = DateChoice.Today;
 
-        Assert.Equal("", reading.Finish.Error);
+        Assert.Equal("", reading.Date.Error);
     }
 
     [Theory]
@@ -81,12 +81,12 @@ public sealed class ReadingViewModelTests
     {
         (ReadingViewModel reading, MemoryStore store, Guid id) = Open(Reading());
         reading.RequestStatus(id, ReadingStatus.Finished);
-        reading.Finish!.Choice = FinishChoice.Year;
-        reading.Finish.YearText = text;
+        reading.Date!.Choice = DateChoice.Year;
+        reading.Date.YearText = text;
 
-        reading.ConfirmFinish();
+        reading.ConfirmDate();
 
-        Assert.Equal(message, reading.Finish.Error);
+        Assert.Equal(message, reading.Date.Error);
         Assert.Equal(0, store.Writes);
     }
 
@@ -95,11 +95,11 @@ public sealed class ReadingViewModelTests
     {
         (ReadingViewModel reading, MemoryStore store, Guid id) = Open(Reading());
         reading.RequestStatus(id, ReadingStatus.Finished);
-        reading.Finish!.Choice = FinishChoice.Day;
+        reading.Date!.Choice = DateChoice.Day;
 
-        reading.ConfirmFinish();
+        reading.ConfirmDate();
 
-        Assert.Equal("Choose a date.", reading.Finish.Error);
+        Assert.Equal("Choose a date.", reading.Date.Error);
         Assert.Equal(0, store.Writes);
     }
 
@@ -125,7 +125,7 @@ public sealed class ReadingViewModelTests
     {
         (ReadingViewModel reading, MemoryStore store, Guid id) = Open(Reading());
         reading.RequestStatus(id, ReadingStatus.Finished);
-        reading.ConfirmFinish();
+        reading.ConfirmDate();
 
         Assert.True(reading.HasUndo);
         reading.Undo();
@@ -261,7 +261,7 @@ public sealed class ReadingViewModelTests
         reading.FinishFromPage();
 
         Assert.Null(reading.Page);
-        Assert.NotNull(reading.Finish);
+        Assert.NotNull(reading.Date);
     }
 
     [Fact]
@@ -271,14 +271,14 @@ public sealed class ReadingViewModelTests
         store.FailWrites = true;
         reading.RequestStatus(id, ReadingStatus.Finished);
 
-        reading.ConfirmFinish();
+        reading.ConfirmDate();
 
-        Assert.NotNull(reading.Finish);
+        Assert.NotNull(reading.Date);
         Assert.Equal("Folium could not save this change.", reading.SaveError);
         Assert.False(reading.HasUndo);
 
         store.FailWrites = false;
-        reading.ConfirmFinish();
+        reading.ConfirmDate();
 
         Assert.Equal("", reading.SaveError);
         Assert.Equal(ReadingStatus.Finished, store.Only.Status);
@@ -307,9 +307,118 @@ public sealed class ReadingViewModelTests
         reading.RequestStatus(Guid.NewGuid(), ReadingStatus.ToRead);
         reading.OpenPage(Guid.NewGuid());
 
-        Assert.Null(reading.Finish);
+        Assert.Null(reading.Date);
         Assert.Null(reading.Page);
         Assert.Equal(0, store.Writes);
+    }
+
+    [Theory]
+    [InlineData(DateChoice.Yesterday, "2026-12-21")]
+    [InlineData(DateChoice.Year, "2026")]
+    [InlineData(DateChoice.Unknown, null)]
+    public void TheStartDateOfABookBeingReadCanBeChangedAndCleared(DateChoice choice, string? expected)
+    {
+        (ReadingViewModel reading, MemoryStore store, Guid id) = Open(Reading());
+
+        reading.EditStart(id);
+
+        Assert.Equal(("When did you start?", "Save date"), (reading.Date!.Title, reading.Date.ConfirmLabel));
+        Assert.Equal((DateChoice.Day, new DateOnly(2026, 12, 2)), (reading.Date.Choice, reading.Date.Day));
+
+        reading.Date.Choose(choice);
+        reading.ConfirmDate();
+
+        Assert.False(reading.HasSheet);
+        Assert.Equal(expected, store.Only.StartedOn?.ToString());
+        Assert.Equal((ReadingStatus.Reading, 140), (store.Only.Status, store.Only.Progress));
+        Assert.False(reading.HasUndo);
+    }
+
+    [Fact]
+    public void BothDatesOfAFinishedBookCanBeChanged()
+    {
+        (ReadingViewModel reading, MemoryStore store, Guid id) = Open(Finished("2025", "2026"));
+
+        reading.EditFinish(id);
+        Assert.Equal(("When did you finish?", "Save date"), (reading.Date!.Title, reading.Date.ConfirmLabel));
+        Assert.Equal((DateChoice.Year, "2026"), (reading.Date.Choice, reading.Date.YearText));
+        reading.Date.Choose(DateChoice.Today);
+        reading.ConfirmDate();
+        reading.EditStart(id);
+        Assert.Equal((DateChoice.Year, "2025"), (reading.Date!.Choice, reading.Date.YearText));
+        reading.Date.Choose(DateChoice.Unknown);
+        reading.ConfirmDate();
+
+        Assert.Equal((null, "2026-12-22"), (store.Only.StartedOn, store.Only.FinishedOn?.ToString()));
+        reading.EditStart(id);
+        Assert.Equal(DateChoice.Unknown, reading.Date!.Choice);
+    }
+
+    [Fact]
+    public void AStartAfterTheFinishIsNotSaved()
+    {
+        (ReadingViewModel reading, MemoryStore store, Guid id) = Open(Finished("2024", "2025"));
+        reading.EditStart(id);
+        reading.Date!.YearText = "2026";
+
+        reading.ConfirmDate();
+
+        Assert.Equal("This is after the day you finished.", reading.Date.Error);
+        Assert.Equal(0, store.Writes);
+    }
+
+    [Fact]
+    public void OnlyABookWithTheDateOffersToChangeIt()
+    {
+        (ReadingViewModel toRead, _, Guid first) = Open(new Book(Guid.NewGuid(), "Dune", "Frank Herbert"));
+        (ReadingViewModel reading, _, Guid second) = Open(Reading());
+
+        toRead.EditStart(first);
+        toRead.EditFinish(first);
+        reading.EditFinish(second);
+
+        Assert.False(toRead.HasSheet);
+        Assert.False(reading.HasSheet);
+    }
+
+    [Theory]
+    [InlineData("280", 280, 140)]
+    [InlineData(" 100 ", 100, 100)]
+    [InlineData("", null, 46)]
+    public void ThePageCountKeepsTheProgressValid(string text, int? pages, int progress)
+    {
+        (ReadingViewModel reading, MemoryStore store, Guid id) = Open(Reading());
+        reading.OpenLength(id);
+        Assert.Equal("304", reading.Length!.ValueText);
+        reading.Length.ValueText = text;
+
+        reading.SaveLength();
+
+        Assert.False(reading.HasSheet);
+        Assert.Equal((pages, progress), (store.Only.PageCount, store.Only.Progress));
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("100000")]
+    [InlineData("many")]
+    public void AnInvalidPageCountIsNotSaved(string text)
+    {
+        (ReadingViewModel reading, MemoryStore store, Guid id) = Open(Reading());
+        reading.OpenLength(id);
+        reading.Length!.ValueText = text;
+
+        reading.SaveLength();
+
+        Assert.Equal("Enter a number from 1 to 99999.", reading.Length.Error);
+        Assert.Equal(0, store.Writes);
+    }
+
+    private static Book Finished(string started, string finished)
+    {
+        Assert.True(ReadingDate.TryParse(started, out ReadingDate? startedOn));
+        Assert.True(ReadingDate.TryParse(finished, out ReadingDate? finishedOn));
+        return new(Guid.NewGuid(), "Dune", "Frank Herbert", ReadingStatus.Finished) { StartedOn = startedOn, FinishedOn = finishedOn };
     }
 
     private static Book Reading()

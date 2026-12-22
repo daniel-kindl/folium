@@ -16,11 +16,17 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
     /// <summary>Raised after each saved change.</summary>
     public event EventHandler? LibraryChanged;
 
-    /// <summary>The open finish question. Null when it is closed.</summary>
-    public FinishSheet? Finish { get; private set; }
+    /// <summary>The open date question. Null when it is closed.</summary>
+    public DateSheet? Date { get; private set; }
 
     /// <summary>The open page question. Null when it is closed.</summary>
     public PageSheet? Page { get; private set; }
+
+    /// <summary>The open question for the number of pages. Null when it is closed.</summary>
+    public LengthSheet? Length { get; private set; }
+
+    /// <summary>True when a question is open.</summary>
+    public bool HasSheet => Date is not null || Page is not null || Length is not null;
 
     /// <summary>The message with Undo. Empty when there is nothing to undo.</summary>
     public string UndoMessage { get; private set; } = "";
@@ -43,24 +49,44 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
 
         if (status == ReadingStatus.Finished)
         {
-            ShowSheets(new FinishSheet(id, DateOnly.FromDateTime(_clock.GetLocalNow().DateTime)), page: null);
+            ShowSheets(date: new DateSheet(id, Today));
             return;
         }
 
         _ = Save(book, () => _library.SetStatus(id, status));
     }
 
-    /// <summary>Saves the answer to the finish question. An invalid answer keeps the question open.</summary>
-    public void ConfirmFinish()
+    /// <summary>Opens the question that changes the start date. A book to read has no dates and is ignored.</summary>
+    /// <param name="id">The book identifier.</param>
+    public void EditStart(Guid id)
     {
-        if (Finish is not FinishSheet sheet || Find(sheet.BookId) is not Book book || !sheet.TryRead(out ReadingDate? date))
+        if (Find(id) is Book book && book.Status != ReadingStatus.ToRead)
+        {
+            ShowSheets(date: new DateSheet(id, Today, DateQuestion.Started, book.StartedOn));
+        }
+    }
+
+    /// <summary>Opens the question that changes the finish date. Only a finished book has one.</summary>
+    /// <param name="id">The book identifier.</param>
+    public void EditFinish(Guid id)
+    {
+        if (Find(id) is { Status: ReadingStatus.Finished } book)
+        {
+            ShowSheets(date: new DateSheet(id, Today, DateQuestion.Finished, book.FinishedOn));
+        }
+    }
+
+    /// <summary>Saves the answer to the date question. An invalid answer keeps the question open.</summary>
+    public void ConfirmDate()
+    {
+        if (Date is not DateSheet sheet || Find(sheet.BookId) is not Book book || !sheet.TryRead(out ReadingDate? date))
         {
             return;
         }
 
         try
         {
-            if (Save(book, () => _library.SetStatus(sheet.BookId, ReadingStatus.Finished, date)))
+            if (SaveDate(sheet.Question, book, date))
             {
                 CloseSheet();
             }
@@ -71,13 +97,50 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
         }
     }
 
+    /// <summary>Opens the question for the number of pages.</summary>
+    /// <param name="id">The book identifier.</param>
+    public void OpenLength(Guid id)
+    {
+        if (Find(id) is Book book)
+        {
+            ShowSheets(length: new LengthSheet(book));
+        }
+    }
+
+    /// <summary>Saves the number of pages. An invalid number keeps the question open.</summary>
+    public void SaveLength()
+    {
+        if (Length is not LengthSheet sheet || Find(sheet.BookId) is not Book book)
+        {
+            return;
+        }
+
+        if (!sheet.TryRead(out int? pageCount))
+        {
+            sheet.Reject();
+            return;
+        }
+
+        try
+        {
+            if (Save(book, () => _library.SetPageCount(sheet.BookId, pageCount), canUndo: false))
+            {
+                CloseSheet();
+            }
+        }
+        catch (ReadingInputException)
+        {
+            sheet.Reject();
+        }
+    }
+
     /// <summary>Opens the page question for a book that is being read.</summary>
     /// <param name="id">The book identifier.</param>
     public void OpenPage(Guid id)
     {
         if (Find(id) is { Status: ReadingStatus.Reading } book)
         {
-            ShowSheets(finish: null, new PageSheet(book));
+            ShowSheets(page: new PageSheet(book));
         }
     }
 
@@ -111,7 +174,7 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
     /// <summary>Closes the open question and saves nothing.</summary>
     public void CloseSheet()
     {
-        ShowSheets(finish: null, page: null);
+        ShowSheets();
     }
 
     /// <summary>Puts back the status, dates, and progress from before the last change.</summary>
@@ -128,6 +191,8 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
     {
         SetUndo(previous: null, "");
     }
+
+    private DateOnly Today => DateOnly.FromDateTime(_clock.GetLocalNow().DateTime);
 
     private static bool Removes(Book before, Book after)
     {
@@ -160,12 +225,24 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
         }
     }
 
-    private void ShowSheets(FinishSheet? finish, PageSheet? page)
+    private bool SaveDate(DateQuestion question, Book book, ReadingDate? date)
     {
-        Finish = finish;
+        return question switch
+        {
+            DateQuestion.Finish => Save(book, () => _library.SetStatus(book.Id, ReadingStatus.Finished, date)),
+            DateQuestion.Started => Save(book, () => _library.SetDates(book.Id, date, book.FinishedOn), canUndo: false),
+            DateQuestion.Finished => Save(book, () => _library.SetDates(book.Id, book.StartedOn, date), canUndo: false),
+            _ => throw new InvalidOperationException("The date question is not a defined value."),
+        };
+    }
+
+    private void ShowSheets(DateSheet? date = null, PageSheet? page = null, LengthSheet? length = null)
+    {
+        Date = date;
         Page = page;
+        Length = length;
         SetError("");
-        Raise(nameof(Finish), nameof(Page));
+        Raise(nameof(Date), nameof(Page), nameof(Length), nameof(HasSheet));
     }
 
     private void SetUndo(Book? previous, string message)

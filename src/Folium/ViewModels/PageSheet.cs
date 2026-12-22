@@ -17,6 +17,12 @@ public sealed class PageSheet : ObservableModel
         ValueText = Text(book.Progress ?? 0);
     }
 
+    /// <summary>The question in the words of the sheet.</summary>
+    public string Title => IsPercentage ? "How far are you?" : "What page are you on?";
+
+    /// <summary>The label of the button that saves the answer.</summary>
+    public string ConfirmLabel => IsPercentage ? "Save" : "Save page";
+
     /// <summary>True when the book has no page count, so the value is a percentage.</summary>
     public bool IsPercentage { get; }
 
@@ -54,6 +60,18 @@ public sealed class PageSheet : ObservableModel
     public void Step(int change)
     {
         ValueText = Text(Math.Clamp((Value ?? 0) + change, 0, _maximum));
+    }
+
+    /// <summary>Goes one page or one percent forward.</summary>
+    public void StepForward()
+    {
+        Step(1);
+    }
+
+    /// <summary>Goes one page or one percent back.</summary>
+    public void StepBack()
+    {
+        Step(-1);
     }
 
     internal void Reject()
