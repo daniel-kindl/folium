@@ -72,10 +72,7 @@ public sealed class OpenLeafDialogTests
     public void SaveSnackbarClosesWhenThePersonLeavesTheLibrary()
     {
         LibraryViewModel library = LibraryViewModel.Open(new MemoryStore([]));
-        library.AddByHandCommand.Execute(parameter: null);
-        library.TitleInput = "Middlemarch";
-        library.AuthorInput = "George Eliot";
-        library.SaveCommand.Execute(parameter: null);
+        library.AddByHand("Middlemarch", "George Eliot");
         Assert.True(library.ShowSnackbar);
 
         library.OpenCommand.Execute(library.Books[0].Id);

@@ -1,6 +1,6 @@
 # Folium
 
-Folium is an offline-first Android app for a personal book library. A person can add, browse, edit, and remove books on the device, and can mark a book as to read, reading, or finished. A person can also search Open Library by title and preview editions online.
+Folium is an offline-first Android app for a personal book library. A person can add, browse, edit, and remove books on the device, and can mark a book as to read, reading, or finished. A person can also search Open Library by title, author or ISBN and add an edition as a book.
 
 Built with .NET 10 and Avalonia.
 
@@ -24,12 +24,11 @@ Download the [latest GitHub release](https://github.com/daniel-kindl/folium/rele
 | Reading status | Mark a book as to read, reading, or finished. |
 | Shelves | Create named shelves, assign each book to several shelves, and filter the library by shelf. |
 | Offline use | The library stays on the device. Saved details and covers work offline after restart. |
-| Library search | Search saved titles and authors on the device. |
+| Find or add | One search field for saved books and Open Library. Saved books appear while you type. |
 | Reading progress | Update the page you are on. A book without a page count uses a percentage. |
 | Reading dates | Record the day or the year you started and finished a book, and see how many books you finished this year. |
 | Library sort | The default order is title A-Z. You can also sort by title or author in either direction. |
-| Open Library search | Search by title, browse editions, and preview edition metadata and covers. |
-| Import | Review an edition, edit its metadata, and save it as a book. A cover is optional. |
+| Add a book | Add a suggested edition, choose another edition, or enter a book by hand. |
 | Backup | Export and restore a personal library backup on the device. Folium does not upload the backup. |
 | Appearance | Light and dark themes, bundled Atkinson Hyperlegible Next, Bricolage Grotesque and Noto Sans fonts, Lucide icons, and system text scaling on Android. |
 
@@ -54,34 +53,33 @@ A debug build uses a different signing key. The first release install over a deb
 
 ### Personal library
 
-A book has a title, an author, and a reading status. Folium stores the personal library in a private JSON file. On Android, that file is `library.json` in the app files directory. See [CONTEXT.md](CONTEXT.md) for the domain terms. Search and preview do not save books. Choose **Review and save** to import an edition into the personal library.
+A book has a title, an author, and a reading status. Folium stores the personal library in a private JSON file. On Android, that file is `library.json` in the app files directory. See [CONTEXT.md](CONTEXT.md) for the domain terms. A search does not save books. Choose **Add to library** to save one.
 
 A shelf is a named group of books. A shelf can be empty, and a book can be on more than one shelf. Create and rename shelves from the filter sheet. Assign shelves when you add or edit a book, or from its details. Deleting a shelf keeps its books and removes that shelf from them.
 
 The Library shows each book as a spine. Books you are reading come first. Their spines fill as you read. Select the status icon on a spine to change its status. When you finish a book, Folium asks for the finish date, which can be a day, a year, or unknown. When a status change removes a date or progress, **Undo** restores it until you leave the screen or change the library again. A book page shows the page count and both dates, and you can change each one there.
 
-In the Library screen, search checks saved titles and authors. It trims the query, uses Unicode Form D normalization, removes combining marks, and compares without case. An empty query leaves the status and shelf filters in effect. A query that contains only combining marks is also empty. Search, status, and shelf filters combine. The shelf filter stays active for the current session.
+**Find or add** searches all saved books by title and author while you type, whatever the status and shelf filters are. It trims the text, uses Unicode Form D normalization, removes combining marks, and compares without case. It sends nothing over the network until you choose **Search Open Library**. The status and shelf filters combine, and they stay active for the current session.
 
-The default order is title A-Z. Sort uses the same folded text, then the original text, then the local book ID in ascending order. You can also sort by title or author in either direction. Letters that do not decompose stay distinct. Examples are ß, ø, Æ, Ł, and the ﬁ ligature. Search and sorting run on the device and do not change saved records. The search and sort controls stay hidden when the library has no books.
+The default order is title A-Z. Sort uses the same folded text, then the original text, then the local book ID in ascending order. You can also sort by title or author in either direction. Letters that do not decompose stay distinct. Examples are ß, ø, Æ, Ł, and the ﬁ ligature. Search and sorting run on the device and do not change saved records. The filter and sort control stays hidden when the library has no books.
 
 ### Search Open Library
 
-Choose **Find or add**, then **Find a book online**. Enter a title, then select **Search Open Library**.
-Select a work to browse its editions. Publisher, date, language, ISBN and edition
-identifiers help distinguish editions. Select an edition to inspect its metadata.
-Use **Preview cover** on a result to load an available cover. Empty metadata fields
-mean Open Library did not supply the value.
+Choose **Find or add** and enter a title, an author or an ISBN. Saved books that match
+are at the top. Press the search key, or choose **Search Open Library**, to send the text.
+Each result shows the title, the author, the first publication year, and the language when
+Open Library supplies them. **Show more** adds the next page.
 
-Search requires a network connection. You can cancel a pending request or use Back.
+Choose a result to add it. See [Add a book](#add-a-book).
 
-Failures leave the title available for another attempt. Nothing in search changes
-the saved library.
+Search requires a network connection. A new text or Back cancels a pending request. After
+a failure, the text and the saved matches stay. Choose **Try again** or **Add by hand**.
+Nothing in search changes the saved library.
 
-The client uses the [Open Library APIs](https://openlibrary.org/developers/api) and
-[covers service](https://openlibrary.org/dev/docs/api/covers). Requests start after
+The client uses the [Open Library APIs](https://openlibrary.org/developers/api). Requests start after
 user actions, run at most once per second, and identify Folium by its repository
 URL. A search sends the text that you entered and the phone's two-letter language.
-A cover waits until other requests are done. Successful responses stay in a bounded session cache. The client honors
+Successful responses stay in a bounded session cache. The client honors
 Retry-After and does not retry automatically. Result pages contain at most 20
 works or editions. No API key or backend is required.
 
@@ -89,40 +87,43 @@ works or editions. No API key or backend is required.
 
 Folium checks GitHub for stable releases once per day by default. Turn off update checks in Settings. Folium uses HTTPS for update checks and APK downloads. It sends no account details or device identifiers. Folium does not use update telemetry. When update checks are off, Folium makes no request unless you choose **Check now**.
 
-### Import a book
+### Add a book
 
-Open an edition preview and choose **Review and save**. Review the title, author,
-publisher, publication date, ISBN, edition statement, language, and description. You can
-change these fields before saving. Supply a title and author if either is missing.
-Other metadata fields can stay empty. Cancel returns to the preview without saving.
+A result opens with the edition that Open Library suggests for the phone's language. The page
+count comes from the edition, or is the median of the book's editions. Choose **Edition**
+to see all editions and filter the loaded ones by language. Without a suggested edition,
+the edition list opens first.
 
-A downloaded cover is optional. Select **I have permission to save this cover on
-my device** only when the rights holder or an applicable license permits that private copy. The box starts
-unchecked for each import. Missing covers and cover download failures do not
-prevent saving.
+Choose the page count, the status and the shelves, then **Add to library**. **Edit details** opens
+the title, author, publisher, publication date, ISBN, edition statement, language, and
+description. Supply a title and author if either is missing. Other fields can stay empty.
+For a finished book, Folium asks for the finish date before it saves. Back saves nothing.
+
+**Add by hand** needs only a title and an author.
+
+A new book is saved without a cover. Covers that you saved with an earlier version stay.
 
 Saved details and covers work offline after restart. Use **Edit** to change the
 metadata or remove a saved cover. Local changes never trigger a remote refresh.
 The original Open Library work path, edition path, and cover identifier stay with
-the book. The ISBN field remains editable. Saving another import of the same edition creates a separate book with its own
+the book. The ISBN field remains editable. Adding the same edition again creates a separate book with its own
 local identifier.
 
 ### Attribution and cover rights
 
-Metadata and cover previews come from [Open Library](https://openlibrary.org/).
-Each imported book retains its source paths. The source edition page is
+Metadata comes from [Open Library](https://openlibrary.org/).
+Each book from a search retains its source paths. The source edition page is
 `https://openlibrary.org` followed by the saved edition path.
 
 [Open Library's licensing statement](https://openlibrary.org/developers/licensing)
 does not assert new proprietary rights over database material. It also warns that
 existing rights can remain. Availability through the API does not establish an
-open license for each cover. Folium does not determine per-image rights. The
-checkbox controls whether Folium retains the image. Folium does not store a
-separate permission record. The checkbox does not grant permission or change copyright.
+open license for each cover. Folium does not determine per-image rights. In
+**Edit**, a checkbox controls whether Folium keeps a saved cover. It does not grant permission
+or change copyright.
 
-Folium uses the [Covers API](https://openlibrary.org/dev/docs/api/covers) for a
-selected edition. It does not crawl or download covers in bulk. Private saved
-covers are not uploaded, published, or synchronized.
+Folium does not download covers in bulk. Private saved covers are not uploaded, published,
+or synchronized.
 
 ### Storage and compatibility
 

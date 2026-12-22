@@ -13,6 +13,7 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
     private readonly PersonalLibrary _library = library ?? throw new ArgumentNullException(nameof(library));
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
     private Book? _previous;
+    private Func<ReadingDate?, bool>? _addFinished;
 
     /// <summary>Opens the page question. The parameter is the book identifier.</summary>
     public ICommand OpenPageCommand => field ??= ForBook(OpenPage);
@@ -119,17 +120,25 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
         }
     }
 
+    /// <summary>Asks for the finish date of a book that is not saved yet.</summary>
+    /// <param name="add">Saves the book with the date. Returns true when the book is saved.</param>
+    internal void AskFinishOfNewBook(Func<ReadingDate?, bool> add)
+    {
+        ShowSheets(date: new DateSheet(Guid.Empty, Today));
+        _addFinished = add;
+    }
+
     /// <summary>Saves the answer to the date question. An invalid answer keeps the question open.</summary>
     public void ConfirmDate()
     {
-        if (Date is not DateSheet sheet || Find(sheet.BookId) is not Book book || !sheet.TryRead(out ReadingDate? date))
+        if (Date is not DateSheet sheet || !sheet.TryRead(out ReadingDate? date))
         {
             return;
         }
 
         try
         {
-            if (SaveDate(sheet.Question, book, date))
+            if (SaveDate(sheet, date))
             {
                 CloseSheet();
             }
@@ -138,6 +147,13 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
         {
             sheet.Reject(exception.Problem);
         }
+    }
+
+    private bool SaveDate(DateSheet sheet, ReadingDate? date)
+    {
+        return _addFinished is not null
+            ? _addFinished(date)
+            : Find(sheet.BookId) is Book book && SaveDate(sheet.Question, book, date);
     }
 
     /// <summary>Opens the question for the number of pages.</summary>
@@ -303,6 +319,7 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
 
     private void ShowSheets(DateSheet? date = null, PageSheet? page = null, LengthSheet? length = null)
     {
+        _addFinished = null;
         Date = date;
         Page = page;
         Length = length;

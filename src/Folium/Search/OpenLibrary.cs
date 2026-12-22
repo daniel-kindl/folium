@@ -64,13 +64,23 @@ public sealed class OpenLibrary(HttpClient http, TimeProvider? time = null, Func
     }
 
     /// <inheritdoc />
-    public async Task<SearchEdition> PreviewAsync(string editionKey, CancellationToken cancellationToken)
+    public async Task<SearchEdition> PreviewAsync(string editionKey, string knownAuthors, CancellationToken cancellationToken)
     {
         RequireKey(editionKey, "books", 'M');
         using JsonDocument document = await ReadJsonAsync("https://openlibrary.org" + editionKey + ".json", cancellationToken).ConfigureAwait(false);
         SearchEdition edition = OpenLibraryJson.Edition(document.RootElement);
+        return edition with
+        {
+            Authors = string.IsNullOrWhiteSpace(knownAuthors)
+                ? await ReadAuthorsAsync(document.RootElement, cancellationToken).ConfigureAwait(false)
+                : knownAuthors,
+        };
+    }
+
+    private async Task<string> ReadAuthorsAsync(JsonElement edition, CancellationToken cancellationToken)
+    {
         List<string> authors = [];
-        foreach (JsonElement author in OpenLibraryJson.Array(document.RootElement, "authors"))
+        foreach (JsonElement author in OpenLibraryJson.Array(edition, "authors"))
         {
             string key = OpenLibraryJson.Text(author, "key");
             if (!OpenLibraryJson.ValidKey(key, "authors", 'A'))
@@ -85,7 +95,7 @@ public sealed class OpenLibrary(HttpClient http, TimeProvider? time = null, Func
             }
         }
 
-        return edition with { Authors = string.Join(", ", authors) };
+        return string.Join(", ", authors);
     }
 
     /// <inheritdoc />
@@ -131,9 +141,9 @@ public sealed class OpenLibrary(HttpClient http, TimeProvider? time = null, Func
                 ? cached
                 : await SendAsync(url, isCover, cancellationToken).ConfigureAwait(false);
         }
-        catch (HttpRequestException exception)
+        catch (Exception exception) when (IsConnectionError(exception))
         {
-            throw new SearchException("Could not reach Open Library. Check your connection and try again.", exception);
+            throw new SearchException("Could not reach Open Library. Check your connection and try again.", exception) { IsOffline = !IsRefused(exception) };
         }
         catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
@@ -143,6 +153,20 @@ public sealed class OpenLibrary(HttpClient http, TimeProvider? time = null, Func
         {
             _queue.Leave();
         }
+    }
+
+    /// <summary>True for an error of the connection. Android gives a WebException when an open connection drops.</summary>
+    /// <param name="exception">The error of the request.</param>
+    private static bool IsConnectionError(Exception exception)
+    {
+        return exception is HttpRequestException or WebException or IOException;
+    }
+
+    /// <summary>True when the provider answered with an error status, so the phone is not offline.</summary>
+    /// <param name="exception">The error of the request.</param>
+    private static bool IsRefused(Exception exception)
+    {
+        return exception is HttpRequestException { StatusCode: not null };
     }
 
     private async Task<byte[]?> SendAsync(string url, bool isCover, CancellationToken cancellationToken)

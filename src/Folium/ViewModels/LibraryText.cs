@@ -1,5 +1,4 @@
 using System.Globalization;
-using Folium.Books;
 
 namespace Folium.ViewModels;
 
@@ -31,23 +30,19 @@ internal static class LibraryText
         };
     }
 
-    internal static string Count(int count, string query, bool hasStatus, bool hasShelf)
+    internal static string Count(int count, bool hasStatus, bool hasShelf)
     {
-        List<string> filters = FilterNames(BookText.FoldForSearch(query.Trim()).Length > 0, hasStatus, hasShelf);
-        return filters.Count == 0
-            ? CountNoun(count)
-            : $"{CountNoun(count)} {(count == 1 ? "matches" : "match")} {JoinFilters(filters)}";
+        string filters = (hasStatus, hasShelf) switch
+        {
+            (true, false) => "status",
+            (false, true) => "shelf",
+            (true, true) => "status and shelf",
+            _ => "",
+        };
+        return filters.Length == 0 ? CountNoun(count) : $"{CountNoun(count)} {(count == 1 ? "matches" : "match")} {filters}";
     }
 
-    internal static string NoMatch(string query, bool hasStatus, bool hasShelf)
-    {
-        bool hasQuery = BookText.FoldForSearch(query.Trim()).Length > 0;
-        return hasQuery
-            ? $"No books match {JoinFilters(FilterNames(hasQuery, hasStatus, hasShelf))}."
-            : NoQueryMatchText(hasStatus, hasShelf);
-    }
-
-    private static string NoQueryMatchText(bool hasStatus, bool hasShelf)
+    internal static string NoMatch(bool hasStatus, bool hasShelf)
     {
         return (hasStatus, hasShelf) switch
         {
@@ -55,37 +50,6 @@ internal static class LibraryText
             (false, true) => "No books on this shelf.",
             (true, true) => "No books match status and shelf.",
             _ => "No books match the current filters.",
-        };
-    }
-
-    private static List<string> FilterNames(bool hasQuery, bool hasStatus, bool hasShelf)
-    {
-        List<string> filters = [];
-        if (hasQuery)
-        {
-            filters.Add("your search");
-        }
-
-        if (hasStatus)
-        {
-            filters.Add("status");
-        }
-
-        if (hasShelf)
-        {
-            filters.Add("shelf");
-        }
-
-        return filters;
-    }
-
-    private static string JoinFilters(List<string> filters)
-    {
-        return filters.Count switch
-        {
-            1 => filters[0],
-            2 => $"{filters[0]} and {filters[1]}",
-            _ => $"{filters[0]}, {filters[1]}, and {filters[2]}",
         };
     }
 

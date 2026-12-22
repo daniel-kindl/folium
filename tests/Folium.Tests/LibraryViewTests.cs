@@ -118,7 +118,7 @@ public sealed class LibraryViewTests
     }
 
     [Fact]
-    public async Task SearchContentAlignsWithTheScreenTitle()
+    public async Task AddContentKeepsTheScreenMargins()
     {
         await using HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
         await session.Dispatch(() =>
@@ -127,17 +127,14 @@ public sealed class LibraryViewTests
             MainView view = new() { DataContext = library };
             Window window = new() { Content = view, Width = 400, Height = 850 };
             window.Show();
-            library.ShowSearchCommand.Execute(parameter: null);
+            library.AddByHandCommand.Execute(parameter: null);
             window.UpdateLayout();
 
-            TextBlock title = view.GetVisualDescendants().OfType<TextBlock>().Single(text =>
-                text.Classes.Contains("folium-title") && Equals(text.Text, "Find online"));
-            TextBox query = view.GetVisualDescendants().OfType<TextBox>().Single(box => box.IsEffectivelyVisible);
+            TextBox query = view.GetVisualDescendants().OfType<TextBox>().First(box => box.IsEffectivelyVisible);
             Button search = view.GetVisualDescendants().OfType<Button>().Single(button =>
-                Equals(button.Content, "Search Open Library") && button.IsEffectivelyVisible);
+                Equals(button.Content, "Add to library") && button.IsEffectivelyVisible);
             Assert.DoesNotContain(view.GetVisualDescendants().OfType<Button>(), button =>
                 Equals(button.Content, "Back") && button.IsEffectivelyVisible);
-            Assert.Equal(16, BoundsIn(view, title).Left, tolerance: 0.001);
             Assert.Equal(16, BoundsIn(view, query).Left, tolerance: 0.001);
             Assert.Equal(16, BoundsIn(view, search).Left, tolerance: 0.001);
             Assert.Equal(view.Bounds.Width - 16, BoundsIn(view, query).Right, tolerance: 0.001);
@@ -163,7 +160,6 @@ public sealed class LibraryViewTests
         Assert.True(add.Bounds.Height >= 48);
         Rect emptyBounds = BoundsIn(view, emptyMessage);
         Rect addBounds = BoundsIn(view, add);
-        Assert.False(view.Named<TextBox>("LibrarySearchInput").IsEffectivelyVisible);
         Assert.True(emptyBounds.Bottom <= addBounds.Top || addBounds.Bottom <= emptyBounds.Top,
             string.Create(CultureInfo.InvariantCulture, $"Empty bounds {emptyBounds}; add bounds {addBounds}; size {width}x{height}; scale {scale}."));
 

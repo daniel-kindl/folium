@@ -4,7 +4,6 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Folium.Books;
-using Folium.Search;
 using Folium.ViewModels;
 using Folium.Views;
 
@@ -19,13 +18,13 @@ public sealed class EnterKeyAndEditorFocusTests
         await using HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
         await session.Dispatch(() =>
         {
-            LibraryViewModel library = LibraryViewModel.Open(new EmptyStore(), new StubSearch());
+            LibraryViewModel library = LibraryViewModel.Open(new EmptyStore(), new FakeOpenLibrary());
             MainView view = new() { DataContext = library };
             Window window = new() { Content = view, Width = 400, Height = 850 };
             window.Show();
-            library.ShowSearchCommand.Execute(parameter: null);
+            library.FindOrAddCommand.Execute(parameter: null);
             window.UpdateLayout();
-            TextBox title = view.GetVisualDescendants().OfType<SearchView>().Single()
+            TextBox title = view.GetVisualDescendants().OfType<FindScreen>().Single()
                 .GetVisualDescendants().OfType<TextBox>().Single();
             Assert.True(title.Focus());
             window.KeyTextInput("Dune");
@@ -34,7 +33,7 @@ public sealed class EnterKeyAndEditorFocusTests
             window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             Dispatcher.UIThread.RunJobs();
 
-            _ = Assert.Single(library.Search.Works);
+            _ = Assert.Single(library.Add.Find.Results);
             window.Close();
         }, TestContext.Current.CancellationToken);
     }
@@ -55,7 +54,7 @@ public sealed class EnterKeyAndEditorFocusTests
             window.UpdateLayout();
             Dispatcher.UIThread.RunJobs();
 
-            Assert.True(view.FindControl<TextBox>("TitleField")!.IsFocused);
+            Assert.True(view.Named<TextBox>("AddTitleInput").IsFocused);
             window.Close();
         }, TestContext.Current.CancellationToken);
     }
@@ -70,29 +69,6 @@ public sealed class EnterKeyAndEditorFocusTests
         public void Replace(LibrarySnapshot snapshot)
         {
             throw new InvalidOperationException("The test must not save books.");
-        }
-    }
-
-    private sealed class StubSearch : IBookSearch
-    {
-        public Task<SearchPage<SearchWork>> SearchAsync(string text, int page, CancellationToken cancellationToken)
-        {
-            return Task.FromResult(new SearchPage<SearchWork>([new SearchWork("/works/OL1W", "Dune", "Frank Herbert", "1965")], HasAnotherPage: false));
-        }
-
-        public Task<SearchPage<SearchEdition>> EditionsAsync(string workKey, int page, CancellationToken cancellationToken)
-        {
-            return Task.FromResult(new SearchPage<SearchEdition>([], HasAnotherPage: false));
-        }
-
-        public Task<SearchEdition> PreviewAsync(string editionKey, CancellationToken cancellationToken)
-        {
-            throw new InvalidOperationException("Not used.");
-        }
-
-        public Task<byte[]?> CoverAsync(int coverId, CancellationToken cancellationToken)
-        {
-            return Task.FromResult<byte[]?>(null);
         }
     }
 }

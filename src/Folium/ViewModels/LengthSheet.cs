@@ -1,4 +1,3 @@
-using System.Globalization;
 using Folium.Books;
 
 namespace Folium.ViewModels;
@@ -9,7 +8,7 @@ public sealed class LengthSheet : ObservableModel
     internal LengthSheet(Book book)
     {
         BookId = book.Id;
-        ValueText = book.PageCount?.ToString(CultureInfo.InvariantCulture) ?? "";
+        ValueText = PageCountText.Write(book.PageCount);
     }
 
     /// <summary>The entered number of pages. Empty when it is not known.</summary>
@@ -31,15 +30,12 @@ public sealed class LengthSheet : ObservableModel
 
     internal bool TryRead(out int? pageCount)
     {
-        string text = ValueText.Trim();
-        bool isNumber = int.TryParse(text, NumberStyles.None, CultureInfo.CurrentCulture, out int pages);
-        pageCount = isNumber ? pages : null;
-        return isNumber || text.Length == 0;
+        return PageCountText.TryRead(ValueText, out pageCount);
     }
 
     internal void Reject()
     {
-        SetError("Enter a number from 1 to 99999.");
+        SetError(PageCountText.ERROR);
     }
 
     private void SetError(string message)

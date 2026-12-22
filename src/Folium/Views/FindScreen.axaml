@@ -1,0 +1,95 @@
+<views:ScaledView xmlns="https://github.com/avaloniaui"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:conv="using:Avalonia.Data.Converters"
+                  xmlns:vm="using:Folium.ViewModels"
+                  xmlns:views="using:Folium.Views"
+                  x:Class="Folium.Views.FindScreen"
+                  x:DataType="vm:AddFlow">
+    <UserControl.Styles>
+        <Style Selector="UniformGrid">
+            <Setter Property="Columns" Value="2" />
+        </Style>
+        <Style Selector="UserControl:large UniformGrid">
+            <Setter Property="Columns" Value="1" />
+        </Style>
+        <Style Selector="Button.folium-detail Grid">
+            <Setter Property="ColumnSpacing" Value="{StaticResource FoliumSpacingMd}" />
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource FoliumSpacingSm}" Margin="4,8,16,8">
+            <Button Command="{Binding $parent[views:MainView].((vm:LibraryViewModel)DataContext).BackCommand}" Classes="folium-icon-button" AutomationProperties.Name="Back">
+                <Path Data="{StaticResource FoliumBackIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
+            </Button>
+            <TextBox x:Name="FindInput" KeyUp="FindKeyUp" Grid.Column="1" Text="{Binding Find.Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Title, author or ISBN" TextInputOptions.ReturnKeyType="Search" AutomationProperties.Name="Title, author or ISBN">
+                <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding Find.SearchCommand}" />
+                </TextBox.KeyBindings>
+                <TextBox.InnerRightContent>
+                    <Button Command="{Binding Find.ClearCommand}" Click="ClearClick" Classes="folium-icon-button" IsVisible="{Binding Find.HasQuery}" AutomationProperties.Name="Clear">
+                        <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumClearIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                    </Button>
+                </TextBox.InnerRightContent>
+            </TextBox>
+        </Grid>
+        <ScrollViewer x:Name="FindScroll" Grid.Row="1" Focusable="True">
+            <StackPanel Margin="16,8,16,24" Spacing="{StaticResource FoliumSpacingSm}">
+                <TextBlock Text="{Binding $parent[views:MainView].((vm:LibraryViewModel)DataContext).SaveError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding $parent[views:MainView].((vm:LibraryViewModel)DataContext).SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
+                <TextBlock Text="In your library" Classes="folium-section" IsVisible="{Binding Find.HasSaved}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
+                <TextBlock Text="Not in your library yet" Classes="folium-muted" IsVisible="{Binding Find.HasNoSaved}" TextWrapping="Wrap" />
+                <ItemsControl x:Name="SavedMatches" ItemsSource="{Binding Find.Saved}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="3" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BookRow">
+                            <views:SpineRow />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Command="{Binding Find.SearchCommand}" IsVisible="{Binding Find.CanSubmit}" Classes="folium-primary" Margin="0,12,0,0" AutomationProperties.Name="{Binding Find.SubmitLabel}">
+                    <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
+                        <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumOnlineIcon}" Classes="folium-icon folium-icon-primary" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                        <TextBlock Text="{Binding Find.SubmitLabel}" Classes="folium-label" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Button>
+                <Button Content="Add by hand" Command="{Binding AddByHandCommand}" Classes="folium-text" IsVisible="{Binding !Find.Online.HasFailed}" HorizontalAlignment="Stretch" />
+                <TextBlock Text="From Open Library" Classes="folium-section" IsVisible="{Binding Find.WasSubmitted}" TextWrapping="Wrap" Margin="0,12,0,0" AutomationProperties.HeadingLevel="2" />
+                <ItemsControl x:Name="OnlineResults" ItemsSource="{Binding Find.Results}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SearchResult">
+                            <Button Classes="folium-detail" Command="{Binding $parent[views:FindScreen].((vm:AddFlow)DataContext).AddResultCommand}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding AccessibleName}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" Classes="folium-label" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Work.Authors}" Classes="folium-caption folium-muted" TextWrapping="Wrap" IsVisible="{Binding Work.Authors, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
+                                        <TextBlock Text="{Binding Details}" Classes="folium-caption folium-muted" TextWrapping="Wrap" IsVisible="{Binding Details, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
+                                    </StackPanel>
+                                    <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center" Grid.Column="1"><Path Data="{StaticResource FoliumAddIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="No match in Open Library" Classes="folium-muted" IsVisible="{Binding Find.HasNoResults}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                <ProgressBar IsIndeterminate="True" IsVisible="{Binding Find.Online.IsBusy}" Height="4" AutomationProperties.Name="Searching Open Library" />
+                <StackPanel IsVisible="{Binding Find.Online.HasFailed}" Spacing="{StaticResource FoliumSpacingMd}" Margin="0,8,0,16">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource FoliumSpacingMd}">
+                        <Panel VerticalAlignment="Top">
+                            <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center" IsVisible="{Binding Find.Online.IsOffline}"><Path Data="{StaticResource FoliumOfflineIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                            <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center" IsVisible="{Binding !Find.Online.IsOffline}"><Path Data="{StaticResource FoliumErrorIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                        </Panel>
+                        <TextBlock Grid.Column="1" Text="{Binding Find.Online.Failure}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+                    </Grid>
+                    <UniformGrid ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
+                        <Button Content="Try again" Command="{Binding Find.RetryCommand}" Classes="folium-primary" />
+                        <Button Content="Add by hand" Command="{Binding AddByHandCommand}" />
+                    </UniformGrid>
+                </StackPanel>
+                <Button Content="Show more" Command="{Binding Find.ShowMoreCommand}" IsVisible="{Binding Find.CanShowMore}" HorizontalAlignment="Stretch" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</views:ScaledView>

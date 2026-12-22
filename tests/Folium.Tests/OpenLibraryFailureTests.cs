@@ -5,6 +5,22 @@ namespace Folium.Tests;
 
 public sealed class OpenLibraryFailureTests
 {
+    /// <summary>The errors of a lost connection. Android gives a WebException when an open connection drops.</summary>
+    public static TheoryData<Exception> LostConnections => [new HttpRequestException("Offline"), new WebException("Software caused connection abort"), new IOException("unexpected end of stream")];
+
+    [Theory]
+    [MemberData(nameof(LostConnections), DisableDiscoveryEnumeration = true)]
+    public async Task ALostConnectionIsARecoverableOfflineFailure(Exception lost)
+    {
+        using ResponseHandler handler = new(() => throw lost);
+        using HttpClient http = new(handler);
+        using OpenLibrary provider = new(http);
+
+        SearchException failure = await Assert.ThrowsAsync<SearchException>(() => provider.PreviewAsync("/books/OL1M", "Frank Herbert", TestContext.Current.CancellationToken));
+
+        Assert.True(failure.IsOffline);
+    }
+
     [Theory]
     [InlineData("{}")]
     [InlineData("[]")]
@@ -109,7 +125,7 @@ public sealed class OpenLibraryFailureTests
         });
         using HttpClient http = new(handler);
         using OpenLibrary provider = new(http);
-        SearchEdition edition = await provider.PreviewAsync("/books/OL1M", TestContext.Current.CancellationToken);
+        SearchEdition edition = await provider.PreviewAsync("/books/OL1M", "", TestContext.Current.CancellationToken);
         Assert.Equal("Text", edition.Description);
         Assert.Empty(edition.Authors);
         Assert.False(edition.HasCover);
@@ -182,7 +198,7 @@ public sealed class OpenLibraryFailureTests
         using RequestHandler handler = new(request => AuthorResponse(request.RequestUri!.AbsolutePath, authorStatus));
         using HttpClient http = new(handler);
         using OpenLibrary provider = new(http);
-        SearchEdition edition = await provider.PreviewAsync("/books/OL1M", TestContext.Current.CancellationToken);
+        SearchEdition edition = await provider.PreviewAsync("/books/OL1M", "", TestContext.Current.CancellationToken);
         Assert.Equal("Dune", edition.Title);
         Assert.Equal("Ace", edition.Publisher);
         Assert.Contains("9780441172719", edition.Isbn, StringComparison.Ordinal);
@@ -197,7 +213,7 @@ public sealed class OpenLibraryFailureTests
         using RequestHandler handler = new(request => AuthorCancellation(request, cancel));
         using HttpClient http = new(handler);
         using OpenLibrary provider = new(http);
-        _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => provider.PreviewAsync("/books/OL1M", cancel.Token));
+        _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => provider.PreviewAsync("/books/OL1M", "", cancel.Token));
     }
 
     [Fact]
@@ -212,8 +228,8 @@ public sealed class OpenLibraryFailureTests
         });
         using HttpClient http = new(handler);
         using OpenLibrary provider = new(http);
-        _ = await Assert.ThrowsAsync<SearchException>(() => provider.PreviewAsync("/books/OL1M", TestContext.Current.CancellationToken));
-        SearchEdition preview = await provider.PreviewAsync("/books/OL1M", TestContext.Current.CancellationToken);
+        _ = await Assert.ThrowsAsync<SearchException>(() => provider.PreviewAsync("/books/OL1M", "", TestContext.Current.CancellationToken));
+        SearchEdition preview = await provider.PreviewAsync("/books/OL1M", "", TestContext.Current.CancellationToken);
         Assert.Equal("Dune", preview.Title);
         Assert.Equal(2, handler.Calls);
     }
@@ -227,7 +243,7 @@ public sealed class OpenLibraryFailureTests
         _ = await Assert.ThrowsAsync<ArgumentException>(() => provider.SearchAsync(" ", 1, TestContext.Current.CancellationToken));
         _ = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => provider.SearchAsync("Dune", 0, TestContext.Current.CancellationToken));
         _ = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => provider.EditionsAsync("/works/OL1W", 0, TestContext.Current.CancellationToken));
-        _ = await Assert.ThrowsAsync<ArgumentException>(() => provider.PreviewAsync("/books/../", TestContext.Current.CancellationToken));
+        _ = await Assert.ThrowsAsync<ArgumentException>(() => provider.PreviewAsync("/books/../", "", TestContext.Current.CancellationToken));
         Assert.Equal(0, handler.Calls);
     }
 

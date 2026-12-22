@@ -174,10 +174,7 @@ public sealed class LibraryRestoreTests : IDisposable
 
     private static void Add(LibraryViewModel viewModel, string title, string author)
     {
-        viewModel.ShowAddCommand.Execute(parameter: null);
-        viewModel.TitleInput = title;
-        viewModel.AuthorInput = author;
-        viewModel.SaveCommand.Execute(parameter: null);
+        viewModel.AddByHand(title, author);
     }
 
     private sealed class FailReplaceStore(IBookStore store) : IBookStore

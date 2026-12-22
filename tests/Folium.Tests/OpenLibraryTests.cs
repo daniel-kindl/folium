@@ -91,7 +91,7 @@ public sealed class OpenLibraryTests
         using HttpClient http = new(handler);
         using OpenLibrary provider = new(http);
 
-        SearchEdition edition = await provider.PreviewAsync("/books/OL1M", TestContext.Current.CancellationToken);
+        SearchEdition edition = await provider.PreviewAsync("/books/OL1M", "", TestContext.Current.CancellationToken);
 
         Assert.Equal(expected, edition.Pages);
     }
@@ -117,7 +117,7 @@ public sealed class OpenLibraryTests
         using FixtureHandler handler = new("edition.json");
         using HttpClient http = new(handler);
         using OpenLibrary provider = new(http);
-        SearchEdition edition = await provider.PreviewAsync("/books/OL1M", TestContext.Current.CancellationToken);
+        SearchEdition edition = await provider.PreviewAsync("/books/OL1M", "", TestContext.Current.CancellationToken);
         Assert.Equal("A desert planet.", edition.Description);
         Assert.Equal("Frank Herbert", edition.Authors);
         Assert.Equal(123, edition.CoverId);

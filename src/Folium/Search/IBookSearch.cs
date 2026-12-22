@@ -15,10 +15,11 @@ public interface IBookSearch
     /// <param name="cancellationToken">Cancels the request.</param>
     Task<SearchPage<SearchEdition>> EditionsAsync(string workKey, int page, CancellationToken cancellationToken);
 
-    /// <summary>Reads one edition and its author names.</summary>
+    /// <summary>Reads one edition. Each author name that is not known takes one more request.</summary>
     /// <param name="editionKey">The provider edition path.</param>
+    /// <param name="knownAuthors">The author names of the work. Blank text reads the names of the edition.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    Task<SearchEdition> PreviewAsync(string editionKey, CancellationToken cancellationToken);
+    Task<SearchEdition> PreviewAsync(string editionKey, string knownAuthors, CancellationToken cancellationToken);
 
     /// <summary>Reads a cover by identifier. Returns null when no image exists.</summary>
     /// <param name="coverId">The provider cover identifier.</param>

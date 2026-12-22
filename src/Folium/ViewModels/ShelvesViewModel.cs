@@ -170,7 +170,11 @@ public sealed class ShelvesViewModel : INotifyPropertyChanged
     {
         _bookId = book?.Id;
         _selectedShelfIds.Clear();
-        if (book is not null)
+        if (book is null)
+        {
+            ClearShelfText();
+        }
+        else
         {
             _selectedShelfIds.UnionWith(book.ShelfIds);
         }
@@ -411,6 +415,14 @@ public sealed class ShelvesViewModel : INotifyPropertyChanged
         Raise(nameof(ManagedChoices));
         RaiseFilter();
         RaiseMembership();
+    }
+
+    /// <summary>Removes the name, its error and the managed shelf, so that a new book does not show them.</summary>
+    private void ClearShelfText()
+    {
+        SetManagedShelfId(value: null);
+        ShelfNameInput = "";
+        ClearShelfError();
     }
 
     private void ClearShelfError()

@@ -18,7 +18,7 @@ public sealed class LibraryBookActivationTests
         {
             Book book = new(Guid.NewGuid(), "Dune", "Frank Herbert");
             LibraryViewModel library = LibraryViewModel.Open(new MutableStore([book]));
-            library.SearchQuery = "dune";
+            library.FilterCommand.Execute("to-read");
             MainView view = new() { DataContext = library };
             Window window = new() { Content = view, Width = 360, Height = 640 };
             window.Show();

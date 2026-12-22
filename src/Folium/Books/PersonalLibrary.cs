@@ -52,8 +52,22 @@ public sealed class PersonalLibrary
     /// <param name="shelfIds">The shelves to assign. Null assigns no shelves.</param>
     public Book Add(string? title, string? author, BookMetadata? metadata = null, IEnumerable<Guid>? shelfIds = null)
     {
-        (string validTitle, string validAuthor) = BookText.Require(title ?? string.Empty, author ?? string.Empty);
-        Book book = new(Guid.NewGuid(), validTitle, validAuthor, metadata: metadata, shelfIds: RequireShelfIds(shelfIds ?? []));
+        return Add(new NewBook(title ?? string.Empty, author ?? string.Empty) { Metadata = metadata, ShelfIds = shelfIds ?? [] });
+    }
+
+    /// <summary>Saves a new book with its reading status in one write. Duplicate text is allowed.</summary>
+    /// <param name="entry">The values of the new book.</param>
+    /// <exception cref="ArgumentNullException">The entry is null.</exception>
+    /// <exception cref="ArgumentException">The entry names an unknown shelf.</exception>
+    /// <exception cref="BookInputException">The title or author is blank.</exception>
+    /// <exception cref="ReadingInputException">The page count or the finish date is not possible.</exception>
+    /// <exception cref="Storage.LibraryStoreException">The store cannot write the book.</exception>
+    public Book Add(NewBook entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        (string title, string author) = BookText.Require(entry.Title, entry.Author);
+        Book blank = new(Guid.NewGuid(), title, author, metadata: entry.Metadata, shelfIds: RequireShelfIds(entry.ShelfIds));
+        Book book = ReadingRules.WithStatus(ReadingRules.WithPageCount(blank, entry.PageCount), entry.Status, entry.FinishedOn, Today);
         Save([.. _books, book], _shelves);
         _books.Add(book);
         return book;

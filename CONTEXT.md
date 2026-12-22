@@ -46,26 +46,28 @@ A group of books that the reader names. A book can be on zero, one, or many shel
 **Shelf name**:
 The name of a shelf. It has 1 to 40 characters after trimming and is unique after case and accent folding.
 
-**Find online**:
-The task that searches Open Library. It needs a network. It is not a search of saved books.
+**Find or add**:
+The one search for saved books and Open Library. Saved books match while the person types.
+Open Library gets the text only when the person submits it.
 
 **Provider work**:
 An Open Library grouping of editions. A search result is not a saved book.
+
+**Suggested edition**:
+The edition of a provider work that Open Library suggests for the phone's language.
+A work can have none.
 
 **Edition**:
 A specific publication of a provider work. ISBN, publisher, publication date and
 cover belong to that edition.
 
-**Preview**:
-A read-only view of provider metadata. A preview does not save a book.
-
-**Import draft**:
-An editable copy of a selected edition before the person saves it as a book.
-Canceling the draft does not change the personal library.
+**New book**:
+A book on the Add book screen, from an edition or by hand. It is not in the personal library
+until the person adds it.
 
 **Source identifiers**:
 The original Open Library work path, edition path, and cover identifier retained
-with an imported book. Local metadata edits do not change these identifiers.
+with a book from an edition. Local metadata edits do not change these identifiers.
 
 **Saved cover**:
 A private image copy that the person confirms they have permission to save.

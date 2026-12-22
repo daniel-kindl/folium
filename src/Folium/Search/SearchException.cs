@@ -3,6 +3,9 @@ namespace Folium.Search;
 /// <summary>A recoverable provider failure with a message suitable for the search screen.</summary>
 public sealed class SearchException : Exception
 {
+    /// <summary>True when there was no answer because the connection failed.</summary>
+    public bool IsOffline { get; init; }
+
     /// <summary>Creates a provider failure without details.</summary>
     public SearchException()
     {

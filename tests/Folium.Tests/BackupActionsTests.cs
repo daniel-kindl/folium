@@ -213,10 +213,7 @@ public sealed class BackupActionsTests : IDisposable
         _directories.Add(directory);
         string path = Path.Combine(directory, "library.json");
         LibraryViewModel viewModel = LibraryViewModel.Open(new FileBookStore(path));
-        viewModel.ShowAddCommand.Execute(parameter: null);
-        viewModel.TitleInput = "Dune";
-        viewModel.AuthorInput = "Frank Herbert";
-        viewModel.SaveCommand.Execute(parameter: null);
+        viewModel.AddByHand("Dune", "Frank Herbert");
         return (viewModel, path);
     }
 
