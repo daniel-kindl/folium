@@ -1,9 +1,25 @@
 # AGENTS.md
 
-Read and follow the guidelines in dkstack.
+The global agent rules load from `~/homebase/global.md`, and the workflow from
+the installed dkstack skills. This file holds only what is true of Folium.
 
-> Read and follow https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/AGENTS.md
+## Project facts
 
-Start with the triage skill in that repository. It maps tasks to the relevant sections and skills.
+- Folium is an offline-first Android book library in .NET 10 and Avalonia. The [README](README.md) describes its behavior and [CONTEXT.md](CONTEXT.md) its terms.
+- Current specification: [Stack redesign](docs/specs/stack-redesign.md). Its [screens](docs/specs/stack-redesign/screens.html) are the approved design.
+- Design tokens: [docs/design/tokens.json](docs/design/tokens.json), described in [docs/design/README.md](docs/design/README.md).
+- `src/Folium` has no Android type. Android code is in `src/Folium.Android`.
+- The SDK and the workload set are pinned in [global.json](global.json) with no roll-forward.
+- Quality gates and their thresholds: [docs/quality-gates.md](docs/quality-gates.md).
+- Releases: [docs/releasing.md](docs/releasing.md). Only the owner releases.
 
-This file is the only local instruction. All rules live in dkstack.
+## Verification
+
+Run these commands from the repository root, after `dotnet restore --locked-mode`:
+
+- Format: `dotnet format --verify-no-changes --no-restore`
+- Build: `dotnet build --configuration Release --no-restore`
+- Test: `dotnet test --project tests/Folium.Tests/Folium.Tests.csproj --configuration Release --no-build --no-restore`
+- One test class: add `-- --filter-class Folium.Tests.<Class>` to the test command.
+- Design: `python3 -B -m unittest discover -s docs/design -p 'test_*.py'`, `python3 tools/design/build_lucide.py --check` and `python3 -B docs/research/check_contrast.py`
+- Device: see [docs/device-verification.md](docs/device-verification.md). Use a connected phone.

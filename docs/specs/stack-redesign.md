@@ -2,13 +2,13 @@
 
 - Related area/domain: whole app UI, search, library storage, backup
 - Complexity: High (new look on every screen and a new storage version)
-- Specification version: 0.2
-- Status: REVIEWED - AWAITING OWNER APPROVAL
+- Specification version: 1.0
+- Status: APPROVED
 - Author: Claude (Opus 5.6) for Daniel Kindl
 - Revision date: 2026-12-22
-- Approval reference: none (until explicit owner approval of this exact revision)
+- Approval reference: Daniel Kindl, 2026-12-22, in the design conversation, for commit 806ae8c
 - Independent review: Antigravity (Gemini 4 Neon) on 0.2, commit 50e3584: READY FOR OWNER APPROVAL
-- Approved snapshot: none (until first approval)
+- Approved snapshot: 806ae8c. This version differs only in the approval metadata
 - Supersedes: none. When approved, it replaces the Open Leaf visual decisions in `docs/design/README.md`.
 - Revision reason: fixes from the independent review of 0.1
 
@@ -226,3 +226,4 @@ Limits: a small sample on one day. The response shape is not a documented promis
 | --- | --- | --- | --- | --- | --- | --- |
 | 0.1 | DRAFT | Claude, 2026-12-22 | First draft | none | none | none |
 | 0.2 | REVIEWED - AWAITING OWNER APPROVAL | Claude, 2026-12-22 | R-003, R-004, R-012, R-020, R-021, R-024, R-027, R-033 to R-037, R-040, R-042, R-050, R-053, R-054 | none | Antigravity on 0.1 (3e3a721): REQUEST CHANGES. On 0.2 (50e3584): READY FOR OWNER APPROVAL. After it, only list layout and status text changed | none |
+| 1.0 | APPROVED | Claude, 2026-12-22 | Approval metadata only | 806ae8c | Antigravity on 0.2 (50e3584): READY FOR OWNER APPROVAL | Daniel Kindl, 2026-12-22 |
