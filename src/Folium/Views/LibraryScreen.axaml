@@ -30,6 +30,9 @@
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="MaxLines" Value="0" />
         </Style>
+        <Style Selector="UserControl:large TextBlock.folium-filter-heading">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
         <Style Selector="UserControl:large Button.folium-filter-control">
             <Setter Property="Grid.Row" Value="1" />
             <Setter Property="Grid.Column" Value="0" />
@@ -152,7 +155,7 @@
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}" Margin="4,12,0,12">
                                         <StackPanel Spacing="{StaticResource FoliumSpacingXs}" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Title}" Classes="folium-section folium-spine-title folium-reading-title" />
-                                            <TextBlock Text="{Binding Author}" Classes="folium-caption folium-when-normal" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Author}" Classes="folium-caption folium-when-normal" TextWrapping="Wrap" />
                                             <TextBlock Text="{Binding ProgressText}" Classes="folium-when-large" TextWrapping="Wrap" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" Classes="folium-when-normal" VerticalAlignment="Center">
@@ -178,9 +181,9 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" MinHeight="56" IsVisible="{Binding ShowSavedBookControls}">
-                <TextBlock Text="Library" Classes="folium-section" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding Sections.ShowReading}" AutomationProperties.HeadingLevel="2" />
-                <TextBlock Text="{Binding CountLabel}" Classes="folium-caption folium-muted" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding ShowCount}" AutomationProperties.LiveSetting="Polite" />
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource FoliumSpacingSm}" MinHeight="56" IsVisible="{Binding ShowSavedBookControls}">
+                <TextBlock Text="Library" Classes="folium-section folium-filter-heading" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding Sections.ShowReading}" AutomationProperties.HeadingLevel="2" />
+                <TextBlock Text="{Binding CountLabel}" Classes="folium-caption folium-muted folium-filter-heading" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding ShowCount}" AutomationProperties.LiveSetting="Polite" />
                 <Button x:Name="FilterControl"
                         Classes="folium-text folium-filter-control"
                         Command="{Binding ToggleFilterSheetCommand}"
@@ -189,7 +192,7 @@
                         AutomationProperties.HelpText="Filter and sort">
                     <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
                         <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumViewListIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-                        <TextBlock Text="{Binding FilterControlLabel}" Classes="folium-label-small" TextTrimming="CharacterEllipsis" MaxWidth="280" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding FilterControlLabel}" Classes="folium-label-small" TextWrapping="Wrap" VerticalAlignment="Center" />
                     </DockPanel>
                 </Button>
             </Grid>

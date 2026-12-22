@@ -1,11 +1,11 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
         <DataTemplate x:Key="FilterSegmentContent" x:DataType="x:String">
-            <StackPanel Orientation="Horizontal" Spacing="{StaticResource FoliumSpacingXs}" HorizontalAlignment="Center">
+            <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingXs}" HorizontalAlignment="Center">
                 <Viewbox Classes="folium-check" Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center">
                     <Path Data="{StaticResource FoliumCheckIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
                 </Viewbox>
-                <TextBlock Text="{Binding}" Classes="folium-label-small" VerticalAlignment="Center" />
-            </StackPanel>
+                <TextBlock Text="{Binding}" Classes="folium-label-small" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
         </DataTemplate>
 </ResourceDictionary>

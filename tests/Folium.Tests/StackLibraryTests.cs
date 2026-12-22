@@ -9,6 +9,7 @@ namespace Folium.Tests;
 [Collection("Avalonia UI")]
 public sealed class StackLibraryTests
 {
+    private const string LONG_SHELF = "Books about the sea and everything in it";
     private static readonly string[] Tabs = ["Library", "Find or add", "Stats"];
     private static readonly Book Dune = new(Guid.NewGuid(), "Dune", "Frank Herbert", ReadingStatus.Reading) { PageCount = 600, Progress = 150 };
     private static readonly Book Emma = new(Guid.NewGuid(), "Emma", "Jane Austen", ReadingStatus.Finished) { PageCount = 450 };
@@ -86,6 +87,39 @@ public sealed class StackLibraryTests
         }, scale: 1, Dune, Emma, Ulysses);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.5)]
+    [InlineData(2)]
+    public async Task ALongShelfNameIsNeverCut(double scale)
+    {
+        Book book = new(Guid.NewGuid(), "Dune", "An author with a name that needs much more than one line", ReadingStatus.Reading);
+
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.ShelfState!.ShelfNameInput = LONG_SHELF;
+            screen.Library.ShelfState.CreateShelfCommand.Execute(parameter: null);
+            screen.Press("Title A–Z");
+            Assert.Empty(screen.View.CrowdedButtons());
+            screen.Press(LONG_SHELF);
+            screen.Library.FilterCommand.Execute("reading");
+            screen.Update();
+            Assert.Empty(OutsideTheScreen(screen));
+            Assert.Empty(screen.View.CutText());
+
+            screen.Library.ToggleFilterSheetCommand.Execute(parameter: null);
+            screen.Update();
+
+            Assert.Contains($"Reading, {LONG_SHELF}", screen.View.VisibleText(), StringComparer.Ordinal);
+            Assert.Empty(OutsideTheScreen(screen));
+            Assert.Empty(screen.View.CutText());
+            Assert.Empty(screen.View.CrowdedButtons());
+            screen.Library.ClearFiltersCommand.Execute(parameter: null);
+            screen.Update();
+            Assert.Empty(screen.View.CutText());
+        }, scale, book);
+    }
+
     [Fact]
     public async Task AFilterWithoutMatchesOffersToClearIt()
     {
@@ -140,6 +174,12 @@ public sealed class StackLibraryTests
             Assert.False(screen.Library.ShowAddSheet);
             Assert.True(screen.Library.ShowSavedSearch);
         }, scale: 1, Dune);
+    }
+
+    private static string[] OutsideTheScreen(StackScreen screen)
+    {
+        return [.. screen.View.GetVisualDescendants().OfType<TextBlock>()
+            .Where(text => text.IsEffectivelyVisible && screen.BoundsOf(text) is { Width: > 0 } bounds && (bounds.Right > 360 || bounds.Left < 0)).Select(text => text.Text ?? "")];
     }
 
     private static string?[] Spines(ItemsControl list)

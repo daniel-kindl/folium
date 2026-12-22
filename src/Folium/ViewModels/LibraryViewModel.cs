@@ -907,8 +907,12 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
 
     private void SetScreen(Screen screen)
     {
+        if (_screen != screen)
+        {
+            EndReadingChange();
+        }
+
         _screen = screen;
-        EndReadingChange();
         Raise(nameof(AppBarHeading));
         Raise(nameof(ShowDetailsLayer));
         Raise(nameof(ShowAppBar));

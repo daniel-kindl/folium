@@ -1,8 +1,10 @@
+using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+using Folium.Views;
 
 namespace Folium.Tests;
 
@@ -18,6 +20,34 @@ internal static class ViewSearch
     {
         return root.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible
             && string.Equals(ControlAutomationPeer.CreatePeerForElement(button).GetName(), accessibleName, StringComparison.Ordinal));
+    }
+
+    /// <summary>The pairs of buttons in one scroll area that are closer than 8 units. Stacked spines have their own rule.</summary>
+    /// <param name="root">The view to search.</param>
+    public static string[] CrowdedButtons(this Control root)
+    {
+        (Button Button, Rect Bounds)[] targets = [.. root.GetVisualDescendants().OfType<Button>()
+            .Where(button => button.IsEffectivelyVisible && button is { Content: not null, IsHitTestVisible: true } and not RepeatButton
+                && !button.Classes.Contains("folium-spine") && !button.Classes.Contains("folium-spine-icon") && button.FindAncestorOfType<BookSpine>()?.Name is null)
+            .Select(button => (button, new Rect(button.TranslatePoint(default, root)!.Value, button.Bounds.Size)))];
+        return [.. targets.SelectMany((first, index) => targets.Skip(index + 1)
+            .Where(second => ReferenceEquals(first.Button.FindAncestorOfType<ScaledView>(), second.Button.FindAncestorOfType<ScaledView>())
+                && ReferenceEquals(first.Button.FindAncestorOfType<ScrollViewer>(), second.Button.FindAncestorOfType<ScrollViewer>())
+                && first.Bounds.Inflate(7.5).Intersects(second.Bounds))
+            .Select(second => $"{Name(first.Button)} {first.Bounds} - {Name(second.Button)} {second.Bounds}"))];
+    }
+
+    /// <summary>The texts that end in an ellipsis.</summary>
+    /// <param name="root">The view to search.</param>
+    public static string[] CutText(this Control root)
+    {
+        return [.. root.GetVisualDescendants().OfType<TextBlock>()
+            .Where(text => text.IsEffectivelyVisible && text.TextLayout.TextLines.Any(line => line.HasCollapsed)).Select(text => text.Text ?? "")];
+    }
+
+    private static string? Name(Button button)
+    {
+        return ControlAutomationPeer.CreatePeerForElement(button).GetName();
     }
 
     public static string[] VisibleText(this Control root)

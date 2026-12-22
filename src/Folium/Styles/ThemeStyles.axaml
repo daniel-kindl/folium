@@ -514,8 +514,9 @@
         <Setter Property="BorderBrush" Value="{DynamicResource FoliumDividerBrush}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="CornerRadius" Value="0" />
-        <Setter Property="Padding" Value="0,12" />
-        <Setter Property="MinHeight" Value="54" />
+        <Setter Property="Padding" Value="0,8" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+        <Setter Property="MinHeight" Value="48" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
 </Styles>

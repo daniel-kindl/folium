@@ -180,6 +180,37 @@ public sealed class StackBookTests
         }, scale: 1, Reading with { PageCount = null, Progress = 40 });
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task ButtonsOnTheBookAndItsQuestionsHaveSpaceBetweenThem(double scale)
+    {
+        Book finished = Reading with { Status = ReadingStatus.Finished, Progress = null };
+
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.OpenCommand.Execute(BookId);
+            screen.Update();
+            Assert.Empty(screen.View.CrowdedButtons());
+            screen.Press("Finished, Unknown");
+            Assert.Empty(screen.View.CrowdedButtons());
+            Assert.Empty(screen.View.CutText());
+        }, scale, finished);
+    }
+
+    [Fact]
+    public void UndoStaysWhenTheOpenTabIsSelectedAgain()
+    {
+        LibraryViewModel library = StackScreen.Open(Reading);
+        library.ChangeStatus(BookId, ReadingStatus.ToRead);
+
+        library.SelectLibraryCommand.Execute(parameter: null);
+        Assert.True(library.Reading!.HasUndo);
+
+        library.ShowStatsCommand.Execute(parameter: null);
+        Assert.False(library.Reading.HasUndo);
+    }
+
     [Fact]
     public void BackClosesTheQuestionBeforeTheBook()
     {
