@@ -57,7 +57,7 @@ A debug build uses a different signing key. The first release install over a deb
 
 A book has a title, an author, and a reading status. Folium stores the personal library in a private JSON file. On Android, that file is `library.json` in the app files directory. See [CONTEXT.md](CONTEXT.md) for the domain terms. A search does not save books. Choose **Add to library** to save one.
 
-A shelf is a named group of books. A shelf can be empty, and a book can be on more than one shelf. Create and rename shelves from the filter sheet. Assign shelves when you add or edit a book, or from its details. Deleting a shelf keeps its books and removes that shelf from them.
+A shelf is a named group of books. A shelf can be empty, and a book can be on more than one shelf. Add, rename, or delete a shelf in **Shelves**, which opens from Settings and from the filter sheet. Assign shelves when you add or edit a book, or from its details. Deleting a shelf keeps its books and removes that shelf from them.
 
 The Library shows each book as a spine. Books you are reading come first. Their spines fill as you read. Select the status icon on a spine to change its status. When you finish a book, Folium asks for the finish date, which can be a day, a year, or unknown. When a status change removes a date or progress, **Undo** restores it until you leave the screen or change the library again. A book page shows the page count and both dates, and you can change each one there.
 
@@ -160,7 +160,7 @@ Deleting or replacing a cover removes files that the committed library no longer
 Cleanup failures also leave unused files for a later save to remove.
 
 A missing cover file or a SHA-256 mismatch prevents opening the library.
-Folium keeps the saved files unchanged and shows **Restore backup**.
+Folium keeps the saved files unchanged and shows **Choose a backup**.
 Choose a valid personal backup, review the titles, then confirm **Replace library**.
 Canceling the confirmation keeps the current files unchanged.
 Restoring a backup replaces the library, including any edits made after that backup.
@@ -187,7 +187,7 @@ See [storage measurements and recovery limits](docs/performance/cover-storage.md
 
 ### Personal library backup
 
-On the Library screen, **Export backup** writes the saved books, shelves, and yearly goals to a file you choose.
+In Settings, **Export** writes the saved books, shelves, and yearly goals to a file you choose.
 The picker suggests `Folium backup.json`.
 The live library stays in the private `library.json` file.
 
@@ -204,9 +204,10 @@ A larger library cannot be exported or restored in this version.
 Folium rejects a file unless it is a version 1, 2, or 3 backup.
 Folium does not accept a raw `library.json` file as a backup.
 
-**Restore backup** shows the book and shelf counts and the titles.
+**Restore** shows the number of books and shelves on the phone and in the backup,
+the day of the export, and the first five titles. A version 1 or 2 backup has no export day.
 **Replace library** then replaces the books, shelves, and goals on this device.
-**Keep current library** leaves the saved books and shelves in place.
+**Keep mine** leaves the saved books and shelves in place.
 A bad file, a denied permission, a cancellation, or a failed write leaves the saved books and shelves unchanged.
 A failed export can leave the selected file incomplete.
 The library on the device stays unchanged.
