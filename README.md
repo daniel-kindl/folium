@@ -29,6 +29,7 @@ Download the [latest GitHub release](https://github.com/daniel-kindl/folium/rele
 | Reading dates | Record the day or the year you started and finished a book, and see how many books you finished this year. |
 | Library sort | The default order is title A-Z. You can also sort by title or author in either direction. |
 | Add a book | Add a suggested edition, choose another edition, or enter a book by hand. |
+| Covers | See covers while you search. Folium asks one time whether to keep the covers of the books you add. |
 | Backup | Export and restore a personal library backup on the device. Folium does not upload the backup. |
 | Appearance | Light and dark themes, bundled Atkinson Hyperlegible Next, Bricolage Grotesque and Noto Sans fonts, Lucide icons, and system text scaling on Android. |
 
@@ -83,6 +84,9 @@ Successful responses stay in a bounded session cache. The client honors
 Retry-After and does not retry automatically. Result pages contain at most 20
 works or editions. No API key or backend is required.
 
+Covers load only for the results and editions on the screen, after every other request. When you leave the
+search, the waiting covers are canceled. A cover that is missing or does not load shows a placeholder.
+
 ### Updates
 
 Folium checks GitHub for stable releases once per day by default. Turn off update checks in Settings. Folium uses HTTPS for update checks and APK downloads. It sends no account details or device identifiers. Folium does not use update telemetry. When update checks are off, Folium makes no request unless you choose **Check now**.
@@ -101,7 +105,9 @@ For a finished book, Folium asks for the finish date before it saves. Back saves
 
 **Add by hand** needs only a title and an author.
 
-A new book is saved without a cover. Covers that you saved with an earlier version stay.
+The first time you add a book whose edition has a cover, Folium asks whether to keep covers on the
+device. The answer applies to the books you add later. Change it with **Keep covers on this device** in
+Settings. A change does not remove saved covers. If a cover does not load, Folium saves the book without it.
 
 Saved details and covers work offline after restart. Use **Edit** to change the
 metadata or remove a saved cover. Local changes never trigger a remote refresh.
@@ -118,9 +124,9 @@ Each book from a search retains its source paths. The source edition page is
 [Open Library's licensing statement](https://openlibrary.org/developers/licensing)
 does not assert new proprietary rights over database material. It also warns that
 existing rights can remain. Availability through the API does not establish an
-open license for each cover. Folium does not determine per-image rights. In
-**Edit**, a checkbox controls whether Folium keeps a saved cover. It does not grant permission
-or change copyright.
+open license for each cover. Folium does not determine per-image rights. Your
+answer to the question about covers, and the checkbox in **Edit** that keeps or removes a saved
+cover, do not grant permission or change copyright.
 
 Folium does not download covers in bulk. Private saved covers are not uploaded, published,
 or synchronized.
@@ -130,7 +136,8 @@ or synchronized.
 The private `library.json` uses live storage version 4. It holds books, shelves,
 shelf memberships, and yearly goals. Each book can have a page count, progress,
 a start date, and a finish date. Book metadata includes SHA-256 references to optional
-cover files in `library.json.covers`.
+cover files in `library.json.covers`. The answer to the question about covers is in `covers.json`. It is
+not a part of the library or a backup.
 An unchanged cover file is not rewritten when you edit a title or reading status.
 Identical cover bytes share one file. Intact files that cannot be decoded show **No saved cover**.
 

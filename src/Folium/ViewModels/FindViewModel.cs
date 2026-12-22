@@ -11,6 +11,7 @@ public sealed class FindViewModel : ObservableModel
     private const string TITLE_ORDER = "title-asc";
 
     private readonly IBookSearch _provider;
+    private readonly OnlineCovers _covers;
     private int _page;
 
     /// <summary>Creates an empty search.</summary>
@@ -18,6 +19,7 @@ public sealed class FindViewModel : ObservableModel
     public FindViewModel(IBookSearch provider)
     {
         _provider = provider ?? throw new ArgumentNullException(nameof(provider));
+        _covers = new OnlineCovers(provider);
         Online.PropertyChanged += (_, _) => RaiseResults();
     }
 
@@ -116,9 +118,16 @@ public sealed class FindViewModel : ObservableModel
         ShowSaved();
     }
 
-    /// <summary>Stops the running request. The text and the results stay.</summary>
+    /// <summary>Loads the covers on the screen again after <see cref="Stop"/>.</summary>
+    internal void Resume()
+    {
+        _covers.Resume();
+    }
+
+    /// <summary>Stops the running request and the waiting covers. The text and the results stay.</summary>
     internal void Stop()
     {
+        _covers.Stop();
         if (Online.IsBusy)
         {
             WasSubmitted = Results.Count > 0;
@@ -142,12 +151,13 @@ public sealed class FindViewModel : ObservableModel
         HasAnotherPage = found.HasAnotherPage;
         foreach (SearchWork work in found.Items)
         {
-            Results.Add(new SearchResult(work));
+            Results.Add(new SearchResult(work, _covers.Add(work.Suggested?.CoverId)));
         }
     }
 
     private void RemoveResults()
     {
+        _covers.Clear();
         Results.Clear();
         WasSubmitted = false;
         HasAnotherPage = false;

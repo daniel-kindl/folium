@@ -38,7 +38,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     private Guid? _snackbarBookId;
     private string SnackbarTitle { get; set; } = "";
 
-    private LibraryViewModel(PersonalLibrary? library, IBookSearch? search, IBookStore store, UpdateViewModel? updates, TimeProvider? clock)
+    private LibraryViewModel(PersonalLibrary? library, IBookSearch? search, IBookStore store, UpdateViewModel? updates, TimeProvider? clock, CoverSettingsFile? covers)
     {
         _library = library;
         _store = store;
@@ -47,7 +47,8 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         {
             Attach(library);
         }
-        Add = new AddFlow(search, StartAdding);
+        Covers = new CoverSettings(covers);
+        Add = new AddFlow(search, Covers, StartAdding);
         Add.PropertyChanged += (_, _) =>
         {
             Raise(nameof(Heading));
@@ -99,6 +100,9 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
 
     /// <summary>The search and the book that is being added.</summary>
     public AddFlow Add { get; }
+
+    /// <summary>Whether covers of new books are kept on the device.</summary>
+    public CoverSettings Covers { get; }
 
     /// <summary>The update check and install controls.</summary>
     public UpdateViewModel? Updates { get; }
@@ -472,17 +476,18 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     /// <param name="search">The metadata provider. Null uses Open Library.</param>
     /// <param name="updates">The optional update view model.</param>
     /// <param name="clock">The clock that gives the local date. Null uses the system clock.</param>
-    public static LibraryViewModel Open(IBookStore store, IBookSearch? search = null, UpdateViewModel? updates = null, TimeProvider? clock = null)
+    /// <param name="covers">The file for the cover answer. Null keeps the answer in memory.</param>
+    public static LibraryViewModel Open(IBookStore store, IBookSearch? search = null, UpdateViewModel? updates = null, TimeProvider? clock = null, CoverSettingsFile? covers = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         try
         {
-            return new LibraryViewModel(new PersonalLibrary(store, clock), search, store, updates, clock);
+            return new LibraryViewModel(new PersonalLibrary(store, clock), search, store, updates, clock, covers);
         }
         catch (LibraryStoreException exception)
         {
             Trace.TraceError(exception.ToString());
-            return new LibraryViewModel(library: null, search, store, updates, clock);
+            return new LibraryViewModel(library: null, search, store, updates, clock, covers);
         }
     }
 
@@ -806,6 +811,11 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         }
 
         _screen = screen;
+        if (screen == Screen.Find)
+        {
+            Add.Find.Resume();
+        }
+
         Raise(nameof(AppBarHeading));
         Raise(nameof(ShowDetailsLayer));
         Raise(nameof(ShowAppBar));

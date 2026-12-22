@@ -24,7 +24,22 @@ internal sealed class FakeOpenLibrary : IBookSearch
     /// <summary>Holds the next requests until it is completed.</summary>
     public TaskCompletionSource? Gate { get; set; }
 
-    /// <summary>The requests in their order.</summary>
+    /// <summary>The image of every cover. Null means that the provider has none.</summary>
+    public byte[]? Cover { get; set; } = [1, 2, 3];
+
+    /// <summary>The failure of the next covers. Null answers them.</summary>
+    public Exception? CoverFailure { get; set; }
+
+    /// <summary>Holds the next covers until it is completed.</summary>
+    public TaskCompletionSource? CoverGate { get; set; }
+
+    /// <summary>The identifiers of the requested covers in their order.</summary>
+    public List<int> Covers { get; } = [];
+
+    /// <summary>The identifiers of the covers whose request was canceled.</summary>
+    public List<int> CanceledCovers { get; } = [];
+
+    /// <summary>The requests in their order, without the covers.</summary>
     public List<string> Requests { get; } = [];
 
     public async Task<SearchPage<SearchWork>> SearchAsync(string text, int page, CancellationToken cancellationToken)
@@ -45,10 +60,20 @@ internal sealed class FakeOpenLibrary : IBookSearch
         return Editions.Single(edition => string.Equals(edition.Key, editionKey, StringComparison.Ordinal));
     }
 
-    public Task<byte[]?> CoverAsync(int coverId, CancellationToken cancellationToken)
+    public async Task<byte[]?> CoverAsync(int coverId, CancellationToken cancellationToken)
     {
-        Requests.Add(string.Create(CultureInfo.InvariantCulture, $"cover {coverId}"));
-        return Task.FromResult<byte[]?>([1, 2, 3]);
+        Covers.Add(coverId);
+        try
+        {
+            await (CoverGate?.Task.WaitAsync(cancellationToken) ?? Task.CompletedTask).ConfigureAwait(true);
+        }
+        catch (OperationCanceledException)
+        {
+            CanceledCovers.Add(coverId);
+            throw;
+        }
+
+        return CoverFailure is null ? Cover : throw CoverFailure;
     }
 
     private async Task AnswerAsync(string request, CancellationToken cancellationToken)

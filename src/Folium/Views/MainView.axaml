@@ -326,6 +326,9 @@
             <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
                 <TextBlock Text="Settings" Classes="folium-section" />
                 <TextBlock Text="{Binding Updates.VersionText}" Classes="folium-caption folium-muted" />
+                <CheckBox x:Name="KeepCoversSetting" IsChecked="{Binding Covers.KeepsCovers, Mode=TwoWay}" AutomationProperties.Name="Keep covers on this device">
+                    <TextBlock Text="Keep covers on this device" TextWrapping="Wrap" />
+                </CheckBox>
                 <CheckBox Content="Check for updates" IsChecked="{Binding Updates.ChecksEnabled, Mode=TwoWay}" />
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource FoliumSpacingSm}">
                     <Button Content="Check now" Command="{Binding Updates.CheckNowCommand}" />
@@ -406,6 +409,9 @@
 
         <Panel Grid.RowSpan="3">
             <views:ReadingSheets DataContext="{Binding Reading}" />
+        </Panel>
+        <Panel Grid.RowSpan="3">
+            <views:CoverQuestion DataContext="{Binding Add.Book}" />
         </Panel>
 
         <views:DeleteBookDialog Grid.RowSpan="3" IsVisible="{Binding ShowConfirm}" />

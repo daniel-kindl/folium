@@ -134,6 +134,7 @@ public sealed class EditionsViewModelTests
         provider.Works = [provider.Works[0] with { Title = "", Authors = "" }];
         provider.Editions = [FakeOpenLibrary.English with { Title = "", Authors = "" }];
         LibraryViewModel library = StackScreen.Open(provider);
+        library.Covers.Answer(keepCovers: false);
         AddBookViewModel book = await library.ChooseResultAsync().ConfigureAwait(true);
 
         book.SaveCommand.Execute(parameter: null);

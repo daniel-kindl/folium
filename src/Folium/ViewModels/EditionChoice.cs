@@ -6,13 +6,17 @@ namespace Folium.ViewModels;
 /// <summary>One edition in the words of the edition list.</summary>
 /// <param name="edition">The provider's record.</param>
 /// <param name="isCurrent">True when the book uses this edition.</param>
-public sealed class EditionChoice(SearchEdition edition, bool isCurrent)
+/// <param name="cover">The cover of the edition.</param>
+public sealed class EditionChoice(SearchEdition edition, bool isCurrent, OnlineCover cover)
 {
     /// <summary>The provider's record.</summary>
     public SearchEdition Edition { get; } = edition ?? throw new ArgumentNullException(nameof(edition));
 
     /// <summary>True when the book uses this edition.</summary>
     public bool IsCurrent { get; } = isCurrent;
+
+    /// <summary>The cover of the edition.</summary>
+    public OnlineCover Cover { get; } = cover;
 
     /// <summary>The names of the languages.</summary>
     public IReadOnlyList<string> Languages { get; } = LanguageName.All(edition.Language);

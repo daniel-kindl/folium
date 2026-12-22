@@ -12,6 +12,8 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 - Find saved books and search Open Library by title, author or ISBN in one field. The search sends the phone's language. Text search inside a status or shelf filter is removed.
 - Add a suggested edition in two taps, or change its edition, page count, status, shelves, and details first.
 - Filter the editions of a book by language.
+- Show covers in the search results, in the edition list and while you add a book.
+- Ask one time whether to keep covers on the device, in place of a checkbox for each book. Settings has a switch for it.
 - Store page counts, progress, start and finish dates, and yearly goals in live storage version 4 and version 3 backups. The first save after the update keeps an exact copy of a version 3 library at `library.json.v3.bak`.
 
 ## 0.3.0
