@@ -90,7 +90,9 @@ public sealed class RestoreQuestionTests
             Assert.Equal((true, 8), (library.ShowLibrary, library.Books.Count));
             screen.Press("Settings");
             screen.Press("Goal, None in 2026");
-            Assert.NotNull(library.Stats!.GoalSheet);
+            screen.Press("One more");
+            screen.Press("Save goal");
+            Assert.True(library.Stats!.HasGoal);
         }, scale, library);
     }
 
