@@ -4,7 +4,7 @@
                   xmlns:vm="using:Folium.ViewModels"
                   xmlns:views="using:Folium.Views"
                   x:Class="Folium.Views.ReadingSheets"
-                  x:DataType="vm:ReadingViewModel" Background="Transparent">
+                  x:DataType="vm:ReadingViewModel" Background="{x:Null}">
     <UserControl.Styles>
         <Style Selector="UniformGrid">
             <Setter Property="Columns" Value="2" />

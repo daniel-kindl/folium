@@ -26,13 +26,10 @@ public sealed class StackBookTests
             screen.Update();
             Assert.Contains("page 150 of 600", screen.View.VisibleText(), StringComparer.Ordinal);
 
-            Button update = screen.View.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, "Update page"));
-            update.Command!.Execute(update.CommandParameter);
-            screen.Update();
+            screen.Press("Update page");
             screen.Press("One more");
             screen.View.Named<TextBox>("PageInput").Text = "300";
-            screen.Library.Reading!.SavePageCommand.Execute(parameter: null);
-            screen.Update();
+            screen.Press("Save page");
 
             Assert.Contains("50%", screen.View.VisibleText(), StringComparer.Ordinal);
             Assert.Contains("page 300 of 600", screen.View.VisibleText(), StringComparer.Ordinal);
@@ -72,12 +69,10 @@ public sealed class StackBookTests
 
             screen.Press("Finished, 2026");
             screen.Press("Yesterday");
-            screen.Library.Reading!.ConfirmDateCommand.Execute(parameter: null);
-            screen.Update();
+            screen.Press("Save date");
             screen.Press("Started, 2 December 2026");
             screen.Press("I don’t know");
-            screen.Library.Reading.ConfirmDateCommand.Execute(parameter: null);
-            screen.Update();
+            screen.Press("Save date");
 
             _ = screen.View.VisibleButton("Finished, 21 December 2026");
             _ = screen.View.VisibleButton("Started, Unknown");
@@ -94,8 +89,7 @@ public sealed class StackBookTests
 
             screen.Press("Pages, 600");
             screen.View.Named<TextBox>("LengthInput").Text = "";
-            screen.Library.Reading!.SaveLengthCommand.Execute(parameter: null);
-            screen.Update();
+            screen.Press("Save pages");
 
             _ = screen.View.VisibleButton("Pages, Unknown");
             Assert.Equal("25%", screen.Library.SelectedBook!.Row.PercentText);

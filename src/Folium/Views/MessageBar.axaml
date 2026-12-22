@@ -4,7 +4,7 @@
                   xmlns:vm="using:Folium.ViewModels"
                   xmlns:views="using:Folium.Views"
                   x:Class="Folium.Views.MessageBar"
-                  x:DataType="vm:LibraryViewModel" Background="Transparent">
+                  x:DataType="vm:LibraryViewModel" Background="{x:Null}">
     <UserControl.Styles>
         <Style Selector="UserControl:large TextBlock.folium-message">
             <Setter Property="Grid.ColumnSpan" Value="3" />
