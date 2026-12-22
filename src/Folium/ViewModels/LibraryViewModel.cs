@@ -58,7 +58,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         if (library is not null)
         {
             Books = library.Books;
-            ShownBooks = Rows(library.Books);
+            ShowRows(library.Books);
         }
 
         ImportCommand = new RelayCommand(_ => BeginImport(), _ => ShowSearch && Search.ShowPreview && Search.Preview is not null && !Search.IsBusy);
@@ -258,6 +258,9 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     /// <summary>The books that match the current filter.</summary>
     public IReadOnlyList<BookRow> ShownBooks { get; private set; } = [];
 
+    /// <summary>The shown books in the two parts of the library screen.</summary>
+    public LibrarySections Sections { get; private set; } = new([], []);
+
     /// <summary>The local title or author search text.</summary>
     public string SearchQuery
     {
@@ -271,10 +274,9 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
             }
 
             SearchQueryValue = query;
-            ShownBooks = Rows(Books);
+            ShowRows(Books);
             Raise(nameof(SearchQuery));
             Raise(nameof(ShowClearSearch));
-            Raise(nameof(ShownBooks));
             RaiseLibraryShape();
             ((RelayCommand)ClearSearchCommand).RaiseCanExecuteChanged();
         }
@@ -1016,8 +1018,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         }
 
         _filter = status;
-        ShownBooks = Rows(Books);
-        Raise(nameof(ShownBooks));
+        ShowRows(Books);
         RaiseLibraryShape();
     }
 
@@ -1029,13 +1030,12 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         }
 
         _sort = sort;
-        ShownBooks = Rows(Books);
+        ShowRows(Books);
         Raise(nameof(SortLabel));
         Raise(nameof(IsTitleAscending));
         Raise(nameof(IsTitleDescending));
         Raise(nameof(IsAuthorAscending));
         Raise(nameof(IsAuthorDescending));
-        Raise(nameof(ShownBooks));
     }
 
     private static bool TrySort(object? parameter, out string sort)
@@ -1047,9 +1047,8 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     private void UseBooks(IReadOnlyList<Book> books)
     {
         Books = books;
-        ShownBooks = Rows(books);
+        ShowRows(books);
         Raise(nameof(Books));
-        Raise(nameof(ShownBooks));
         RaiseLibraryShape();
     }
 
@@ -1095,8 +1094,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         {
             if (string.Equals(args.PropertyName, nameof(ShelvesViewModel.FilterId), StringComparison.Ordinal))
             {
-                ShownBooks = Rows(Books);
-                Raise(nameof(ShownBooks));
+                ShowRows(Books);
                 RaiseLibraryShape();
             }
 
@@ -1118,6 +1116,15 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
             }
         };
         Raise(nameof(ShelfState));
+    }
+
+    private void ShowRows(IReadOnlyList<Book> books)
+    {
+        ShownBooks = Rows(books);
+        bool isFiltered = _filter is not null || ShelfState?.FilterId is not null || SearchQuery.Trim().Length > 0;
+        Sections = LibrarySections.Create(ShownBooks, isFiltered);
+        Raise(nameof(ShownBooks));
+        Raise(nameof(Sections));
     }
 
     private List<BookRow> Rows(IReadOnlyList<Book> books)
