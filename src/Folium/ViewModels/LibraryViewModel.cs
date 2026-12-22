@@ -593,7 +593,8 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
 
     private void StartAdding(object? result)
     {
-        if (_library is not PersonalLibrary library)
+        // A second tap can arrive before the search closes. It must not change the way back.
+        if (_library is not PersonalLibrary library || ShowAddBook)
         {
             return;
         }

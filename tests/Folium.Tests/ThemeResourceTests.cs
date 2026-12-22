@@ -5,8 +5,6 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.Styling;
-using Avalonia.VisualTree;
-using Folium.Views;
 
 namespace Folium.Tests;
 
@@ -43,7 +41,7 @@ public sealed class ThemeResourceTests
         await using HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
         await session.Dispatch(() =>
         {
-            foreach (UserControl view in new UserControl[] { new MainView(), new AddBookScreen() })
+            foreach (UserControl view in ViewSearch.ThemedScreens())
             {
                 Window window = new()
                 {
@@ -54,7 +52,7 @@ public sealed class ThemeResourceTests
                 };
                 window.Show();
                 window.UpdateLayout();
-                TextBlock text = view.GetVisualDescendants().OfType<TextBlock>().First();
+                TextBlock text = view.FirstText();
                 AssertBrushColor(TokenColor("light", "background"), view.Background);
                 AssertBrushColor(TokenColor("light", "text"), view.Foreground);
                 AssertBrushColor(TokenColor("light", "text"), text.Foreground);

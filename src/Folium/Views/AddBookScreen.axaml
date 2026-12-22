@@ -36,7 +36,7 @@
                         </StackPanel>
                     </StackPanel>
                     <TextBlock Text="{Binding InputError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding InputError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
-                    <Button Classes="folium-detail" Command="{Binding ChooseEditionCommand}" IsVisible="{Binding !IsByHand}" AutomationProperties.Name="{Binding EditionLabel, StringFormat='Edition, {0}'}">
+                    <Button Classes="folium-detail" Command="{Binding ChooseEditionCommand}" IsVisible="{Binding !IsByHand}" AutomationProperties.Name="{Binding EditionAccessibleName}">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel>
                                 <TextBlock Text="Edition" Classes="folium-caption folium-muted" />

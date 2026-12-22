@@ -44,6 +44,12 @@ public sealed class OnlineLoad : ObservableModel
             Trace.TraceError(exception.ToString());
             show = () => Fail(exception);
         }
+        catch (Exception exception) when (exception is not SearchException)
+        {
+            // Nobody awaits this request. Without a failure the screen would look as if Open Library had answered.
+            Trace.TraceError(exception.ToString());
+            show = () => Fail(new SearchException("Folium could not read the answer from Open Library. Try again.", exception));
+        }
         finally
         {
             if (ReferenceEquals(_running, running))

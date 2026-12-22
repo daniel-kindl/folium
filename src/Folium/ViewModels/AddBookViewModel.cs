@@ -100,6 +100,9 @@ public sealed class AddBookViewModel : ObservableModel
     /// <summary>The publisher of the edition.</summary>
     public string EditionPublisher => _edition?.Publisher ?? "";
 
+    /// <summary>The spoken name of the button that opens the edition list.</summary>
+    public string EditionAccessibleName => string.Join(", ", new[] { "Edition", EditionLabel, EditionPublisher }.Where(part => part.Length > 0));
+
     /// <summary>The title.</summary>
     public string Title
     {
@@ -192,7 +195,7 @@ public sealed class AddBookViewModel : ObservableModel
         PagesText = PageCountText.Write(edition.Pages ?? _work!.Pages);
         Details = new BookMetadataEditor(new BookMetadata(_work!.Key, edition.Key, edition.Publisher, edition.PublicationDate, edition.Isbn,
             edition.Edition, edition.Language, edition.Description, edition.CoverId, ReadOnlyMemory<byte>.Empty), keepCover: false);
-        Raise(nameof(Details), nameof(EditionLabel), nameof(EditionPublisher));
+        Raise(nameof(Details), nameof(EditionLabel), nameof(EditionPublisher), nameof(EditionAccessibleName));
     }
 
     private void ContinueByHand()
@@ -209,7 +212,7 @@ public sealed class AddBookViewModel : ObservableModel
         Details = null;
         Editions = null;
         ShowFields = true;
-        Raise(nameof(IsByHand), nameof(Details), nameof(EditionLabel), nameof(EditionPublisher));
+        Raise(nameof(IsByHand), nameof(Details), nameof(EditionLabel), nameof(EditionPublisher), nameof(EditionAccessibleName));
         RaiseLayout();
     }
 

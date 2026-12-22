@@ -82,6 +82,21 @@ public sealed class AddBookScreenTests
     }
 
     [Fact]
+    public async Task AFailedChangeShowsItsErrorInTheSearch()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Press("Find or add");
+
+            // A failed status change sets the same message as this public call.
+            screen.Library.ShowBackupError("Folium could not save this change.");
+            screen.Update();
+
+            Assert.Contains("Folium could not save this change.", screen.View.VisibleText(), StringComparer.Ordinal);
+        }, scale: 1, Emma);
+    }
+
+    [Fact]
     public async Task ThePersonChoosesTheEditionTheStatusAndTheShelf()
     {
         await StackScreen.ShowAsync(screen =>
@@ -89,7 +104,7 @@ public sealed class AddBookScreenTests
             Search(screen);
             screen.Press(RESULT);
 
-            screen.Press("Edition, English, 1990");
+            screen.Press("Edition, English, 1990, Ace");
             screen.Press("Czech");
             screen.Press("Duna, Czech, 2006, Baronet, Page count unknown");
             screen.Type("AddPagesInput", "523");

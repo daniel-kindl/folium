@@ -11,6 +11,19 @@ namespace Folium.Tests;
 /// <summary>Finds controls in every screen of a view. Each screen has its own name scope, so FindControl sees only one.</summary>
 internal static class ViewSearch
 {
+    /// <summary>The app and the two screens that open over it, each without a library.</summary>
+    public static UserControl[] ThemedScreens()
+    {
+        return [new MainView(), new FindScreen(), new AddBookScreen()];
+    }
+
+    /// <summary>The first normal text of the view. A placeholder and an error have their own colors.</summary>
+    /// <param name="root">The view to search.</param>
+    public static TextBlock FirstText(this Control root)
+    {
+        return root.GetVisualDescendants().OfType<TextBlock>().First(text => text.TemplatedParent is null && !text.Classes.Contains("folium-error"));
+    }
+
     public static T Named<T>(this Control root, string name) where T : Control
     {
         return root.GetVisualDescendants().OfType<T>().Single(control => string.Equals(control.Name, name, StringComparison.Ordinal));

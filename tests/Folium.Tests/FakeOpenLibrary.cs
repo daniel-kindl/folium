@@ -19,7 +19,7 @@ internal sealed class FakeOpenLibrary : IBookSearch
     public bool HasAnotherPage { get; set; }
 
     /// <summary>The failure of the next requests. Null answers them.</summary>
-    public SearchException? Failure { get; set; }
+    public Exception? Failure { get; set; }
 
     /// <summary>Holds the next requests until it is completed.</summary>
     public TaskCompletionSource? Gate { get; set; }

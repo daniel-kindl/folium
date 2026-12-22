@@ -147,6 +147,23 @@ public sealed class EditionsViewModelTests
     }
 
     [Fact]
+    public async Task AnUnexpectedErrorIsAFailureAndNotAnEmptyForm()
+    {
+        FakeOpenLibrary provider = new();
+        LibraryViewModel library = StackScreen.Open(provider);
+        SearchResult result = await library.FindResultAsync().ConfigureAwait(true);
+        provider.Failure = new InvalidOperationException("The provider identifier is invalid.");
+
+        library.Add.AddResultCommand.Execute(result);
+
+        AddBookViewModel book = library.Add.Book!;
+        Assert.Equal((true, false, false), (book.Loading.HasFailed, book.Loading.IsOffline, book.ShowForm));
+        Assert.Equal("Folium could not read the answer from Open Library. Try again.", book.Loading.Failure);
+        await library.Add.Find.SearchAsync().ConfigureAwait(true);
+        Assert.Equal((true, false), (library.Add.Find.Online.HasFailed, library.Add.Find.HasNoResults));
+    }
+
+    [Fact]
     public async Task LeavingTheBookStopsItsRequest()
     {
         FakeOpenLibrary provider = new();

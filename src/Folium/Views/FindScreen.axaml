@@ -34,6 +34,7 @@
         </Grid>
         <ScrollViewer x:Name="FindScroll" Grid.Row="1" Focusable="True">
             <StackPanel Margin="16,8,16,24" Spacing="{StaticResource FoliumSpacingSm}">
+                <TextBlock Text="{Binding $parent[views:MainView].((vm:LibraryViewModel)DataContext).SaveError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding $parent[views:MainView].((vm:LibraryViewModel)DataContext).SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
                 <TextBlock Text="In your library" Classes="folium-section" IsVisible="{Binding Find.HasSaved}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
                 <TextBlock Text="Not in your library yet" Classes="folium-muted" IsVisible="{Binding Find.HasNoSaved}" TextWrapping="Wrap" />
                 <ItemsControl x:Name="SavedMatches" ItemsSource="{Binding Find.Saved}">

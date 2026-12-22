@@ -139,10 +139,9 @@ public sealed class AddBookViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task BackClosesOneLayerAtATimeAndSavesNothing()
+    public async Task BackClosesOneLayerAtATimeAndWritesNothing()
     {
-        FakeOpenLibrary provider = new();
-        LibraryViewModel library = StackScreen.Open(provider);
+        LibraryViewModel library = LibraryViewModel.Open(new FileBookStore(LibraryPath), new FakeOpenLibrary());
         AddBookViewModel book = await library.ChooseResultAsync().ConfigureAwait(true);
         book.ChooseEditionCommand.Execute(parameter: null);
         Assert.True(library.GoBack());
@@ -159,7 +158,44 @@ public sealed class AddBookViewModelTests : IDisposable
         Assert.True(library.GoBack());
         Assert.True(library.ShowLibrary);
         Assert.False(library.GoBack());
-        Assert.Empty(library.Books);
+        Assert.False(File.Exists(LibraryPath));
+    }
+
+    [Fact]
+    public void ANewBookHasNoShelfTextFromBefore()
+    {
+        LibraryViewModel library = StackScreen.Open();
+        ShelvesViewModel shelves = library.ShelfState!;
+        shelves.SelectManagedShelfCommand.Execute(StackScreen.ShelfId);
+        Assert.Equal("Favourites", shelves.ShelfNameInput);
+        _ = library.StartByHand("Dune", "Frank Herbert");
+        Assert.Equal(("", null), (shelves.ShelfNameInput, shelves.ManagedShelfId));
+        shelves.ShelfNameInput = "Favourites";
+        shelves.CreateShelfCommand.Execute(parameter: null);
+        Assert.NotNull(shelves.ShelfNameError);
+        Assert.True(library.GoBack());
+
+        _ = library.StartByHand("Emma", "Jane Austen");
+
+        Assert.Equal(("", null), (shelves.ShelfNameInput, shelves.ShelfNameError));
+    }
+
+    [Fact]
+    public async Task ASecondTapOnAResultKeepsTheWayBack()
+    {
+        LibraryViewModel library = StackScreen.Open(new FakeOpenLibrary());
+        SearchResult result = await library.FindResultAsync().ConfigureAwait(true);
+        library.Add.AddResultCommand.Execute(result);
+        AddBookViewModel book = library.Add.Book!;
+
+        library.Add.AddResultCommand.Execute(result);
+        library.Add.AddByHandCommand.Execute(parameter: null);
+
+        Assert.Same(book, library.Add.Book);
+        Assert.True(library.GoBack());
+        Assert.True(library.ShowFind);
+        Assert.True(library.GoBack());
+        Assert.True(library.ShowLibrary);
     }
 
     [Fact]
