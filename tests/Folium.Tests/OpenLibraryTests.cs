@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using Folium.Search;
 
@@ -19,8 +20,80 @@ public sealed class OpenLibraryTests
         Assert.True(works[0].HasCover);
         Assert.False(works[1].HasCover);
         Assert.Equal("", works[1].Authors);
-        Assert.Contains("title=Dune%20%26%20sand", handler.Request!.Query, StringComparison.Ordinal);
+        Assert.Contains("?q=Dune%20%26%20sand&", handler.Request!.Query, StringComparison.Ordinal);
         Assert.Contains("Folium", handler.UserAgent, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("cs-CZ", "cs")]
+    [InlineData("en-US", "en")]
+    [InlineData("fil-PH", "en")]
+    [InlineData("", "en")]
+    public async Task SearchSendsTheTwoLetterLanguageOfThePhone(string culture, string expected)
+    {
+        using FixtureHandler handler = new("search.json");
+        using HttpClient http = new(handler);
+        using OpenLibrary provider = new(http, language: () => CultureInfo.GetCultureInfo(culture));
+
+        _ = await provider.SearchAsync("Dune", 1, TestContext.Current.CancellationToken);
+
+        Assert.Contains($"&lang={expected}&", handler.Request!.Query, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SearchReadsTheSuggestedEditionAndTheMedianPageCount()
+    {
+        using FixtureHandler handler = new("search-editions.json");
+        using HttpClient http = new(handler);
+        using OpenLibrary provider = new(http);
+
+        IReadOnlyList<SearchWork> works = (await provider.SearchAsync("hobit", 1, TestContext.Current.CancellationToken)).Items;
+
+        SearchEdition hobbit = works[0].Suggested!;
+        Assert.Equal("/books/OL37785369M", hobbit.Key);
+        Assert.Equal("Hobit", hobbit.Title);
+        Assert.Equal("J.R.R. Tolkien", hobbit.Authors);
+        Assert.Equal("Argo", hobbit.Publisher);
+        Assert.Equal("2012", hobbit.PublicationDate);
+        Assert.Equal("cze", hobbit.Language);
+        Assert.Null(hobbit.CoverId);
+        Assert.Equal(310, works[0].Pages);
+        Assert.Equal(7885536, works[1].Suggested!.CoverId);
+        Assert.Equal("Ace Books, Ace", works[1].Suggested!.Publisher);
+    }
+
+    [Fact]
+    public async Task AResultWithoutAUsableEditionOrPageCountHasNone()
+    {
+        using FixtureHandler handler = new("search-editions.json");
+        using HttpClient http = new(handler);
+        using OpenLibrary provider = new(http);
+
+        IReadOnlyList<SearchWork> works = (await provider.SearchAsync("hobit", 1, TestContext.Current.CancellationToken)).Items;
+
+        Assert.All(works.Skip(2), work =>
+        {
+            Assert.Null(work.Suggested);
+            Assert.Null(work.Pages);
+        });
+    }
+
+    [Theory]
+    [InlineData("310", 310)]
+    [InlineData("99999", 99999)]
+    [InlineData("0", null)]
+    [InlineData("100000", null)]
+    [InlineData("310.5", null)]
+    [InlineData("\"310\"", null)]
+    public async Task AnEditionKeepsOnlyAUsablePageCount(string value, int? expected)
+    {
+        using FixtureHandler handler = new($"{{\"key\":\"/books/OL1M\",\"title\":\"Dune\",\"number_of_pages\":{value}}}", literal: true);
+        using HttpClient http = new(handler);
+        using OpenLibrary provider = new(http);
+
+        SearchEdition edition = await provider.PreviewAsync("/books/OL1M", TestContext.Current.CancellationToken);
+
+        Assert.Equal(expected, edition.Pages);
     }
 
     [Fact]

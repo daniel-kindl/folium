@@ -75,7 +75,7 @@ public sealed class EnterKeyAndEditorFocusTests
 
     private sealed class StubSearch : IBookSearch
     {
-        public Task<SearchPage<SearchWork>> SearchAsync(string title, int page, CancellationToken cancellationToken)
+        public Task<SearchPage<SearchWork>> SearchAsync(string text, int page, CancellationToken cancellationToken)
         {
             return Task.FromResult(new SearchPage<SearchWork>([new SearchWork("/works/OL1W", "Dune", "Frank Herbert", "1965")], HasAnotherPage: false));
         }

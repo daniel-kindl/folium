@@ -3,11 +3,11 @@ namespace Folium.Search;
 /// <summary>Reads provider metadata without access to the personal library.</summary>
 public interface IBookSearch
 {
-    /// <summary>Searches work titles. Each request asks for one raw page.</summary>
-    /// <param name="title">The title to search.</param>
+    /// <summary>Searches works by title, author or ISBN. Each request asks for one raw page.</summary>
+    /// <param name="text">The text to search.</param>
     /// <param name="page">A page number, starting at one.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    Task<SearchPage<SearchWork>> SearchAsync(string title, int page, CancellationToken cancellationToken);
+    Task<SearchPage<SearchWork>> SearchAsync(string text, int page, CancellationToken cancellationToken);
 
     /// <summary>Reads one raw page of editions for a work.</summary>
     /// <param name="workKey">The provider work path.</param>

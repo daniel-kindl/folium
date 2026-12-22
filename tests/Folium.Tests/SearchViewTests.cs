@@ -263,7 +263,7 @@ public sealed class SearchViewTests
     {
         public int CoverCalls { get; private set; }
 
-        public Task<SearchPage<SearchWork>> SearchAsync(string title, int page, CancellationToken cancellationToken)
+        public Task<SearchPage<SearchWork>> SearchAsync(string text, int page, CancellationToken cancellationToken)
         {
             return Task.FromResult(new SearchPage<SearchWork>([new("/works/OL1W", "Dune", "Frank Herbert", "1965", 12)], HasAnotherPage: false));
         }
@@ -292,7 +292,7 @@ public sealed class SearchViewTests
 
     private sealed class OfflineProvider : IBookSearch
     {
-        public Task<SearchPage<SearchWork>> SearchAsync(string title, int page, CancellationToken cancellationToken)
+        public Task<SearchPage<SearchWork>> SearchAsync(string text, int page, CancellationToken cancellationToken)
         {
             throw new SearchException("Connection failed.");
         }
@@ -317,7 +317,7 @@ public sealed class SearchViewTests
     {
         private readonly byte[] _cover = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j1WQAAAAASUVORK5CYII=");
 
-        public Task<SearchPage<SearchWork>> SearchAsync(string title, int page, CancellationToken cancellationToken)
+        public Task<SearchPage<SearchWork>> SearchAsync(string text, int page, CancellationToken cancellationToken)
         {
             return Task.FromResult(new SearchPage<SearchWork>([
                 new("/works/OL1W", "Dune", "Frank Herbert", "1965", 12),

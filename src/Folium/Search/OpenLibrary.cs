@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
@@ -6,28 +7,33 @@ namespace Folium.Search;
 
 /// <summary>A paced Open Library client with a bounded session cache. The caller owns the HTTP client.</summary>
 /// <param name="http">The HTTP client used for provider requests.</param>
-public sealed class OpenLibrary(HttpClient http) : IBookSearch, IDisposable
+/// <param name="time">The clock that spaces the requests. Null uses the system clock.</param>
+/// <param name="language">Gives the phone's language for each search. Null uses the current UI culture.</param>
+public sealed class OpenLibrary(HttpClient http, TimeProvider? time = null, Func<CultureInfo>? language = null) : IBookSearch, IDisposable
 {
     private const int PAGE_SIZE = 20;
     private const int METADATA_CACHE_LIMIT = 64;
 
-    private readonly SemaphoreSlim _gate = new(1, 1);
-    private readonly Dictionary<string, byte[]> _cache = new(StringComparer.Ordinal);
-    private DateTimeOffset _nextRequest;
+    private const string SEARCH_FIELDS = "key,title,author_name,first_publish_year,cover_i,number_of_pages_median,"
+        + "editions,editions.key,editions.title,editions.language,editions.cover_i,editions.publisher,editions.publish_date";
 
-    /// <summary>Releases the request gate. Call only after pending requests finish.</summary>
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
+    private readonly RequestQueue _queue = new(time ?? TimeProvider.System);
+    private readonly ConcurrentDictionary<string, byte[]> _cache = new(StringComparer.Ordinal);
+
+    /// <summary>Releases the request queue. Call only after pending requests finish.</summary>
     public void Dispose()
     {
-        _gate.Dispose();
+        _queue.Dispose();
     }
 
     /// <inheritdoc />
-    public async Task<SearchPage<SearchWork>> SearchAsync(string title, int page, CancellationToken cancellationToken)
+    public async Task<SearchPage<SearchWork>> SearchAsync(string text, int page, CancellationToken cancellationToken)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+        ArgumentException.ThrowIfNullOrWhiteSpace(text);
         ArgumentOutOfRangeException.ThrowIfLessThan(page, 1);
-        string url = "https://openlibrary.org/search.json?title=" + Uri.EscapeDataString(title.Trim())
-            + "&fields=key,title,author_name,first_publish_year,cover_i&limit=" + PAGE_SIZE.ToString(CultureInfo.InvariantCulture)
+        string url = "https://openlibrary.org/search.json?q=" + Uri.EscapeDataString(text.Trim())
+            + "&lang=" + Language() + "&fields=" + SEARCH_FIELDS + "&limit=" + PAGE_SIZE.ToString(CultureInfo.InvariantCulture)
             + "&page=" + page.ToString(CultureInfo.InvariantCulture);
         using JsonDocument document = await ReadJsonAsync(url, cancellationToken).ConfigureAwait(false);
         return Page(document.RootElement, "docs", OpenLibraryJson.Works(document.RootElement));
@@ -89,6 +95,13 @@ public sealed class OpenLibrary(HttpClient http) : IBookSearch, IDisposable
         return ReadAsync("https://covers.openlibrary.org/b/id/" + coverId.ToString(CultureInfo.InvariantCulture) + "-M.jpg?default=false", cancellationToken);
     }
 
+    /// <summary>The provider knows two-letter codes only. The invariant culture and a language such as Filipino have none.</summary>
+    private string Language()
+    {
+        string code = (language?.Invoke() ?? CultureInfo.CurrentUICulture).TwoLetterISOLanguageName;
+        return code.Length == 2 && !string.Equals(code, "iv", StringComparison.Ordinal) ? code : "en";
+    }
+
     private async Task<JsonDocument> ReadJsonAsync(string url, CancellationToken cancellationToken)
     {
         byte[]? bytes = await ReadAsync(url, cancellationToken).ConfigureAwait(false);
@@ -104,23 +117,29 @@ public sealed class OpenLibrary(HttpClient http) : IBookSearch, IDisposable
 
     private async Task<byte[]?> ReadAsync(string url, CancellationToken cancellationToken)
     {
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        if (_cache.TryGetValue(url, out byte[]? loaded))
+        {
+            return loaded;
+        }
+
+        bool isCover = url.StartsWith("https://covers.", StringComparison.Ordinal);
+        await _queue.EnterAsync(isCover, cancellationToken).ConfigureAwait(false);
         try
         {
+            // The request before this one can have been for the same address.
             if (_cache.TryGetValue(url, out byte[]? cached))
             {
                 return cached;
             }
 
-            await WaitForProviderAsync(cancellationToken).ConfigureAwait(false);
             using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(TimeSpan.FromSeconds(20));
             using HttpRequestMessage request = new(HttpMethod.Get, url);
             request.Headers.UserAgent.ParseAdd("Folium/1.0 (+https://github.com/daniel-kindl/folium)");
-            _nextRequest = DateTimeOffset.UtcNow.AddSeconds(1);
+            _queue.HoldUntil(_time.GetUtcNow().AddSeconds(1));
             using HttpResponseMessage response = await http.SendAsync(request, timeout.Token).ConfigureAwait(false);
             ApplyStatus(response);
-            if (response.StatusCode == HttpStatusCode.NotFound && url.StartsWith("https://covers.", StringComparison.Ordinal))
+            if (response.StatusCode == HttpStatusCode.NotFound && isCover)
             {
                 return null;
             }
@@ -140,7 +159,7 @@ public sealed class OpenLibrary(HttpClient http) : IBookSearch, IDisposable
         }
         finally
         {
-            _ = _gate.Release();
+            _queue.Leave();
         }
     }
 
@@ -196,24 +215,11 @@ public sealed class OpenLibrary(HttpClient http) : IBookSearch, IDisposable
         }
     }
 
-    private async Task WaitForProviderAsync(CancellationToken cancellationToken)
-    {
-        TimeSpan delay = _nextRequest - DateTimeOffset.UtcNow;
-        if (delay > TimeSpan.Zero)
-        {
-            await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
-        }
-    }
-
     private void ApplyStatus(HttpResponseMessage response)
     {
         if (response.Headers.RetryAfter is { } retry)
         {
-            DateTimeOffset until = retry.Date ?? DateTimeOffset.UtcNow.Add(retry.Delta ?? TimeSpan.FromSeconds(1));
-            if (until > _nextRequest)
-            {
-                _nextRequest = until;
-            }
+            _queue.HoldUntil(retry.Date ?? _time.GetUtcNow().Add(retry.Delta ?? TimeSpan.FromSeconds(1)));
         }
 
         if (response.StatusCode == HttpStatusCode.TooManyRequests)

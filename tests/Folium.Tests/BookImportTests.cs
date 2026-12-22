@@ -135,7 +135,7 @@ public sealed class BookImportTests : IDisposable
 
         public bool MissingCover { get; init; }
 
-        public Task<SearchPage<SearchWork>> SearchAsync(string title, int page, CancellationToken cancellationToken)
+        public Task<SearchPage<SearchWork>> SearchAsync(string text, int page, CancellationToken cancellationToken)
         {
             return Task.FromResult(new SearchPage<SearchWork>([new("/works/OL1W", "Dune", "Frank Herbert", "1965")], HasAnotherPage: false));
         }
