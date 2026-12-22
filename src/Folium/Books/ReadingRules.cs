@@ -89,15 +89,14 @@ internal static class ReadingRules
 
     private static int? Convert(Book book, int? pageCount)
     {
-        return book.Progress is not int progress
-            ? null
-            : (book.PageCount, pageCount) switch
-            {
-                (not null, int after) => Math.Min(progress, after),
-                (null, int after) => (int)Math.Round(progress * after / (double)FULL_PERCENT, MidpointRounding.AwayFromZero),
-                (not null, null) => Percent(book),
-                _ => progress,
-            };
+        return (book.Progress, pageCount) switch
+        {
+            (null, _) => null,
+            (_, null) => Percent(book),
+            (int progress, int after) => book.PageCount is null
+                ? (int)Math.Round(progress * after / (double)FULL_PERCENT, MidpointRounding.AwayFromZero)
+                : Math.Min(progress, after),
+        };
     }
 
     private static bool IsPageCount(int? pageCount)
