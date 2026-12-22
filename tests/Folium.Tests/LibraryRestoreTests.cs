@@ -46,6 +46,20 @@ public sealed class LibraryRestoreTests : IDisposable
     }
 
     [Fact]
+    public void ABackupFromTheAppKeepsReadingValuesAndGoals()
+    {
+        (LibraryViewModel _, string path) = OpenAtPath();
+        Book book = new(Guid.NewGuid(), "Dune", "Frank Herbert", ReadingStatus.Reading) { PageCount = 412, Progress = 87 };
+        new FileBookStore(path).Replace(new([book], [], new Dictionary<int, int> { [2026] = 12 }));
+
+        string backup = LibraryViewModel.Open(new FileBookStore(path)).CreateBackup()!;
+
+        LibrarySnapshot snapshot = LibraryBackup.ReadSnapshot(backup);
+        Assert.Equal(12, snapshot.Goals[2026]);
+        Assert.Equal((412, 87), (snapshot.Books[0].PageCount, snapshot.Books[0].Progress));
+    }
+
+    [Fact]
     public void CancelRestoreKeepsTheCurrentBooks()
     {
         (LibraryViewModel viewModel, string path) = OpenAtPath();

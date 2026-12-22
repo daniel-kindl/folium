@@ -34,7 +34,7 @@ public sealed class CoverStorageTests : IDisposable
         string cover = Assert.Single(Directory.GetFiles(Covers));
         DateTime stamp = new(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         File.SetLastWriteTimeUtc(cover, stamp);
-        store.Replace(new([book with { Status = ReadingStatus.Finished }], []));
+        store.Replace(new([book with { Status = ReadingStatus.Finished, Progress = null }], []));
         Assert.Equal(stamp, File.GetLastWriteTimeUtc(cover));
         Assert.Equal(book.Metadata!.Cover.ToArray(), File.ReadAllBytes(cover));
         Assert.DoesNotContain("AQID", File.ReadAllText(LibraryPath), StringComparison.Ordinal);
@@ -75,7 +75,7 @@ public sealed class CoverStorageTests : IDisposable
         Assert.Equal(legacy, File.ReadAllBytes(LibraryPath));
         store.Replace(new([original], []));
         Assert.Equal(legacy, File.ReadAllBytes(LibraryPath + ".v1.bak"));
-        Assert.Equal(3, JsonDocument.Parse(File.ReadAllText(LibraryPath)).RootElement.GetProperty("version").GetInt32());
+        Assert.Equal(4, JsonDocument.Parse(File.ReadAllText(LibraryPath)).RootElement.GetProperty("version").GetInt32());
         Book restored = Assert.Single(LibraryBackup.Read(LibraryBackup.ExportSnapshot(store.Read())));
         Assert.Equal(book with { Metadata = null }, restored with { Metadata = null });
         Assert.Equal(book.Metadata! with { Cover = default }, restored.Metadata! with { Cover = default });

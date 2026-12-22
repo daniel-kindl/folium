@@ -134,18 +134,18 @@ public sealed class FileBookStoreTests : IDisposable
         store.Replace(snapshot);
 
         Assert.Equal(Encoding.UTF8.GetBytes(legacy), File.ReadAllBytes(LibraryPath + ".v2.bak"));
-        Assert.Equal(3, JsonDocument.Parse(File.ReadAllText(LibraryPath)).RootElement.GetProperty("version").GetInt32());
+        Assert.Equal(4, JsonDocument.Parse(File.ReadAllText(LibraryPath)).RootElement.GetProperty("version").GetInt32());
         Assert.Equal(bookId, Assert.Single(store.Read().Books).Id);
     }
 
     [Fact]
     public void UnsupportedLibraryVersionIsRejected()
     {
-        File.WriteAllText(LibraryPath, /*lang=json,strict*/ """{"version":4,"shelves":[],"books":[]}""");
+        File.WriteAllText(LibraryPath, /*lang=json,strict*/ """{"version":5,"shelves":[],"books":[]}""");
 
         LibraryStoreException exception = Assert.Throws<LibraryStoreException>(() => new FileBookStore(LibraryPath).Read());
 
-        Assert.Contains("uses version 4. Folium reads versions 1, 2, and 3.", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("uses version 5. Folium reads versions 1, 2, 3, and 4.", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

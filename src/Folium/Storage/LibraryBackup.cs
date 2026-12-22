@@ -10,7 +10,7 @@ namespace Folium.Storage;
 public static class LibraryBackup
 {
     private const string KIND = "personal-library-backup";
-    private const int VERSION = 2;
+    private const int VERSION = 3;
     private const int MAXIMUM_BYTES = 32 * 1024 * 1024;
 
     /// <summary>The maximum UTF-8 size of a backup, in bytes.</summary>
@@ -36,22 +36,31 @@ public static class LibraryBackup
         return ExportSnapshot(new(books, []), maximumBytes);
     }
 
-    /// <summary>Writes books and shelves to backup text.</summary>
+    /// <summary>Writes books, shelves, and goals to backup text.</summary>
     /// <param name="snapshot">The personal library to export.</param>
     /// <param name="maximumBytes">The maximum UTF-8 size. The default is 32 MiB.</param>
+    /// <param name="clock">The clock that gives the export time. Null uses the system clock.</param>
     /// <returns>The backup text.</returns>
     /// <exception cref="ArgumentNullException">The snapshot is null.</exception>
     /// <exception cref="LibraryBackupException">The library cannot be saved or the backup exceeds the size limit.</exception>
-    public static string ExportSnapshot(LibrarySnapshot snapshot, int maximumBytes = MAXIMUM_BYTES)
+    public static string ExportSnapshot(LibrarySnapshot snapshot, int maximumBytes = MAXIMUM_BYTES, TimeProvider? clock = null)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         List<StoredShelf?> shelves = ToStoredShelves(snapshot.Shelves);
+        if (!StoredGoal.TryStore(snapshot.Goals, out List<StoredGoal?> goals))
+        {
+            throw new LibraryBackupException("This backup contains a goal Folium cannot save.");
+        }
+
         BackupDocument document = new()
         {
             Kind = KIND,
             Version = VERSION,
             Books = ToStored(snapshot.Books, shelves),
             Shelves = shelves,
+            Goals = goals,
+            // Whole seconds keep the backup size the same for the same library.
+            ExportedAt = DateTimeOffset.FromUnixTimeSeconds((clock ?? TimeProvider.System).GetUtcNow().ToUnixTimeSeconds()),
         };
         string json = JsonSerializer.Serialize(document, JsonOptions);
         return Encoding.UTF8.GetByteCount(json) > maximumBytes
@@ -69,7 +78,7 @@ public static class LibraryBackup
         return ReadSnapshot(json).Books;
     }
 
-    /// <summary>Reads a version 1 or version 2 backup as one snapshot.</summary>
+    /// <summary>Reads a backup as one snapshot.</summary>
     /// <param name="json">The backup text.</param>
     /// <returns>The books and shelves in the backup.</returns>
     /// <exception cref="ArgumentNullException">The text is null.</exception>
@@ -138,10 +147,10 @@ public static class LibraryBackup
             throw new LibraryBackupException("This file is not a Folium backup.");
         }
 
-        if (document.Version is not (1 or 2))
+        if (document.Version is not (>= 1 and <= VERSION))
         {
             throw new LibraryBackupException(
-                string.Create(CultureInfo.InvariantCulture, $"This backup uses version {document.Version}. Folium reads versions 1 and 2."));
+                string.Create(CultureInfo.InvariantCulture, $"This backup uses version {document.Version}. Folium reads versions 1, 2, and 3."));
         }
 
         if (document.Books is null)
@@ -155,10 +164,21 @@ public static class LibraryBackup
         HashSet<Guid> ids = [];
         foreach (StoredBook? stored in document.Books)
         {
-            books.Add(stored is null ? throw Incomplete() : ToBook(stored, ids, shelfIds));
+            books.Add(stored is null ? throw Incomplete() : ReadReading(document.Version, stored, ToBook(stored, ids, shelfIds)));
         }
 
-        return new(books, shelves);
+        return new(books, shelves, ToGoals(document));
+    }
+
+    private static Dictionary<int, int> ToGoals(BackupDocument document)
+    {
+        Dictionary<int, int> goals = [];
+        return document.Version < 3 || StoredGoal.TryRead(document.Goals, out goals) ? goals : throw Incomplete();
+    }
+
+    private static Book ReadReading(int version, StoredBook stored, Book book)
+    {
+        return version < 3 || stored.TryApply(ref book) ? book : throw BadBook();
     }
 
     private static List<Shelf> ToShelves(BackupDocument document)
@@ -245,7 +265,8 @@ public static class LibraryBackup
         HashSet<Guid> ids = [];
         foreach (Book book in books)
         {
-            stored.Add(ToStoredBook(book, ids, shelfIds));
+            StoredBook item = ToStoredBook(book, ids, shelfIds);
+            stored.Add(item.TryTake(book) ? item : throw BadBook());
         }
 
         return stored;
@@ -345,9 +366,13 @@ public static class LibraryBackup
         public List<StoredBook?>? Books { get; set; }
 
         public List<StoredShelf?>? Shelves { get; set; }
+
+        public List<StoredGoal?>? Goals { get; set; }
+
+        public DateTimeOffset? ExportedAt { get; set; }
     }
 
-    private sealed class StoredBook
+    private sealed class StoredBook : StoredReading
     {
         public Guid Id { get; set; }
 

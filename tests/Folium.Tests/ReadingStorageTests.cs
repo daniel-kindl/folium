@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Folium.Books;
 using Folium.Storage;
@@ -7,6 +8,7 @@ namespace Folium.Tests;
 public sealed class ReadingStorageTests : IDisposable
 {
     private const string BOOK_ID = "11111111-1111-1111-1111-111111111111";
+    private static readonly Guid BookId = new(0x11111111, 0x1111, 0x1111, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11);
     private static readonly byte[] CoverBytes = [1, 2, 3];
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "folium-" + Guid.NewGuid().ToString("N"));
 
@@ -49,6 +51,17 @@ public sealed class ReadingStorageTests : IDisposable
         Assert.Equal(clock.GetUtcNow(), document.RootElement.GetProperty("exportedAt").GetDateTimeOffset());
     }
 
+    [Fact]
+    public void TheExportTimeDoesNotChangeTheBackupSize()
+    {
+        DateTimeOffset whole = new(2026, 12, 22, 9, 30, 0, TimeSpan.Zero);
+
+        string first = LibraryBackup.ExportSnapshot(new([], []), clock: new LocalClock(whole, TimeSpan.Zero));
+        string second = LibraryBackup.ExportSnapshot(new([], []), clock: new LocalClock(whole.AddTicks(1_234_567), TimeSpan.Zero));
+
+        Assert.Equal(first, second);
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
@@ -56,7 +69,7 @@ public sealed class ReadingStorageTests : IDisposable
     public void AnOldLibraryOpensAndKeepsAnExactCopy(int version)
     {
         string shelves = version == 3 ? "\"shelves\":[]," : "";
-        string old = $$"""{"version":{{version}},{{shelves}}"books":[{"id":"{{BOOK_ID}}","title":"Dune","author":"Frank Herbert","readingStatus":"reading"},{"id":"22222222-2222-2222-2222-222222222222","title":"Solaris","author":"Stanisław Lem","readingStatus":"finished"}]}""";
+        string old = $$"""{"version":{{Text(version)}},{{shelves}}"books":[{"id":"{{BOOK_ID}}","title":"Dune","author":"Frank Herbert","readingStatus":"reading"},{"id":"22222222-2222-2222-2222-222222222222","title":"Solaris","author":"Stanisław Lem","readingStatus":"finished"}]}""";
         File.WriteAllText(LibraryPath, old);
         byte[] bytes = File.ReadAllBytes(LibraryPath);
         FileBookStore store = new(LibraryPath);
@@ -70,7 +83,7 @@ public sealed class ReadingStorageTests : IDisposable
         Assert.Equal((ReadingStatus.Finished, null, null, null), Values(migrated.Books[1]));
         Assert.Empty(migrated.Goals);
         Assert.Equal(4, Version(File.ReadAllText(LibraryPath)));
-        Assert.Equal(bytes, File.ReadAllBytes($"{LibraryPath}.v{version}.bak"));
+        Assert.Equal(bytes, File.ReadAllBytes($"{LibraryPath}.v{Text(version)}.bak"));
     }
 
     [Theory]
@@ -79,7 +92,7 @@ public sealed class ReadingStorageTests : IDisposable
     public void AnOldBackupRestoresWithoutInventedValues(int version)
     {
         string shelves = version == 2 ? "\"shelves\":[]," : "";
-        string old = $$"""{"kind":"personal-library-backup","version":{{version}},{{shelves}}"books":[{"id":"{{BOOK_ID}}","title":"Dune","author":"Frank Herbert","readingStatus":"reading"}]}""";
+        string old = $$"""{"kind":"personal-library-backup","version":{{Text(version)}},{{shelves}}"books":[{"id":"{{BOOK_ID}}","title":"Dune","author":"Frank Herbert","readingStatus":"reading"}]}""";
 
         LibrarySnapshot restored = LibraryBackup.ReadSnapshot(old);
 
@@ -172,7 +185,7 @@ public sealed class ReadingStorageTests : IDisposable
     [InlineData(999)]
     public void AGoalAcceptsItsBounds(int books)
     {
-        File.WriteAllText(LibraryPath, $$"""{"version":4,"shelves":[],"books":[],"goals":[{"year":1900,"books":{{books}}}]}""");
+        File.WriteAllText(LibraryPath, $$"""{"version":4,"shelves":[],"books":[],"goals":[{"year":1900,"books":{{Text(books)}}}]}""");
 
         Assert.Equal(books, new FileBookStore(LibraryPath).Read().Goals[1900]);
     }
@@ -222,11 +235,16 @@ public sealed class ReadingStorageTests : IDisposable
 
     private string WriteVersionThreeWithCover()
     {
-        Book book = new(Guid.Parse(BOOK_ID), "Dune", "Frank Herbert", metadata: new("/works/OL1W", "/books/OL1M", "", "", "", "", "", "", CoverId: null, CoverBytes));
+        Book book = new(BookId, "Dune", "Frank Herbert", metadata: new("/works/OL1W", "/books/OL1M", "", "", "", "", "", "", CoverId: null, CoverBytes));
         new FileBookStore(LibraryPath).Replace(new([book], []));
         string json = File.ReadAllText(LibraryPath).Replace("\"version\": 4", "\"version\": 3", StringComparison.Ordinal);
         File.WriteAllText(LibraryPath, json);
         return Assert.Single(Directory.GetFiles(LibraryPath + ".covers"));
+    }
+
+    private static string Text(int number)
+    {
+        return number.ToString(CultureInfo.InvariantCulture);
     }
 
     private static LibrarySnapshot Sample()

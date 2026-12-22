@@ -321,6 +321,27 @@ public sealed class ReadingChangesTests
         Assert.Null(new Book(Guid.NewGuid(), "Dune", "Frank Herbert", ReadingStatus.Finished).Progress);
     }
 
+    [Fact]
+    public void AStartDateFromAWrongClockDoesNotBlockAStatusChange()
+    {
+        ReadingDate wrong = ReadingDate.ForYear(2027);
+        (PersonalLibrary library, Guid id) = Library(Reading(140, 304) with { StartedOn = wrong });
+
+        Assert.Equal((ReadingStatus.Finished, wrong), (library.SetStatus(id, ReadingStatus.Finished).Status, library.Books[0].StartedOn));
+        Assert.Equal((ReadingStatus.Reading, wrong), (library.SetStatus(id, ReadingStatus.Reading).Status, library.Books[0].StartedOn));
+        AssertProblem(ReadingInputProblem.FinishBeforeStart, () => library.SetStatus(id, ReadingStatus.Finished, Today));
+    }
+
+    [Fact]
+    public void OnlyAChangedDateIsCheckedAgainstToday()
+    {
+        ReadingDate wrong = ReadingDate.ForYear(2027);
+        (PersonalLibrary library, Guid id) = Library(Finished() with { StartedOn = null, FinishedOn = wrong });
+
+        Assert.Equal((Earlier, wrong), (library.SetDates(id, Earlier, wrong).StartedOn, library.Books[0].FinishedOn));
+        AssertProblem(ReadingInputProblem.DateInFuture, () => library.SetDates(id, ReadingDate.ForYear(2027), wrong));
+    }
+
     private static void AssertProblem(ReadingInputProblem problem, Action change)
     {
         Assert.Equal(problem, Assert.Throws<ReadingInputException>(change).Problem);

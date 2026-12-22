@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Globalization;
 using System.Windows.Input;
 using Folium.Books;
 using Folium.Search;
@@ -12,14 +11,6 @@ namespace Folium.ViewModels;
 /// <summary>The screen state for the personal library.</summary>
 public sealed class LibraryViewModel : INotifyPropertyChanged
 {
-    private static readonly HashSet<string> SortModes = new(StringComparer.Ordinal)
-    {
-        "title-asc",
-        "title-desc",
-        "author-asc",
-        "author-desc",
-    };
-
     private static readonly Dictionary<Screen, string> Headings = new()
     {
         [Screen.Library] = "Library",
@@ -44,7 +35,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     private string _titleInput = "";
     private LibrarySnapshot? _pendingRestore;
     private string _authorInput = "";
-    private readonly string? _viewPath;
+    private readonly ViewChoiceFile? _viewChoice;
     private bool AddSheetOpen { get; set; }
     private bool _showLibraryMenu;
     private bool _showSortMenu;
@@ -70,54 +61,54 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
             ShownBooks = Rows(library.Books);
         }
 
-        ImportCommand = new Command(_ => BeginImport(), _ => ShowSearch && Search.ShowPreview && Search.Preview is not null && !Search.IsBusy);
+        ImportCommand = new RelayCommand(_ => BeginImport(), _ => ShowSearch && Search.ShowPreview && Search.Preview is not null && !Search.IsBusy);
         Search.PropertyChanged += (_, _) =>
         {
-            ((Command)ImportCommand).RaiseCanExecuteChanged();
+            ((RelayCommand)ImportCommand).RaiseCanExecuteChanged();
             Raise(nameof(Heading));
             Raise(nameof(AppBarHeading));
             Raise(nameof(ShowTabBar));
             Raise(nameof(ShowBack));
         };
-        ShowSearchCommand = new Command(_ => SetScreen(Screen.Search), _ => ShowLibrary);
-        ShowAddCommand = new Command(_ => ShowAdd(), _ => ShowLibrary);
-        SaveCommand = new Command(_ => Save(), _ => ShowEditor);
-        CancelCommand = new Command(_ => GoBack(), _ => ShowEditor);
-        OpenCommand = new Command(Open, _ => ShowLibrary);
-        EditCommand = new Command(_ => ShowEdit(), _ => ShowDetails);
-        AskRemoveCommand = new Command(_ => AskRemove(), _ => ShowDetails);
-        ConfirmRemoveCommand = new Command(_ => ConfirmRemove(), _ => ShowConfirm);
-        KeepBookCommand = new Command(_ => ShowDetailsScreen(), _ => ShowConfirm);
-        SetStatusCommand = new Command(SetStatus, _ => ShowDetails);
-        ConfirmRestoreCommand = new Command(_ => ConfirmRestore(), _ => ShowRestore);
-        KeepLibraryCommand = new Command(_ => CancelRestore(), _ => ShowRestore);
-        FilterCommand = new Command(ApplyFilter, _ => ShowLibrary);
-        SortCommand = new Command(ApplySort, _ => ShowLibrary);
-        ToggleShelfPickerCommand = new Command(_ => ToggleShelfPicker(), _ => ShowLibrary);
-        OpenShelfChecklistCommand = new Command(_ => ShelfState?.OpenChecklist(), _ => ShowDetails);
-        ClearSearchCommand = new Command(_ => SearchQuery = "", _ => SearchQuery.Length > 0);
+        ShowSearchCommand = new RelayCommand(_ => SetScreen(Screen.Search), _ => ShowLibrary);
+        ShowAddCommand = new RelayCommand(_ => ShowAdd(), _ => ShowLibrary);
+        SaveCommand = new RelayCommand(_ => Save(), _ => ShowEditor);
+        CancelCommand = new RelayCommand(_ => GoBack(), _ => ShowEditor);
+        OpenCommand = new RelayCommand(Open, _ => ShowLibrary);
+        EditCommand = new RelayCommand(_ => ShowEdit(), _ => ShowDetails);
+        AskRemoveCommand = new RelayCommand(_ => AskRemove(), _ => ShowDetails);
+        ConfirmRemoveCommand = new RelayCommand(_ => ConfirmRemove(), _ => ShowConfirm);
+        KeepBookCommand = new RelayCommand(_ => ShowDetailsScreen(), _ => ShowConfirm);
+        SetStatusCommand = new RelayCommand(SetStatus, _ => ShowDetails);
+        ConfirmRestoreCommand = new RelayCommand(_ => ConfirmRestore(), _ => ShowRestore);
+        KeepLibraryCommand = new RelayCommand(_ => CancelRestore(), _ => ShowRestore);
+        FilterCommand = new RelayCommand(ApplyFilter, _ => ShowLibrary);
+        SortCommand = new RelayCommand(ApplySort, _ => ShowLibrary);
+        ToggleShelfPickerCommand = new RelayCommand(_ => ToggleShelfPicker(), _ => ShowLibrary);
+        OpenShelfChecklistCommand = new RelayCommand(_ => ShelfState?.OpenChecklist(), _ => ShowDetails);
+        ClearSearchCommand = new RelayCommand(_ => SearchQuery = "", _ => SearchQuery.Length > 0);
         AssignChromeCommands();
         if (store is FileBookStore files)
         {
-            _viewPath = files.LibraryPath + ".view";
-            ShowGrid = ReadGridChoice(_viewPath);
+            _viewChoice = new(files.LibraryPath + ".view");
+            ShowGrid = _viewChoice.ReadIsGrid();
         }
     }
 
     private void AssignChromeCommands()
     {
-        ShowAddSheetCommand = new Command(_ => OpenAddSheet(), _ => ShowLibrary && !ShowAddSheet);
-        AddByHandCommand = new Command(_ => AddByHand(), _ => ShowLibrary);
-        DismissAddSheetCommand = new Command(_ => CloseAddSheet(), _ => ShowAddSheet);
-        ShowLibraryMenuCommand = new Command(_ => ToggleLibraryMenu(), _ => ShowLibrary);
-        ShowBackupCommand = new Command(_ => ShowBackupScreen(), _ => ShowLibrary);
-        ToggleSortMenuCommand = new Command(_ => ToggleSortMenu(), _ => ShowSavedBookControls);
-        ToggleSavedSearchCommand = new Command(_ => ToggleSavedSearch(), _ => ShowSavedBookControls);
-        ToggleGridCommand = new Command(_ => ToggleGrid(), _ => ShowSavedBookControls);
-        DismissSnackbarCommand = new Command(_ => DismissSnackbar(), _ => ShowSnackbar);
-        OpenSnackbarCommand = new Command(_ => OpenSnackbar(), _ => ShowSnackbar);
-        SelectLibraryCommand = new Command(_ => ShowLibraryScreen(), _ => _library is not null);
-        BackCommand = new Command(_ => GoBack(), _ => true);
+        ShowAddSheetCommand = new RelayCommand(_ => OpenAddSheet(), _ => ShowLibrary && !ShowAddSheet);
+        AddByHandCommand = new RelayCommand(_ => AddByHand(), _ => ShowLibrary);
+        DismissAddSheetCommand = new RelayCommand(_ => CloseAddSheet(), _ => ShowAddSheet);
+        ShowLibraryMenuCommand = new RelayCommand(_ => ToggleLibraryMenu(), _ => ShowLibrary);
+        ShowBackupCommand = new RelayCommand(_ => ShowBackupScreen(), _ => ShowLibrary);
+        ToggleSortMenuCommand = new RelayCommand(_ => ToggleSortMenu(), _ => ShowSavedBookControls);
+        ToggleSavedSearchCommand = new RelayCommand(_ => ToggleSavedSearch(), _ => ShowSavedBookControls);
+        ToggleGridCommand = new RelayCommand(_ => ToggleGrid(), _ => ShowSavedBookControls);
+        DismissSnackbarCommand = new RelayCommand(_ => DismissSnackbar(), _ => ShowSnackbar);
+        OpenSnackbarCommand = new RelayCommand(_ => OpenSnackbar(), _ => ShowSnackbar);
+        SelectLibraryCommand = new RelayCommand(_ => ShowLibraryScreen(), _ => _library is not null);
+        BackCommand = new RelayCommand(_ => GoBack(), _ => true);
     }
 
     /// <summary>Tells the view that a bound value changed.</summary>
@@ -285,7 +276,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
             Raise(nameof(ShowClearSearch));
             Raise(nameof(ShownBooks));
             RaiseLibraryShape();
-            ((Command)ClearSearchCommand).RaiseCanExecuteChanged();
+            ((RelayCommand)ClearSearchCommand).RaiseCanExecuteChanged();
         }
     }
 
@@ -335,23 +326,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     public string SnackbarMessage => _snackbarBookId is null ? "" : $"{SnackbarTitle} is saved in your library.";
 
     /// <summary>The visible book count.</summary>
-    public string CountLabel
-    {
-        get
-        {
-            int count = ShownBooks.Count;
-            string noun = count == 1 ? "book" : "books";
-            List<string> filters = FilterNames(
-                BookText.FoldForSearch(SearchQuery.Trim()).Length > 0,
-                _filter is not null,
-                ShelfState?.FilterId is not null);
-
-            string prefix = $"{count.ToString(CultureInfo.InvariantCulture)} {noun}";
-            return filters.Count == 0
-                ? prefix
-                : $"{prefix} {(count == 1 ? "matches" : "match")} {JoinFilters(filters)}";
-        }
-    }
+    public string CountLabel => LibraryText.Count(ShownBooks.Count, SearchQuery, _filter is not null, ShelfState?.FilterId is not null);
 
     /// <summary>The empty-library explanation.</summary>
     public static string EmptyDetail => "Find a book on Open Library or enter the details yourself. Your library stays on this device.";
@@ -361,14 +336,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
 
     /// <summary>The selected sort mode in the words shown in the control.</summary>
     /// <exception cref="InvalidOperationException">The selected sort mode is not valid.</exception>
-    public string SortLabel => _sort switch
-    {
-        "title-asc" => "Title A–Z",
-        "title-desc" => "Title Z–A",
-        "author-asc" => "Author A–Z",
-        "author-desc" => "Author Z–A",
-        _ => throw new InvalidOperationException("The library sort value is not valid."),
-    };
+    public string SortLabel => LibraryText.SortLabel(_sort);
 
     /// <summary>True when the library screen is open and has no books.</summary>
     public bool IsEmpty => ShowLibrary && Books.Count == 0;
@@ -416,23 +384,23 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     public string? NoMatchMessage => ShowNoMatches switch
     {
         false => null,
-        true => NoMatchText(),
+        true => LibraryText.NoMatch(SearchQuery, _filter is not null, ShelfState?.FilterId is not null),
     };
 
     /// <summary>The active filter in the words shown on the list. Null when the list shows every book.</summary>
     public string? FilterLabel => (_filter, ShelfState?.FilterId) switch
     {
         (null, null) => null,
-        (ReadingStatus status, null) => StatusText(status),
+        (ReadingStatus status, null) => ReadingStatusText.Label(status),
         (null, not null) => ShelfState.FilterLabel,
-        (ReadingStatus status, not null) => $"{StatusText(status)}, {ShelfState.FilterLabel}",
+        (ReadingStatus status, not null) => $"{ReadingStatusText.Label(status)}, {ShelfState.FilterLabel}",
     };
 
     /// <summary>True when the library screen shows one reading status.</summary>
     public bool ShowFilterLabel => ShowLibrary && (_filter is not null || ShelfState?.FilterId is not null);
 
     /// <summary>The label of the status button at large text sizes, for example "Status: All".</summary>
-    public string StatusButtonLabel => $"Status: {(_filter is null ? "All" : StatusText(_filter.Value))}";
+    public string StatusButtonLabel => $"Status: {(_filter is null ? "All" : ReadingStatusText.Label(_filter.Value))}";
 
     /// <summary>The empty-library message. Null when the library has a book or another screen is open.</summary>
     public string? EmptyMessage => IsEmpty ? "No books yet" : null;
@@ -467,12 +435,12 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     /// <summary>The backup file, book count, and shelf count.</summary>
     public string RestoreSummary => _pendingRestore is null
         ? ""
-        : $"{RestoreFileName} · {CountNoun(RestoreCount)} · {ShelfCountNoun(_pendingRestore.Shelves.Count)}";
+        : $"{RestoreFileName} · {LibraryText.CountNoun(RestoreCount)} · {LibraryText.ShelfCountNoun(_pendingRestore.Shelves.Count)}";
 
     /// <summary>The replace warning for the books and shelves. Empty when no backup is waiting.</summary>
     public string RestoreMessage => _pendingRestore is null
         ? ""
-        : $"This backup replaces the {CountNoun(RestoreCount)} and {ShelfCountNoun(_pendingRestore.Shelves.Count)} on this device. Edits made after this backup will be lost.";
+        : $"This backup replaces the {LibraryText.CountNoun(RestoreCount)} and {LibraryText.ShelfCountNoun(_pendingRestore.Shelves.Count)} on this device. Edits made after this backup will be lost.";
 
     /// <summary>True when the library file did not open.</summary>
     public bool ShowLoadError => _library is null && !ShowRestore;
@@ -489,7 +457,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     public string SelectedAuthor => _selected?.Author ?? "";
 
     /// <summary>The reading status of the selected book. Empty when no book is selected.</summary>
-    public string SelectedStatus => _selected is null ? "" : StatusText(_selected.Status);
+    public string SelectedStatus => _selected is null ? "" : ReadingStatusText.Label(_selected.Status);
 
     /// <summary>The delete confirmation body.</summary>
     public string ConfirmMessage
@@ -527,7 +495,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     /// <exception cref="LibraryBackupException">The open library cannot be exported.</exception>
     public string? CreateBackup()
     {
-        return _library is null ? null : LibraryBackup.ExportSnapshot(new(_library.Books, _library.Shelves));
+        return _library is null ? null : LibraryBackup.ExportSnapshot(new(_library.Books, _library.Shelves, _library.Goals));
     }
 
     /// <summary>Prepares a backup for replace confirmation. An invalid backup leaves the saved books unchanged.</summary>
@@ -838,7 +806,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     private void ShowInputError(BookInputException exception)
     {
         SaveError = null;
-        InputError = Describe(exception);
+        InputError = exception.Describe();
         Raise(nameof(SaveError));
         Raise(nameof(InputError));
     }
@@ -1020,7 +988,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     private bool TrySelectedStatus(object? parameter, out ReadingStatus status)
     {
         status = default;
-        return _selected is not null && parameter is string token && TryStatus(token, out status);
+        return _selected is not null && parameter is string token && ReadingStatusText.TryParse(token, out status);
     }
 
     private void StoreSelectedStatus(PersonalLibrary library, ReadingStatus status)
@@ -1073,7 +1041,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     private static bool TrySort(object? parameter, out string sort)
     {
         sort = parameter as string ?? string.Empty;
-        return SortModes.Contains(sort);
+        return LibraryText.IsSort(sort);
     }
 
     private void UseBooks(IReadOnlyList<Book> books)
@@ -1119,58 +1087,6 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         Raise(nameof(CountLabel));
     }
 
-    private string NoMatchText()
-    {
-        bool hasQuery = BookText.FoldForSearch(SearchQuery.Trim()).Length > 0;
-        bool hasStatus = _filter is not null;
-        bool hasShelf = ShelfState?.FilterId is not null;
-        return hasQuery
-            ? $"No books match {JoinFilters(FilterNames(hasQuery, hasStatus, hasShelf))}."
-            : NoQueryMatchText(hasStatus, hasShelf);
-    }
-
-    private static string NoQueryMatchText(bool hasStatus, bool hasShelf)
-    {
-        return (hasStatus, hasShelf) switch
-        {
-            (true, false) => "No books with this status.",
-            (false, true) => "No books on this shelf.",
-            (true, true) => "No books match status and shelf.",
-            _ => "No books match the current filters.",
-        };
-    }
-
-    private static List<string> FilterNames(bool hasQuery, bool hasStatus, bool hasShelf)
-    {
-        List<string> filters = [];
-        if (hasQuery)
-        {
-            filters.Add("your search");
-        }
-
-        if (hasStatus)
-        {
-            filters.Add("status");
-        }
-
-        if (hasShelf)
-        {
-            filters.Add("shelf");
-        }
-
-        return filters;
-    }
-
-    private static string JoinFilters(List<string> filters)
-    {
-        return filters.Count switch
-        {
-            1 => filters[0],
-            2 => $"{filters[0]} and {filters[1]}",
-            _ => $"{filters[0]}, {filters[1]}, and {filters[2]}",
-        };
-    }
-
     private void AttachShelfState(PersonalLibrary library)
     {
         ShelvesViewModel state = new(library);
@@ -1207,7 +1123,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     private List<BookRow> Rows(IReadOnlyList<Book> books)
     {
         IReadOnlyList<Book> matching = LibraryQuery.Apply(books, _filter, shelfId: ShelfState?.FilterId, query: SearchQuery, sort: _sort);
-        return [.. matching.Select(book => BookRow.Create(book, StatusText(book.Status), ShelfState?.Shelves))];
+        return [.. matching.Select(book => BookRow.Create(book, ReadingStatusText.Label(book.Status), ShelfState?.Shelves))];
     }
 
     private static bool TryFilter(object? parameter, out ReadingStatus? status)
@@ -1223,43 +1139,13 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
             return true;
         }
 
-        if (!TryStatus(token, out ReadingStatus parsed))
+        if (!ReadingStatusText.TryParse(token, out ReadingStatus parsed))
         {
             return false;
         }
 
         status = parsed;
         return true;
-    }
-
-    private static bool TryStatus(string token, out ReadingStatus status)
-    {
-        switch (token)
-        {
-            case "to-read":
-                status = ReadingStatus.ToRead;
-                return true;
-            case "reading":
-                status = ReadingStatus.Reading;
-                return true;
-            case "finished":
-                status = ReadingStatus.Finished;
-                return true;
-            default:
-                status = default;
-                return false;
-        }
-    }
-
-    internal static string StatusText(ReadingStatus status)
-    {
-        return status switch
-        {
-            ReadingStatus.ToRead => "To read",
-            ReadingStatus.Reading => "Reading",
-            ReadingStatus.Finished => "Finished",
-            _ => throw new ArgumentOutOfRangeException(nameof(status), "The reading status is not a defined value."),
-        };
     }
 
     private void SetInput(ref string field, string value, string propertyName)
@@ -1305,7 +1191,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
             DismissSnackbarCommand, OpenSnackbarCommand, SelectLibraryCommand,
         })
         {
-            if (command is Command relay)
+            if (command is RelayCommand relay)
             {
                 relay.RaiseCanExecuteChanged();
             }
@@ -1315,19 +1201,6 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     private void Raise(string propertyName)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
-
-    private static string Describe(BookInputException exception)
-    {
-        bool missingTitle = exception.Problems.Contains(BookInputProblem.MissingTitle);
-        bool missingAuthor = exception.Problems.Contains(BookInputProblem.MissingAuthor);
-        return (missingTitle, missingAuthor) switch
-        {
-            (true, true) => "Enter a title and an author.",
-            (true, false) => "Enter a title.",
-            (false, true) => "Enter an author.",
-            _ => "Folium could not save this book.",
-        };
     }
 
     private enum Screen
@@ -1416,7 +1289,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     private void ToggleGrid()
     {
         ShowGrid = !ShowGrid;
-        SaveGridChoice();
+        _viewChoice?.Save(ShowGrid);
 
         Raise(nameof(ShowGrid));
         Raise(nameof(ViewLabel));
@@ -1458,11 +1331,11 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         Raise(nameof(ShowSnackbar));
         Raise(nameof(SnackbarMessage));
         Raise(nameof(ShowTabBar));
-        ((Command)ShowAddSheetCommand).RaiseCanExecuteChanged();
-        ((Command)DismissAddSheetCommand).RaiseCanExecuteChanged();
-        ((Command)DismissSnackbarCommand).RaiseCanExecuteChanged();
-        ((Command)OpenSnackbarCommand).RaiseCanExecuteChanged();
-        ((Command)ToggleShelfPickerCommand).RaiseCanExecuteChanged();
+        ((RelayCommand)ShowAddSheetCommand).RaiseCanExecuteChanged();
+        ((RelayCommand)DismissAddSheetCommand).RaiseCanExecuteChanged();
+        ((RelayCommand)DismissSnackbarCommand).RaiseCanExecuteChanged();
+        ((RelayCommand)OpenSnackbarCommand).RaiseCanExecuteChanged();
+        ((RelayCommand)ToggleShelfPickerCommand).RaiseCanExecuteChanged();
     }
 
     /// <summary>Records the backup file name shown before replace.</summary>
@@ -1477,47 +1350,6 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         RestoreFileName = string.IsNullOrWhiteSpace(name) ? "Backup file" : name.Trim();
         Raise(nameof(RestoreFileName));
         Raise(nameof(RestoreSummary));
-    }
-
-    private void SaveGridChoice()
-    {
-        if (_viewPath is null)
-        {
-            return;
-        }
-
-        try
-        {
-            File.WriteAllText(_viewPath, ShowGrid ? "grid" : "list");
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            // The view choice is a preference. The library stays usable when the file does not write.
-            Trace.TraceWarning(exception.ToString());
-        }
-    }
-
-    private static bool ReadGridChoice(string path)
-    {
-        try
-        {
-            return File.Exists(path) && string.Equals(File.ReadAllText(path).Trim(), "grid", StringComparison.Ordinal);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            Trace.TraceWarning(exception.ToString());
-            return false;
-        }
-    }
-
-    private static string CountNoun(int count)
-    {
-        return $"{count.ToString(CultureInfo.InvariantCulture)} {(count == 1 ? "book" : "books")}";
-    }
-
-    private static string ShelfCountNoun(int count)
-    {
-        return $"{count.ToString(CultureInfo.InvariantCulture)} {(count == 1 ? "shelf" : "shelves")}";
     }
 
     private void ConfirmRestore()
@@ -1563,31 +1395,5 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         Raise(nameof(RestoreTitles));
         Raise(nameof(RestorePreview));
         Raise(nameof(RestoreMessage));
-    }
-
-    private sealed class Command(Action<object?> execute, Func<object?, bool> canExecute) : ICommand
-    {
-        private readonly Action<object?> _execute = execute;
-        private readonly Func<object?, bool> _canExecute = canExecute;
-
-        public event EventHandler? CanExecuteChanged;
-
-        public bool CanExecute(object? parameter)
-        {
-            return _canExecute(parameter);
-        }
-
-        public void Execute(object? parameter)
-        {
-            if (CanExecute(parameter))
-            {
-                _execute(parameter);
-            }
-        }
-
-        public void RaiseCanExecuteChanged()
-        {
-            CanExecuteChanged?.Invoke(this, EventArgs.Empty);
-        }
     }
 }

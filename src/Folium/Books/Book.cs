@@ -25,6 +25,7 @@ public sealed record Book
         Author = author;
         Status = status;
         Metadata = metadata;
+        Progress = status == ReadingStatus.Reading ? 0 : null;
         ShelfIds = (shelfIds ?? []).ToFrozenSet();
     }
 
@@ -45,4 +46,19 @@ public sealed record Book
 
     /// <summary>The shelves that contain this book.</summary>
     public FrozenSet<Guid> ShelfIds { get; init; }
+
+    /// <summary>The number of pages. Null when it is not known.</summary>
+    public int? PageCount { get; init; }
+
+    /// <summary>The current page of a book that is being read, or a percentage when the page count is not known. Null for other books.</summary>
+    public int? Progress { get; init; }
+
+    /// <summary>The date on which the person started the book. Null when it is not known.</summary>
+    public ReadingDate? StartedOn { get; init; }
+
+    /// <summary>The date on which the person finished the book. Null when it is not known.</summary>
+    public ReadingDate? FinishedOn { get; init; }
+
+    /// <summary>The progress as a whole percentage, rounded down.</summary>
+    public int ProgressPercent => ReadingRules.Percent(this);
 }

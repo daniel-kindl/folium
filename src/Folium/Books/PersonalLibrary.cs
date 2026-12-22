@@ -8,28 +8,28 @@ public sealed class PersonalLibrary
     private readonly IBookStore _store;
     private readonly List<Book> _books;
     private readonly List<Shelf> _shelves;
+    private readonly TimeProvider _clock;
 
     /// <summary>Loads books and shelves from the store. The store must not be null.</summary>
     /// <param name="store">The store that holds the personal library.</param>
-    public PersonalLibrary(IBookStore store)
+    /// <param name="clock">The clock that gives the local date. Null uses the system clock.</param>
+    public PersonalLibrary(IBookStore store, TimeProvider? clock = null)
+        : this(store, (store ?? throw new ArgumentNullException(nameof(store))).Read(), clock)
     {
-        ArgumentNullException.ThrowIfNull(store);
-        _store = store;
-        LibrarySnapshot snapshot = store.Read();
-        _books = [.. snapshot.Books];
-        _shelves = SortShelves(snapshot.Shelves);
     }
 
-    private PersonalLibrary(IBookStore store, LibrarySnapshot snapshot)
+    private PersonalLibrary(IBookStore store, LibrarySnapshot snapshot, TimeProvider? clock)
     {
         _store = store;
+        _clock = clock ?? TimeProvider.System;
+        Goals = snapshot.Goals;
         _books = [.. snapshot.Books];
         _shelves = SortShelves(snapshot.Shelves);
     }
 
     internal static PersonalLibrary Restore(IBookStore store, LibrarySnapshot snapshot)
     {
-        PersonalLibrary restored = new(store, snapshot);
+        PersonalLibrary restored = new(store, snapshot, clock: null);
         store.Replace(restored.Snapshot());
         return restored;
     }
@@ -40,6 +40,11 @@ public sealed class PersonalLibrary
     /// <summary>A copy of the shelves, ordered by folded name.</summary>
     public IReadOnlyList<Shelf> Shelves => [.. _shelves];
 
+    /// <summary>The number of books to finish, by calendar year.</summary>
+    public IReadOnlyDictionary<int, int> Goals { get; private set; }
+
+    private DateOnly Today => DateOnly.FromDateTime(_clock.GetLocalNow().DateTime);
+
     /// <summary>Saves a new book when the title and the author contain text. Duplicate text is allowed.</summary>
     /// <param name="title">The title text. Blank text is rejected.</param>
     /// <param name="author">The author text. Blank text is rejected.</param>
@@ -49,7 +54,7 @@ public sealed class PersonalLibrary
     {
         (string validTitle, string validAuthor) = BookText.Require(title ?? string.Empty, author ?? string.Empty);
         Book book = new(Guid.NewGuid(), validTitle, validAuthor, metadata: metadata, shelfIds: RequireShelfIds(shelfIds ?? []));
-        _store.Replace(new([.. _books, book], _shelves));
+        Save([.. _books, book], _shelves);
         _books.Add(book);
         return book;
     }
@@ -76,34 +81,78 @@ public sealed class PersonalLibrary
         };
         Book[] next = [.. _books];
         next[index] = updated;
-        _store.Replace(new(next, _shelves));
+        Save(next, _shelves);
         _books[index] = updated;
         return updated;
     }
 
-    /// <summary>Changes the reading status and keeps the title, author, and shelves.</summary>
+    /// <summary>Changes the reading status and the progress and dates that depend on it.</summary>
     /// <param name="id">The book identifier.</param>
     /// <param name="status">The new reading status.</param>
+    /// <param name="finishedOn">The finish date. Only a finished book can have one. Null means that it is not known.</param>
     /// <exception cref="ArgumentOutOfRangeException">The status is not defined.</exception>
     /// <exception cref="MissingBookException">The library does not contain the book.</exception>
+    /// <exception cref="ReadingInputException">The finish date is not possible for the book.</exception>
     /// <exception cref="Storage.LibraryStoreException">The store cannot write the change.</exception>
-    public Book SetStatus(Guid id, ReadingStatus status)
+    public Book SetStatus(Guid id, ReadingStatus status, ReadingDate? finishedOn = null)
     {
-        if (!Enum.IsDefined(status))
-        {
-            throw new ArgumentOutOfRangeException(nameof(status), "The reading status is not a defined value.");
-        }
-
-        int index = IndexOf(id);
-        Book updated = _books[index] with { Status = status };
-        Book[] next = [.. _books];
-        next[index] = updated;
-        _store.Replace(new(next, _shelves));
-        _books[index] = updated;
-        return updated;
+        return Enum.IsDefined(status)
+            ? Update(id, book => ReadingRules.WithStatus(book, status, finishedOn, Today))
+            : throw new ArgumentOutOfRangeException(nameof(status), "The reading status is not a defined value.");
     }
 
-    /// <summary>Replaces every saved book and removes shelves and their memberships.</summary>
+    /// <summary>Changes the current page, or the percentage of a book without a page count.</summary>
+    /// <param name="id">The book identifier.</param>
+    /// <param name="progress">The page or the percentage.</param>
+    /// <exception cref="MissingBookException">The library does not contain the book.</exception>
+    /// <exception cref="ReadingInputException">The value is outside the book, or the book is not being read.</exception>
+    /// <exception cref="Storage.LibraryStoreException">The store cannot write the change.</exception>
+    public Book SetProgress(Guid id, int progress)
+    {
+        return Update(id, book => ReadingRules.WithProgress(book, progress));
+    }
+
+    /// <summary>Changes the page count and keeps the progress inside it.</summary>
+    /// <param name="id">The book identifier.</param>
+    /// <param name="pageCount">The number of pages. Null means that it is not known.</param>
+    /// <exception cref="MissingBookException">The library does not contain the book.</exception>
+    /// <exception cref="ReadingInputException">The page count is outside the range.</exception>
+    /// <exception cref="Storage.LibraryStoreException">The store cannot write the change.</exception>
+    public Book SetPageCount(Guid id, int? pageCount)
+    {
+        return Update(id, book => ReadingRules.WithPageCount(book, pageCount));
+    }
+
+    /// <summary>Replaces the start date and the finish date.</summary>
+    /// <param name="id">The book identifier.</param>
+    /// <param name="startedOn">The start date. Null means that it is not known.</param>
+    /// <param name="finishedOn">The finish date. Null means that it is not known.</param>
+    /// <exception cref="MissingBookException">The library does not contain the book.</exception>
+    /// <exception cref="ReadingInputException">The dates are not possible for the book.</exception>
+    /// <exception cref="Storage.LibraryStoreException">The store cannot write the change.</exception>
+    public Book SetDates(Guid id, ReadingDate? startedOn, ReadingDate? finishedOn)
+    {
+        return Update(id, book => ReadingRules.WithDates(book, startedOn, finishedOn, Today));
+    }
+
+    /// <summary>Puts back the status, progress, and dates that a book had before a change.</summary>
+    /// <param name="previous">The book before the change.</param>
+    /// <exception cref="ArgumentNullException">The book is null.</exception>
+    /// <exception cref="MissingBookException">The library does not contain the book.</exception>
+    /// <exception cref="Storage.LibraryStoreException">The store cannot write the change.</exception>
+    public Book RestoreReading(Book previous)
+    {
+        ArgumentNullException.ThrowIfNull(previous);
+        return Update(previous.Id, book => book with
+        {
+            Status = previous.Status,
+            Progress = previous.Progress,
+            StartedOn = previous.StartedOn,
+            FinishedOn = previous.FinishedOn,
+        });
+    }
+
+    /// <summary>Replaces every saved book and removes shelves, their memberships, and goals.</summary>
     /// <param name="books">The books that replace the saved list.</param>
     /// <exception cref="ArgumentNullException">The book list is null.</exception>
     /// <exception cref="ArgumentException">A book in the list is null.</exception>
@@ -117,20 +166,22 @@ public sealed class PersonalLibrary
             : book with { ShelfIds = noShelves })];
         LibrarySnapshot next = new(replacements, []);
         _store.Replace(next);
+        Goals = next.Goals;
         _books.Clear();
         _books.AddRange(next.Books);
         _shelves.Clear();
     }
 
-    /// <summary>Replaces all saved books and shelves in one write.</summary>
+    /// <summary>Replaces all saved books, shelves, and goals in one write.</summary>
     /// <param name="snapshot">The complete personal library.</param>
     /// <exception cref="ArgumentNullException">The snapshot is null.</exception>
     /// <exception cref="Storage.LibraryStoreException">The store cannot write the new snapshot.</exception>
     public void ReplaceSnapshot(LibrarySnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
-        LibrarySnapshot next = new(snapshot.Books, snapshot.Shelves);
+        LibrarySnapshot next = new(snapshot.Books, snapshot.Shelves, snapshot.Goals);
         _store.Replace(next);
+        Goals = next.Goals;
         _books.Clear();
         _books.AddRange(next.Books);
         _shelves.Clear();
@@ -146,7 +197,7 @@ public sealed class PersonalLibrary
         ShelfName validName = RequireUniqueName(name, except: null);
         Shelf shelf = new(Guid.NewGuid(), validName.Value);
         List<Shelf> next = SortShelves([.. _shelves, shelf]);
-        _store.Replace(new(_books, next));
+        Save(_books, next);
         _shelves.Clear();
         _shelves.AddRange(next);
         return shelf;
@@ -166,7 +217,7 @@ public sealed class PersonalLibrary
         Shelf[] next = [.. _shelves];
         next[index] = renamed;
         List<Shelf> ordered = SortShelves(next);
-        _store.Replace(new(_books, ordered));
+        Save(_books, ordered);
         _shelves.Clear();
         _shelves.AddRange(ordered);
         return renamed;
@@ -184,7 +235,7 @@ public sealed class PersonalLibrary
         Book[] nextBooks = [.. _books.Select(book => book.ShelfIds.Contains(id)
             ? book with { ShelfIds = book.ShelfIds.Where(shelfId => shelfId != id).ToFrozenSet() }
             : book)];
-        _store.Replace(new(nextBooks, nextShelves));
+        Save(nextBooks, nextShelves);
         _shelves.RemoveAt(index);
         _books.Clear();
         _books.AddRange(nextBooks);
@@ -211,7 +262,7 @@ public sealed class PersonalLibrary
         Book updated = _books[bookIndex] with { ShelfIds = assigned };
         Book[] next = [.. _books];
         next[bookIndex] = updated;
-        _store.Replace(new(next, _shelves));
+        Save(next, _shelves);
         _books[bookIndex] = updated;
         return updated;
     }
@@ -225,8 +276,24 @@ public sealed class PersonalLibrary
         int index = IndexOf(id);
         List<Book> next = [.. _books];
         next.RemoveAt(index);
-        _store.Replace(new(next, _shelves));
+        Save(next, _shelves);
         _books.RemoveAt(index);
+    }
+
+    private Book Update(Guid id, Func<Book, Book> change)
+    {
+        int index = IndexOf(id);
+        Book updated = change(_books[index]);
+        Book[] next = [.. _books];
+        next[index] = updated;
+        Save(next, _shelves);
+        _books[index] = updated;
+        return updated;
+    }
+
+    private void Save(IReadOnlyList<Book> books, IReadOnlyList<Shelf> shelves)
+    {
+        _store.Replace(new(books, shelves, Goals));
     }
 
     private int IndexOf(Guid id)
@@ -268,6 +335,6 @@ public sealed class PersonalLibrary
 
     private LibrarySnapshot Snapshot()
     {
-        return new(_books, _shelves);
+        return new(_books, _shelves, Goals);
     }
 }
