@@ -70,6 +70,14 @@
                         <StackPanel Spacing="{StaticResource FoliumSpacingSm}" VerticalAlignment="Bottom">
                             <TextBlock Text="{Binding SelectedTitle}" Classes="folium-title" TextWrapping="Wrap" Foreground="{Binding $parent[views:BookSpine].Ink}" AutomationProperties.HeadingLevel="1" />
                             <TextBlock Text="{Binding SelectedAuthor}" TextWrapping="Wrap" Foreground="{Binding $parent[views:BookSpine].Ink}" />
+                            <TextBlock Text="No saved cover" Classes="folium-caption" TextWrapping="Wrap" Foreground="{Binding $parent[views:BookSpine].Ink}">
+                                <TextBlock.IsVisible>
+                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                        <Binding Path="HasSelectedCover" />
+                                        <Binding Path="#SavedCover.Source" Converter="{x:Static ObjectConverters.IsNull}" />
+                                    </MultiBinding>
+                                </TextBlock.IsVisible>
+                            </TextBlock>
                         </StackPanel>
                         <views:LocalCover x:Name="SavedCover"
                                           Classes="folium-cover-column"
@@ -92,7 +100,7 @@
                            AutomationProperties.LiveSetting="Assertive" />
                 <Button Command="{Binding SetStatusCommand}" CommandParameter="reading" Classes="folium-primary" IsVisible="{Binding SelectedBook.Row.IsToRead}" AutomationProperties.Name="Start reading" Margin="0,0,0,12">
                     <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
-                            <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumReadingIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                            <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumReadingIcon}" Classes="folium-icon folium-icon-primary" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                             <TextBlock Text="Start reading" Classes="folium-label" TextWrapping="Wrap" VerticalAlignment="Center" />
                         </DockPanel>
                 </Button>

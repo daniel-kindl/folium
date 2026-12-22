@@ -25,11 +25,13 @@ Download the [latest GitHub release](https://github.com/daniel-kindl/folium/rele
 | Shelves | Create named shelves, assign each book to several shelves, and filter the library by shelf. |
 | Offline use | The library stays on the device. Saved details and covers work offline after restart. |
 | Library search | Search saved titles and authors on the device. |
+| Reading progress | Update the page you are on. A book without a page count uses a percentage. |
+| Reading dates | Record the day or the year you started and finished a book, and see how many books you finished this year. |
 | Library sort | The default order is title A-Z. You can also sort by title or author in either direction. |
 | Open Library search | Search by title, browse editions, and preview edition metadata and covers. |
 | Import | Review an edition, edit its metadata, and save it as a book. A cover is optional. |
 | Backup | Export and restore a personal library backup on the device. Folium does not upload the backup. |
-| Appearance | Light and dark themes, bundled Noto Sans and Lucide icons, and system text scaling on Android. |
+| Appearance | Light and dark themes, bundled Atkinson Hyperlegible Next, Bricolage Grotesque and Noto Sans fonts, Lucide icons, and system text scaling on Android. |
 
 ---
 
@@ -54,7 +56,9 @@ A debug build uses a different signing key. The first release install over a deb
 
 A book has a title, an author, and a reading status. Folium stores the personal library in a private JSON file. On Android, that file is `library.json` in the app files directory. See [CONTEXT.md](CONTEXT.md) for the domain terms. Search and preview do not save books. Choose **Review and save** to import an edition into the personal library.
 
-A shelf is a named group of books. A shelf can be empty, and a book can be on more than one shelf. Create and rename shelves from the shelf filter. Assign shelves when you add or edit a book, or from its details. Deleting a shelf keeps its books and removes that shelf from them.
+A shelf is a named group of books. A shelf can be empty, and a book can be on more than one shelf. Create and rename shelves from the filter sheet. Assign shelves when you add or edit a book, or from its details. Deleting a shelf keeps its books and removes that shelf from them.
+
+The Library shows each book as a spine. Books you are reading come first. Their spines fill as you read. Select the status icon on a spine to change its status. When you finish a book, Folium asks for the finish date, which can be a day, a year, or unknown. When a status change removes a date or progress, **Undo** restores it until you leave the screen or change the library again. A book page shows the page count and both dates, and you can change each one there.
 
 In the Library screen, search checks saved titles and authors. It trims the query, uses Unicode Form D normalization, removes combining marks, and compares without case. An empty query leaves the status and shelf filters in effect. A query that contains only combining marks is also empty. Search, status, and shelf filters combine. The shelf filter stays active for the current session.
 
@@ -62,7 +66,7 @@ The default order is title A-Z. Sort uses the same folded text, then the origina
 
 ### Search Open Library
 
-Choose **Find a book online**, enter a title, then select **Search Open Library**.
+Choose **Find or add**, then **Find a book online**. Enter a title, then select **Search Open Library**.
 Select a work to browse its editions. Publisher, date, language, ISBN and edition
 identifiers help distinguish editions. Select an edition to inspect its metadata.
 Use **Preview cover** on a result to load an available cover. Empty metadata fields
@@ -94,7 +98,7 @@ Other metadata fields can stay empty. Cancel returns to the preview without savi
 A downloaded cover is optional. Select **I have permission to save this cover on
 my device** only when the rights holder or an applicable license permits that private copy. The box starts
 unchecked for each import. Missing covers and cover download failures do not
-prevent saving. Without a saved image, book details show **No saved cover**.
+prevent saving.
 
 Saved details and covers work offline after restart. Use **Edit** to change the
 metadata or remove a saved cover. Local changes never trigger a remote refresh.

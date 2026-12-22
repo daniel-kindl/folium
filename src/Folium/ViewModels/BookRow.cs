@@ -1,6 +1,5 @@
 using System.Globalization;
 using Folium.Books;
-using Folium.Views;
 
 namespace Folium.ViewModels;
 
@@ -26,10 +25,6 @@ public sealed record BookRow(Guid Id, string Title, string Author, string Status
             PageCount = book.PageCount,
             ProgressPercent = book.ProgressPercent,
             Page = book.PageCount is null ? null : book.Progress,
-            Tone = CoverPlaceholder.Tone(book.Id),
-            Initial = CoverPlaceholder.Initial(book.Title),
-            HasCover = book.Metadata?.Cover.IsEmpty == false,
-            Cover = book.Metadata?.Cover ?? ReadOnlyMemory<byte>.Empty,
         };
     }
 
@@ -50,18 +45,6 @@ public sealed record BookRow(Guid Id, string Title, string Author, string Status
 
     /// <summary>True when the book is on at least one shelf.</summary>
     public bool HasShelves => Shelves.Length > 0;
-
-    /// <summary>The placeholder tone name.</summary>
-    public string Tone { get; init; } = "stone";
-
-    /// <summary>The letter shown on a narrow placeholder.</summary>
-    public string Initial { get; init; } = "";
-
-    /// <summary>True when the row has a saved cover.</summary>
-    public bool HasCover { get; init; }
-
-    /// <summary>The saved cover bytes. Empty when the book has no saved cover.</summary>
-    public ReadOnlyMemory<byte> Cover { get; init; }
 
     /// <summary>The spine colour name.</summary>
     public string Colour { get; init; } = "slate";

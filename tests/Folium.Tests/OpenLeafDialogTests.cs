@@ -86,25 +86,6 @@ public sealed class OpenLeafDialogTests
         Assert.Equal("", library.SnackbarMessage);
     }
 
-    [Fact]
-    public void GridChoiceThatCannotBeWrittenKeepsTheLibraryOpen()
-    {
-        string directory = Path.Combine(Path.GetTempPath(), "folium-tests", Guid.NewGuid().ToString("N"));
-        string path = Path.Combine(directory, "library.json");
-        _ = Directory.CreateDirectory(path + ".view");
-        LibraryViewModel library = LibraryViewModel.Open(new FileBookStore(path));
-        library.AddByHandCommand.Execute(parameter: null);
-        library.TitleInput = "Middlemarch";
-        library.AuthorInput = "George Eliot";
-        library.SaveCommand.Execute(parameter: null);
-
-        library.ToggleGridCommand.Execute(parameter: null);
-
-        Assert.True(library.ShowGrid);
-        Assert.True(library.ShowLibrary);
-        Directory.Delete(directory, recursive: true);
-    }
-
     private sealed class MemoryStore(IReadOnlyList<Book> books) : IBookStore
     {
         private IReadOnlyList<Book> _books = books;

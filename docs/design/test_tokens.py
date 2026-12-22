@@ -57,7 +57,7 @@ class TokenTests(unittest.TestCase):
         styles = self.tokens['typography']['styles']
         self.assertEqual(
             set(styles),
-            {'caption', 'body', 'label', 'labelSmall', 'section', 'title'})
+            {'caption', 'body', 'label', 'labelSmall', 'section', 'title', 'display'})
         for style in styles.values():
             self.assertGreater(style['fontSize'], 0)
             self.assertGreaterEqual(style['lineHeight'], style['fontSize'])
@@ -73,9 +73,7 @@ class TokenTests(unittest.TestCase):
         self.assertEqual(self.tokens['border']['focusGap'], 2)
         self.assertEqual(self.tokens['border']['focusWidth'], 2)
         covers = self.tokens['cover']
-        self.assertEqual(covers['libraryRow'], {'width': 48, 'height': 72})
-        self.assertEqual(covers['libraryGrid'], {'width': 117, 'height': 176})
-        self.assertEqual(covers['bookDetails'], {'width': 120, 'height': 180})
+        self.assertEqual(covers['bookDetails'], {'width': 104, 'height': 156})
         self.assertEqual(covers['editionPreview'], {'width': 104, 'height': 156})
         self.assertEqual(covers['importDraft'], {'width': 64, 'height': 96})
         self.assertEqual(covers['restoreRow'], {'width': 32, 'height': 48})

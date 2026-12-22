@@ -26,10 +26,11 @@ public sealed class MainViewTests : IDisposable
         viewModel.OpenCommand.Execute(viewModel.Books[0].Id);
 
         viewModel.SetStatusCommand.Execute("finished");
+        viewModel.Reading!.ConfirmDate();
 
         Assert.True(viewModel.ShowDetails);
         Assert.Equal("Folium could not save this status.", viewModel.SaveError);
-        AssertScreenShowsSaveError("ShowDetailsLayer");
+        AssertViewShowsSaveError("BookScreen");
     }
 
     [Fact]
@@ -44,7 +45,7 @@ public sealed class MainViewTests : IDisposable
 
         Assert.True(viewModel.ShowLibrary);
         Assert.Equal("Folium could not find that book.", viewModel.SaveError);
-        AssertScreenShowsSaveError("ShowLibrary");
+        AssertViewShowsSaveError("LibraryScreen");
     }
 
     [Fact]
@@ -70,14 +71,14 @@ public sealed class MainViewTests : IDisposable
     public void ShelfControlsExposeTheCurrentShelfNameAndTheirActions()
     {
         XElement view = XElement.Load(ViewPath());
-        XElement filterButton = view.Descendants().Single(element =>
-            string.Equals(Binding(element, "Command"), "ToggleShelfPickerCommand", StringComparison.Ordinal));
+        XElement filterButton = XElement.Load(ViewPath("LibraryScreen")).Descendants().Single(element =>
+            string.Equals(Binding(element, "Command"), "ToggleFilterSheetCommand", StringComparison.Ordinal));
         XElement selectManagedShelfButton = view.Descendants().Single(element =>
             string.Equals(element.Attribute("AutomationProperties.HelpText")?.Value,
                 "Select shelf to rename or delete", StringComparison.Ordinal));
 
-        Assert.Equal("ShelfState.FilterLabel", Binding(filterButton, "AutomationProperties.Name"));
-        Assert.Equal("Filter by shelf", filterButton.Attribute("AutomationProperties.HelpText")?.Value);
+        Assert.Equal("FilterControlLabel", Binding(filterButton, "AutomationProperties.Name"));
+        Assert.Equal("Filter and sort", filterButton.Attribute("AutomationProperties.HelpText")?.Value);
         Assert.Equal("Name", Binding(selectManagedShelfButton, "AutomationProperties.Name"));
         Assert.Equal("Select shelf to rename or delete", selectManagedShelfButton.Attribute("AutomationProperties.HelpText")?.Value);
     }
@@ -85,7 +86,7 @@ public sealed class MainViewTests : IDisposable
     [Fact]
     public void LibraryCountTextWrapsWhenFiltersNeedMoreSpace()
     {
-        XElement view = XElement.Load(ViewPath());
+        XElement view = XElement.Load(ViewPath("LibraryScreen"));
         XElement count = view.Descendants().Single(element =>
             string.Equals(Binding(element, "Text"), "CountLabel", StringComparison.Ordinal));
 
@@ -100,6 +101,13 @@ public sealed class MainViewTests : IDisposable
             .SelectMany(panel => panel.Descendants())
             .FirstOrDefault(IsSaveError) ?? throw new InvalidOperationException(
             $"The {screen} screen does not show SaveError.");
+        Assert.Equal("Assertive", error.Attribute("AutomationProperties.LiveSetting")?.Value);
+    }
+
+    private static void AssertViewShowsSaveError(string name)
+    {
+        XElement error = XElement.Load(ViewPath(name)).Descendants().Single(IsSaveError);
+
         Assert.Equal("Assertive", error.Attribute("AutomationProperties.LiveSetting")?.Value);
     }
 
@@ -124,12 +132,12 @@ public sealed class MainViewTests : IDisposable
         return (comma < 0 ? body : body[..comma]).Trim();
     }
 
-    private static string ViewPath()
+    private static string ViewPath(string name = "MainView")
     {
         DirectoryInfo? directory = new(AppContext.BaseDirectory);
         while (directory is not null)
         {
-            string candidate = Path.Combine(directory.FullName, "src", "Folium", "Views", "MainView.axaml");
+            string candidate = Path.Combine(directory.FullName, "src", "Folium", "Views", name + ".axaml");
             if (File.Exists(candidate))
             {
                 return candidate;
@@ -138,7 +146,7 @@ public sealed class MainViewTests : IDisposable
             directory = directory.Parent;
         }
 
-        throw new FileNotFoundException("MainView.axaml was not found from the test output directory.");
+        throw new FileNotFoundException($"{name}.axaml was not found from the test output directory.");
     }
 
     private string NewPath()

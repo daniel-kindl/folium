@@ -27,6 +27,7 @@ public sealed class RowStatusChangeTests
 
         library.FilterCommand.Execute("reading");
         library.ChangeStatus(first.Id, ReadingStatus.Finished);
+        library.Reading!.ConfirmDate();
 
         Assert.Empty(library.ShownBooks);
         Assert.True(library.IsReadingSelected);
@@ -41,6 +42,7 @@ public sealed class RowStatusChangeTests
         store.FailWrites = true;
 
         library.ChangeStatus(book.Id, ReadingStatus.Finished);
+        library.Reading!.ConfirmDate();
 
         Assert.Equal("Folium could not save this status.", library.SaveError);
         Assert.Equal("To read", library.ShownBooks.Single().Status);
@@ -69,7 +71,7 @@ public sealed class RowStatusChangeTests
             window.Show();
             window.UpdateLayout();
 
-            Button status = view.FindControl<ItemsControl>("LibraryBooksList")!.GetVisualDescendants().OfType<Button>()
+            Button status = view.Named<ItemsControl>("LibraryReadingList").GetVisualDescendants().OfType<Button>()
                 .Single(button => string.Equals(AutomationProperties.GetHelpText(button), "Change reading status", StringComparison.Ordinal));
 
             Assert.Equal("Reading", AutomationProperties.GetName(status));
@@ -95,6 +97,7 @@ public sealed class RowStatusChangeTests
             Assert.Equal([false, true, false], items.Select(item => item.IsChecked));
 
             items[2].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            library.Reading!.ConfirmDate();
 
             Assert.Equal("Finished", library.ShownBooks.Single().Status);
         }, TestContext.Current.CancellationToken);
@@ -112,7 +115,7 @@ public sealed class RowStatusChangeTests
             Window window = new() { Content = view, Width = 400, Height = 850 };
             window.Show();
             window.UpdateLayout();
-            Button status = view.FindControl<ItemsControl>("LibraryBooksList")!.GetVisualDescendants().OfType<Button>()
+            Button status = view.Named<ItemsControl>("LibraryBooksList").GetVisualDescendants().OfType<Button>()
                 .Single(button => string.Equals(AutomationProperties.GetHelpText(button), "Change reading status", StringComparison.Ordinal));
 
             status.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -134,8 +137,8 @@ public sealed class RowStatusChangeTests
             Window window = new() { Content = view, Width = 400, Height = 850 };
             window.Show();
             window.UpdateLayout();
-            ItemsControl list = view.FindControl<ItemsControl>("LibraryBooksList")!;
-            Button row = list.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("folium-row"));
+            ItemsControl list = view.Named<ItemsControl>("LibraryBooksList");
+            Button row = list.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("folium-spine"));
 
             Assert.DoesNotContain(row.GetVisualDescendants().OfType<Button>(), button => button.Classes.Contains("folium-status-button"));
             window.Close();

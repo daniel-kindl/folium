@@ -23,7 +23,7 @@ public sealed class LibraryEmptyStateTests
             emptyWindow.UpdateLayout();
 
             TextBlock emptyMessage = emptyView.GetVisualDescendants().OfType<TextBlock>()
-                .Single(text => string.Equals(text.Text, "No books yet", StringComparison.Ordinal));
+                .Single(text => string.Equals(text.Text, "Start your stack", StringComparison.Ordinal));
             Assert.True(emptyMessage.IsVisible);
 
             Book book = new(Guid.NewGuid(), "Dune", "Frank Herbert");
@@ -61,8 +61,8 @@ public sealed class LibraryEmptyStateTests
         emptyWindow.Show();
         emptyWindow.UpdateLayout();
 
-        Assert.False(emptyView.FindControl<TextBox>("LibrarySearchInput")!.IsEffectivelyVisible);
-        Assert.False(emptyView.FindControl<Grid>("SortGrid")!.IsEffectivelyVisible);
+        Assert.False(emptyView.Named<TextBox>("LibrarySearchInput").IsEffectivelyVisible);
+        Assert.False(emptyView.Named<Button>("FilterControl").IsEffectivelyVisible);
         emptyWindow.Close();
     }
 
@@ -75,18 +75,18 @@ public sealed class LibraryEmptyStateTests
         window.Show();
         window.UpdateLayout();
 
-        OpenNamedCommand(view, "Search saved books");
+        library.ToggleSavedSearchCommand.Execute(parameter: null);
         window.UpdateLayout();
-        OpenNamedCommand(view, "Sort by");
+        library.ToggleFilterSheetCommand.Execute(parameter: null);
         window.UpdateLayout();
-        TextBox search = view.FindControl<TextBox>("LibrarySearchInput")!;
+        TextBox search = view.Named<TextBox>("LibrarySearchInput");
         Button clear = ClearButton(view);
-        Grid sortGrid = view.FindControl<Grid>("SortGrid")!;
-        Button titleAscending = view.FindControl<Button>("TitleAscendingSort")!;
-        Button authorDescending = view.FindControl<Button>("AuthorDescendingSort")!;
+        WrapPanel sortGrid = view.Named<WrapPanel>("SortGrid");
+        Button titleAscending = view.Named<Button>("TitleAscendingSort");
+        Button authorDescending = view.Named<Button>("AuthorDescendingSort");
         Assert.True(search.IsEffectivelyVisible);
         Assert.True(search.Bounds.Width >= 200);
-        Assert.True(view.FindControl<ScrollViewer>("LibraryContentScroll")!.IsEffectivelyVisible);
+        Assert.True(view.Named<ScrollViewer>("LibraryContentScroll").IsEffectivelyVisible);
         Assert.Contains("folium-primary", titleAscending.Classes, StringComparer.Ordinal);
 
         search.Text = "missing";
@@ -112,13 +112,6 @@ public sealed class LibraryEmptyStateTests
         Assert.True(search.IsEffectivelyVisible);
         Assert.True(search.Bounds.Height >= 48);
         window.Close();
-    }
-
-    private static void OpenNamedCommand(MainView view, string name)
-    {
-        Button button = view.GetVisualDescendants().OfType<Button>().Single(candidate =>
-            string.Equals(Avalonia.Automation.AutomationProperties.GetName(candidate), name, StringComparison.Ordinal));
-        button.Command!.Execute(button.CommandParameter);
     }
 
     private static Button ClearButton(MainView view)

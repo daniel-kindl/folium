@@ -1,0 +1,149 @@
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using Folium.Books;
+using Folium.ViewModels;
+using Folium.Views;
+
+namespace Folium.Tests;
+
+[Collection("Avalonia UI")]
+public sealed class StackLibraryTests
+{
+    private static readonly string[] Tabs = ["Library", "Find or add", "Stats"];
+    private static readonly Book Dune = new(Guid.NewGuid(), "Dune", "Frank Herbert", ReadingStatus.Reading) { PageCount = 600, Progress = 150 };
+    private static readonly Book Emma = new(Guid.NewGuid(), "Emma", "Jane Austen", ReadingStatus.Finished) { PageCount = 450 };
+    private static readonly Book Ulysses = new(Guid.NewGuid(), "Ulysses", "James Joyce", metadata: null, shelfIds: [StackScreen.ShelfId]);
+
+    [Fact]
+    public async Task BooksBeingReadComeFirstAndEachSpineSpeaksItsStatus()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            ItemsControl reading = screen.View.Named<ItemsControl>("LibraryReadingList");
+            ItemsControl others = screen.View.Named<ItemsControl>("LibraryBooksList");
+
+            Assert.True(screen.BoundsOf(reading).Bottom <= screen.BoundsOf(others).Top);
+            Assert.Equal(["Dune, Frank Herbert, Reading, 25%, page 150 of 600"], Spines(reading), StringComparer.Ordinal);
+            Assert.Equal(["Emma, Jane Austen, Finished", "Ulysses, James Joyce, To read"], Spines(others), StringComparer.Ordinal);
+            Assert.Contains("25%", reading.VisibleText(), StringComparer.Ordinal);
+            Assert.Contains("page 150", reading.VisibleText(), StringComparer.Ordinal);
+        }, scale: 1, Dune, Emma, Ulysses);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.5)]
+    [InlineData(2)]
+    public async Task EveryControlOnTheLibraryCanBeTouched(double scale)
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            Button[] buttons = [.. screen.View.GetVisualDescendants().OfType<Button>().Where(button => button is not RepeatButton && button.IsEffectivelyVisible)];
+
+            Assert.NotEmpty(buttons);
+            Assert.All(buttons, button => Assert.True(button.Bounds is { Width: >= 48, Height: >= 48 }, $"{button.Name} {button.Bounds}"));
+            Assert.All(buttons, button => Assert.True(screen.BoundsOf(button).Right <= 360, $"{button.Name} {screen.BoundsOf(button)}"));
+            Assert.All(Tabs, name => Assert.NotNull(screen.View.VisibleButton(name)));
+        }, scale, Dune, Emma, Ulysses);
+    }
+
+    [Theory]
+    [InlineData(1.5)]
+    [InlineData(2)]
+    public async Task LargeTextGivesEachSpineTheFullWidthAndTheWholeTitle(double scale)
+    {
+        Book longTitle = new(Guid.NewGuid(), "The Unbearable Lightness of Being", "Milan Kundera") { PageCount = 100 };
+
+        await StackScreen.ShowAsync(screen =>
+        {
+            Assert.All(screen.View.GetVisualDescendants().OfType<BookSpine>().Where(spine => spine.IsEffectivelyVisible),
+                spine => Assert.Equal(328, spine.Bounds.Width, tolerance: 0.5));
+            TextBlock title = screen.View.Named<ItemsControl>("LibraryBooksList").GetVisualDescendants().OfType<TextBlock>().Single();
+            Assert.True(title.TextLayout.TextLines.Count > 1);
+            Assert.DoesNotContain(title.TextLayout.TextLines, line => line.HasCollapsed);
+            Assert.Contains("25%, page 150", screen.View.VisibleText(), StringComparer.Ordinal);
+        }, scale, Dune, longTitle);
+    }
+
+    [Fact]
+    public async Task OneSheetCombinesStatusShelfAndSortAndCountsTheResult()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            Assert.Equal("Title A–Z", screen.Library.FilterControlLabel);
+            screen.Press("Title A–Z");
+            _ = screen.View.VisibleButton("Show 3 books");
+
+            screen.Library.SortCommand.Execute("author-desc");
+            screen.Library.FilterCommand.Execute("to-read");
+            screen.Press("Favourites");
+
+            Assert.Equal("To read, Favourites", screen.Library.FilterControlLabel);
+            screen.Press("Show 1 book");
+
+            Assert.False(screen.Library.ShowFilterSheet);
+            Assert.Equal(["Ulysses, James Joyce, To read"], Spines(screen.View.Named<ItemsControl>("LibraryBooksList")), StringComparer.Ordinal);
+        }, scale: 1, Dune, Emma, Ulysses);
+    }
+
+    [Fact]
+    public async Task AFilterWithoutMatchesOffersToClearIt()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.FilterCommand.Execute("finished");
+            screen.Library.ShelfState!.SelectFilterCommand.Execute(StackScreen.ShelfId);
+            screen.Library.SearchQuery = "none";
+            screen.Update();
+            Assert.True(screen.Library.ShowNoMatches);
+
+            screen.Press("Clear filters");
+
+            Assert.Equal((null, ""), (screen.Library.FilterLabel, screen.Library.SearchQuery));
+            Assert.Equal(3, screen.Library.ShownBooks.Count);
+        }, scale: 1, Dune, Emma, Ulysses);
+    }
+
+    [Fact]
+    public async Task FinishingFromASpineAsksForTheDateAndOffersUndo()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.ChangeStatus(Dune.Id, ReadingStatus.Finished);
+            screen.Update();
+            screen.Press("Only the year");
+            Assert.True(screen.View.Named<TextBox>("YearInput").IsEffectivelyVisible);
+            screen.Press("Finish book");
+
+            Assert.Empty(screen.Library.Sections.Reading);
+            Assert.Contains("Dune is now Finished.", screen.View.VisibleText(), StringComparer.Ordinal);
+
+            screen.Press("Undo");
+
+            BookRow row = Assert.Single(screen.Library.Sections.Reading);
+            Assert.Equal((150, false), (row.Page, screen.Library.Reading!.HasUndo));
+        }, scale: 1, Dune, Emma);
+    }
+
+    [Fact]
+    public async Task FindOrAddOpensFromTheStatsTab()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Press("Stats");
+            Assert.Contains("2026", screen.View.VisibleText(), StringComparer.Ordinal);
+
+            screen.Press("Find or add");
+
+            Assert.True(screen.Library.ShowAddSheet);
+            screen.Press("Search saved books");
+            Assert.False(screen.Library.ShowAddSheet);
+            Assert.True(screen.Library.ShowSavedSearch);
+        }, scale: 1, Dune);
+    }
+
+    private static string?[] Spines(ItemsControl list)
+    {
+        return [.. list.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("folium-spine")).Select(Avalonia.Automation.AutomationProperties.GetName)];
+    }
+}

@@ -1,0 +1,89 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Folium.Books;
+using Folium.ViewModels;
+using Folium.Views;
+
+namespace Folium.Tests;
+
+/// <summary>The app on a phone screen with a library in memory, for tests of the Stack screens.</summary>
+/// <param name="view">The view that shows the library.</param>
+/// <param name="window">The window that holds the view.</param>
+/// <param name="library">The library on the screen.</param>
+internal sealed class StackScreen(MainView view, Window window, LibraryViewModel library)
+{
+    public static readonly Guid ShelfId = Guid.NewGuid();
+
+    private static readonly DateTimeOffset Now = new(2026, 12, 22, 9, 0, 0, TimeSpan.Zero);
+
+    public MainView View { get; } = view;
+
+    public LibraryViewModel Library { get; } = library;
+
+    public static LibraryViewModel Open(params Book[] books)
+    {
+        return LibraryViewModel.Open(new MemoryStore(books), clock: new LocalClock(Now, TimeSpan.Zero));
+    }
+
+    public static async Task ShowAsync(Action<StackScreen> test, double scale, params Book[] books)
+    {
+        HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
+        await using (session.ConfigureAwait(false))
+        {
+            await session.Dispatch(() => Show(test, scale, books), TestContext.Current.CancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static void Show(Action<StackScreen> test, double scale, Book[] books)
+    {
+        App app = Assert.IsType<App>(Application.Current);
+        app.ApplySystemFontScale(scale);
+        try
+        {
+            LibraryViewModel library = Open(books);
+            MainView view = new() { DataContext = library };
+            Window window = new() { Content = view, Width = 360, Height = 800 };
+            window.Show();
+            window.UpdateLayout();
+            test(new StackScreen(view, window, library));
+            window.Close();
+        }
+        finally
+        {
+            app.ApplySystemFontScale(1);
+        }
+    }
+
+    public void Press(string accessibleName)
+    {
+        Button button = View.VisibleButton(accessibleName);
+        button.Command!.Execute(button.CommandParameter);
+        window.UpdateLayout();
+    }
+
+    public void Update()
+    {
+        window.UpdateLayout();
+    }
+
+    public Rect BoundsOf(Control control)
+    {
+        return new Rect(control.TranslatePoint(default, View)!.Value, control.Bounds.Size);
+    }
+
+    private sealed class MemoryStore(Book[] books) : IBookStore
+    {
+        private LibrarySnapshot _snapshot = new(books, [new Shelf(ShelfId, "Favourites")]);
+
+        public LibrarySnapshot Read()
+        {
+            return _snapshot;
+        }
+
+        public void Replace(LibrarySnapshot snapshot)
+        {
+            _snapshot = snapshot;
+        }
+    }
+}

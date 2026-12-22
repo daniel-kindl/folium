@@ -1,6 +1,10 @@
 # Bundled design assets
 
-The app bundles Noto Sans and selected Lucide icons. It does not download them.
+The app bundles three font families and selected Lucide icons. It does not download them.
+
+## Atkinson Hyperlegible Next and Bricolage Grotesque
+
+Atkinson Hyperlegible Next, Regular and SemiBold, is the text face. Bricolage Grotesque Bold is the face for headings and figures. `assets.json` records the upstream commit, the license file and the hash of each file. Noto Sans is the fallback for characters that these fonts do not have.
 
 ## Noto Sans
 

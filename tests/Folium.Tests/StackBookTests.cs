@@ -1,0 +1,197 @@
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using Folium.Books;
+using Folium.ViewModels;
+using Folium.Views;
+
+namespace Folium.Tests;
+
+[Collection("Avalonia UI")]
+public sealed class StackBookTests
+{
+    private static readonly Guid BookId = Guid.NewGuid();
+    private static readonly Book Reading = new(BookId, "Dune", "Frank Herbert", ReadingStatus.Reading)
+    {
+        PageCount = 600,
+        Progress = 150,
+        StartedOn = ReadingDate.ForDay(new DateOnly(2026, 12, 2)),
+    };
+
+    [Fact]
+    public async Task ThePageIsUpdatedFromTheBookScreen()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.OpenCommand.Execute(BookId);
+            screen.Update();
+            Assert.Contains("page 150 of 600", screen.View.VisibleText(), StringComparer.Ordinal);
+
+            Button update = screen.View.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, "Update page"));
+            update.Command!.Execute(update.CommandParameter);
+            screen.Update();
+            screen.Press("One more");
+            screen.View.Named<TextBox>("PageInput").Text = "300";
+            screen.Library.Reading!.SavePageCommand.Execute(parameter: null);
+            screen.Update();
+
+            Assert.Contains("50%", screen.View.VisibleText(), StringComparer.Ordinal);
+            Assert.Contains("page 300 of 600", screen.View.VisibleText(), StringComparer.Ordinal);
+            Assert.True(screen.Library.ShowDetails);
+        }, scale: 1, Reading);
+    }
+
+    [Fact]
+    public async Task ABookToReadStartsWithOneTapAndShowsNoDates()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.OpenCommand.Execute(BookId);
+            screen.Update();
+            Assert.DoesNotContain("Started", screen.View.VisibleText(), StringComparer.Ordinal);
+            Assert.False(screen.View.Named<LocalCover>("SavedCover").IsEffectivelyVisible);
+
+            screen.Press("Start reading");
+
+            _ = screen.View.VisibleButton("Started, 22 December 2026");
+            _ = screen.View.VisibleButton("Status, Reading");
+        }, scale: 1, new Book(BookId, "Dune", "Frank Herbert"));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task BothDatesOfAFinishedBookCanBeEditedAndCleared(double scale)
+    {
+        Book finished = Reading with { Status = ReadingStatus.Finished, Progress = null, FinishedOn = ReadingDate.ForYear(2026) };
+
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.OpenCommand.Execute(BookId);
+            screen.Update();
+            Assert.Contains("Finished 2026", screen.View.VisibleText(), StringComparer.Ordinal);
+
+            screen.Press("Finished, 2026");
+            screen.Press("Yesterday");
+            screen.Library.Reading!.ConfirmDateCommand.Execute(parameter: null);
+            screen.Update();
+            screen.Press("Started, 2 December 2026");
+            screen.Press("I don’t know");
+            screen.Library.Reading.ConfirmDateCommand.Execute(parameter: null);
+            screen.Update();
+
+            _ = screen.View.VisibleButton("Finished, 21 December 2026");
+            _ = screen.View.VisibleButton("Started, Unknown");
+        }, scale, finished);
+    }
+
+    [Fact]
+    public async Task ThePageCountIsEditedFromItsRow()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.OpenCommand.Execute(BookId);
+            screen.Update();
+
+            screen.Press("Pages, 600");
+            screen.View.Named<TextBox>("LengthInput").Text = "";
+            screen.Library.Reading!.SaveLengthCommand.Execute(parameter: null);
+            screen.Update();
+
+            _ = screen.View.VisibleButton("Pages, Unknown");
+            Assert.Equal("25%", screen.Library.SelectedBook!.Row.PercentText);
+        }, scale: 1, Reading);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task TheSheetButtonsShowTheirWholeText(double scale)
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.OpenCommand.Execute(BookId);
+            screen.Library.Reading!.OpenPage(BookId);
+            screen.Update();
+
+            string[] labels = ["Cancel", "Save page"];
+            Assert.All(labels, label =>
+            {
+                Button button = screen.View.GetVisualDescendants().OfType<Button>().Single(item => item.IsEffectivelyVisible && Equals(item.Content, label));
+                TextBlock text = button.GetVisualDescendants().OfType<TextBlock>().Single();
+                Assert.True(text.TextLayout.WidthIncludingTrailingWhitespace <= button.Bounds.Width - 32, label);
+                Assert.True(button.Bounds.Height >= 48, label);
+            });
+        }, scale, Reading);
+    }
+
+    [Fact]
+    public void BackClosesTheQuestionBeforeTheBook()
+    {
+        LibraryViewModel library = StackScreen.Open(Reading);
+        library.OpenCommand.Execute(BookId);
+        library.Reading!.OpenPage(BookId);
+
+        Assert.True(library.GoBack());
+
+        Assert.Equal((false, true), (library.Reading.HasSheet, library.ShowDetails));
+        Assert.True(library.GoBack());
+        Assert.True(library.ShowLibrary);
+    }
+
+    [Fact]
+    public void UndoEndsOnAnotherScreenAndAfterAShelfChange()
+    {
+        LibraryViewModel library = StackScreen.Open(Reading);
+        library.ChangeStatus(BookId, ReadingStatus.ToRead);
+        Assert.True(library.Reading!.HasUndo);
+
+        library.OpenCommand.Execute(BookId);
+        Assert.False(library.Reading.HasUndo);
+
+        library = StackScreen.Open(Reading);
+        library.OpenCommand.Execute(BookId);
+        library.SetStatusCommand.Execute("to-read");
+        Assert.True(library.Reading!.HasUndo);
+        library.OpenShelfChecklistCommand.Execute(parameter: null);
+        library.ShelfState!.ToggleMembershipCommand.Execute(StackScreen.ShelfId);
+        library.ShelfState.SaveMembershipCommand.Execute(parameter: null);
+
+        Assert.False(library.Reading.HasUndo);
+        Assert.Equal("Favourites", library.SelectedBook!.ShelvesText);
+    }
+
+    [Fact]
+    public void TheDetailsNameTheEditionAndTheSource()
+    {
+        BookMetadata metadata = new("/works/OL1W", "/books/OL1M", "Ace Books", "1990", "9780441172719", "", "eng", "A desert planet.", CoverId: null, ReadOnlyMemory<byte>.Empty);
+
+        BookDetails imported = BookDetails.Create(Reading with { Metadata = metadata }, shelves: null);
+        BookDetails byHand = BookDetails.Create(new Book(BookId, "Dune", "Frank Herbert", ReadingStatus.Finished), shelves: null);
+
+        Assert.Equal(("eng, Ace Books, 1990", "ISBN 9780441172719", "From Open Library"), (imported.EditionText, imported.IsbnText, imported.SourceText));
+        Assert.Equal(("", "", "Added by hand", "Finished", "None"), (byHand.EditionText, byHand.IsbnText, byHand.SourceText, byHand.FinishedHeading, byHand.ShelvesText));
+    }
+
+    [Fact]
+    public void StatsCountTheBooksFinishedThisYear()
+    {
+        Book finished = new(Guid.NewGuid(), "Emma", "Jane Austen", ReadingStatus.Finished);
+        LibraryViewModel library = StackScreen.Open(
+            finished with { FinishedOn = ReadingDate.ForDay(new DateOnly(2026, 1, 1)) },
+            finished with { Id = Guid.NewGuid(), FinishedOn = ReadingDate.ForYear(2025) },
+            finished with { Id = Guid.NewGuid() },
+            Reading);
+
+        library.ShowStatsCommand.Execute(parameter: null);
+        Assert.Equal(("2026", "1", "book finished"), (library.Stats!.YearText, library.Stats.CountText, library.Stats.CountLabel));
+
+        library.SelectLibraryCommand.Execute(parameter: null);
+        library.ChangeStatus(BookId, ReadingStatus.Finished);
+        library.Reading!.ConfirmDate();
+        library.ShowStatsCommand.Execute(parameter: null);
+
+        Assert.Equal(("2", "books finished"), (library.Stats.CountText, library.Stats.CountLabel));
+        Assert.True(library.GoBack());
+        Assert.True(library.ShowLibrary);
+    }
+}

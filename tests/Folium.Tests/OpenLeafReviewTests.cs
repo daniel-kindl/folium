@@ -1,5 +1,3 @@
-using Avalonia;
-using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media;
@@ -17,52 +15,6 @@ public sealed class OpenLeafReviewTests
     private static readonly Guid BookId = new(0x11111111, 0x2222, 0x3333, 0x44, 0x44, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55);
 
     [Fact]
-    public async Task LargeTextStatusButtonNamesTheFilterAndChangesIt()
-    {
-        await using HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
-        await session.Dispatch(() =>
-        {
-            App app = Assert.IsType<App>(Application.Current);
-            app.ApplySystemFontScale(2);
-            try
-            {
-                LibraryViewModel library = LibraryViewModel.Open(new MemoryStore([new Book(BookId, "Middlemarch", "George Eliot")]));
-                MainView view = new() { DataContext = library };
-                Window window = new() { Content = view, Width = 412, Height = 915 };
-                window.Show();
-                window.UpdateLayout();
-
-                Button status = view.FindControl<Button>("StatusFilter")!;
-                Assert.True(status.IsEffectivelyVisible);
-                Assert.Equal("Status: All", AutomationProperties.GetName(status));
-                Assert.Contains(status.GetVisualDescendants().OfType<TextBlock>(), text => Equals(text.Text, "Status: All"));
-                MenuFlyout menu = Assert.IsType<MenuFlyout>(status.Flyout);
-                menu.ShowAt(status);
-                window.UpdateLayout();
-                MenuItem[] items = [.. menu.Items.OfType<MenuItem>()];
-                Assert.Equal(["All", "To read", "Reading", "Finished"], items.Select(item => (string)item.Header!), StringComparer.Ordinal);
-
-                MenuItem reading = items[2];
-                reading.Command!.Execute(reading.CommandParameter);
-                window.UpdateLayout();
-                Assert.True(library.IsReadingSelected);
-                Assert.Equal("Status: Reading", library.StatusButtonLabel);
-
-                Button add = view.FindControl<Button>("AddBookButton")!;
-                Assert.Contains("folium-compact", add.Classes, StringComparer.Ordinal);
-                Assert.Equal("Add book", AutomationProperties.GetName(add));
-                Assert.DoesNotContain(add.GetVisualDescendants().OfType<TextBlock>(), text => text.IsEffectivelyVisible);
-                Assert.True(add.Bounds.Height >= 56);
-                window.Close();
-            }
-            finally
-            {
-                app.ApplySystemFontScale(1);
-            }
-        }, TestContext.Current.CancellationToken);
-    }
-
-    [Fact]
     public async Task SelectedFilterShowsACheckInTheOnPrimaryColor()
     {
         await using HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
@@ -72,82 +24,30 @@ public sealed class OpenLeafReviewTests
             MainView view = new() { DataContext = library };
             Window window = new() { Content = view, Width = 412, Height = 915, RequestedThemeVariant = ThemeVariant.Light };
             window.Show();
+            library.ToggleFilterSheetCommand.Execute(parameter: null);
             window.UpdateLayout();
 
-            Avalonia.Controls.Shapes.Path allCheck = Check(view, "AllFilter");
+            Viewbox allCheck = Check(view, "AllFilter");
             Assert.True(allCheck.IsEffectivelyVisible);
-            AssertColor("#FFFFFF", allCheck.Stroke);
+            AssertColor("#FFFFFF", Mark(allCheck).Stroke);
             Assert.False(Check(view, "ToReadFilter").IsEffectivelyVisible);
 
             window.RequestedThemeVariant = ThemeVariant.Dark;
             window.UpdateLayout();
-            AssertColor("#11151C", allCheck.Stroke);
+            AssertColor("#11151C", Mark(allCheck).Stroke);
             window.Close();
         }, TestContext.Current.CancellationToken);
     }
 
-    [Fact]
-    public async Task ListRowStatusShowsAnIconAndTheStatusColor()
+    private static Viewbox Check(MainView view, string filter)
     {
-        await using HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
-        await session.Dispatch(() =>
-        {
-            LibraryViewModel library = LibraryViewModel.Open(new MemoryStore([new Book(BookId, "Middlemarch", "George Eliot", ReadingStatus.Reading)]));
-            MainView view = new() { DataContext = library };
-            Window window = new() { Content = view, Width = 412, Height = 915, RequestedThemeVariant = ThemeVariant.Light };
-            window.Show();
-            window.UpdateLayout();
-
-            ItemsControl list = view.FindControl<ItemsControl>("LibraryBooksList")!;
-            TextBlock status = list.GetVisualDescendants().OfType<TextBlock>().Single(text => Equals(text.Text, "Reading"));
-            AssertColor("#2A4BB5", status.Foreground);
-            Avalonia.Controls.Shapes.Path icon = status.GetVisualParent()!.GetVisualDescendants().OfType<Panel>()
-                .Single(panel => panel.Children.OfType<Avalonia.Controls.Shapes.Path>().Any())
-                .Children.OfType<Avalonia.Controls.Shapes.Path>().Single(path => path.IsEffectivelyVisible);
-            AssertColor("#2A4BB5", icon.Stroke);
-
-            window.RequestedThemeVariant = ThemeVariant.Dark;
-            window.UpdateLayout();
-            AssertColor("#AFC0FF", status.Foreground);
-            window.Close();
-        }, TestContext.Current.CancellationToken);
+        return view.Named<Button>(filter).GetVisualDescendants().OfType<Viewbox>()
+            .Single(box => box.Classes.Contains("folium-check"));
     }
 
-    [Fact]
-    public async Task PlaceholderToneFollowsALiveThemeChange()
+    private static Avalonia.Controls.Shapes.Path Mark(Viewbox check)
     {
-        await using HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
-        await session.Dispatch(() =>
-        {
-            LibraryViewModel library = LibraryViewModel.Open(new MemoryStore([new Book(BookId, "Middlemarch", "George Eliot")]));
-            MainView view = new() { DataContext = library };
-            Window window = new() { Content = view, Width = 412, Height = 915, RequestedThemeVariant = ThemeVariant.Light };
-            window.Show();
-            window.UpdateLayout();
-
-            CoverTone cover = view.FindControl<ItemsControl>("LibraryBooksList")!.GetVisualDescendants().OfType<CoverTone>().Single();
-            string tone = CoverPlaceholder.Tone(BookId);
-            AssertColor(Resource(CoverTone.BrushKey(tone, ink: false), ThemeVariant.Light), cover.Background);
-            AssertColor(Resource(CoverTone.BrushKey(tone, ink: true), ThemeVariant.Light), cover.Ink);
-
-            window.RequestedThemeVariant = ThemeVariant.Dark;
-            window.UpdateLayout();
-            AssertColor(Resource(CoverTone.BrushKey(tone, ink: false), ThemeVariant.Dark), cover.Background);
-            AssertColor(Resource(CoverTone.BrushKey(tone, ink: true), ThemeVariant.Dark), cover.Ink);
-            window.Close();
-        }, TestContext.Current.CancellationToken);
-    }
-
-    private static Avalonia.Controls.Shapes.Path Check(MainView view, string filter)
-    {
-        return view.FindControl<Button>(filter)!.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>()
-            .Single(path => path.Classes.Contains("folium-check"));
-    }
-
-    private static string Resource(string key, ThemeVariant variant)
-    {
-        Assert.True(Application.Current!.TryGetResource(key, variant, out object? value), key);
-        return Assert.IsType<SolidColorBrush>(value).Color.ToString();
+        return Assert.IsType<Avalonia.Controls.Shapes.Path>(check.Child);
     }
 
     private static void AssertColor(string expected, IBrush? actual)

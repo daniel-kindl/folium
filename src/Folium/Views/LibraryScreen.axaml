@@ -127,7 +127,7 @@
                 <TextBlock Text="{Binding EmptyMessage}" Classes="folium-section" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
                 <Button Command="{Binding ShowSearchCommand}" Classes="folium-primary" AutomationProperties.Name="Find a book">
                     <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
-                            <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumSearchIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                            <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumSearchIcon}" Classes="folium-icon folium-icon-primary" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                             <TextBlock Text="Find a book" Classes="folium-label" TextWrapping="Wrap" VerticalAlignment="Center" />
                         </DockPanel>
                 </Button>
