@@ -1,5 +1,6 @@
 using System.Globalization;
 using Folium.Books;
+using Folium.Search;
 
 namespace Folium.ViewModels;
 
@@ -81,7 +82,8 @@ public sealed record BookDetails(BookRow Row)
     {
         return metadata is null
             ? ""
-            : string.Join(", ", new[] { metadata.Language, metadata.Publisher, metadata.PublicationDate, metadata.Edition }
+            : string.Join(", ", LanguageName.All(metadata.Language)
+                .Concat([metadata.Publisher, metadata.PublicationDate, metadata.Edition])
                 .Where(part => !string.IsNullOrEmpty(part)));
     }
 }

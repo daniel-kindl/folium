@@ -321,7 +321,7 @@ public sealed class StackBookTests
         BookDetails imported = BookDetails.Create(Reading with { Metadata = metadata }, shelves: null);
         BookDetails byHand = BookDetails.Create(new Book(BookId, "Dune", "Frank Herbert", ReadingStatus.Finished), shelves: null);
 
-        Assert.Equal(("eng, Ace Books, 1990", "ISBN 9780441172719", "From Open Library"), (imported.EditionText, imported.IsbnText, imported.SourceText));
+        Assert.Equal(("English, Ace Books, 1990", "ISBN 9780441172719", "From Open Library"), (imported.EditionText, imported.IsbnText, imported.SourceText));
         Assert.Equal(("", "", "Added by hand", "Finished", "None"), (byHand.EditionText, byHand.IsbnText, byHand.SourceText, byHand.FinishedHeading, byHand.ShelvesText));
     }
 
