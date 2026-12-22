@@ -3,11 +3,11 @@
 - Related area/domain: whole app UI, search, library storage, backup
 - Complexity: High (new look on every screen and a new storage version)
 - Specification version: 0.2
-- Status: DRAFT
+- Status: REVIEWED - AWAITING OWNER APPROVAL
 - Author: Claude (Opus 5.6) for Daniel Kindl
 - Revision date: 2026-12-22
 - Approval reference: none (until explicit owner approval of this exact revision)
-- Independent review: none
+- Independent review: Antigravity (Gemini 4 Neon) on 0.2, commit 50e3584: READY FOR OWNER APPROVAL
 - Approved snapshot: none (until first approval)
 - Supersedes: none. When approved, it replaces the Open Leaf visual decisions in `docs/design/README.md`.
 - Revision reason: fixes from the independent review of 0.1
@@ -148,13 +148,14 @@ counts and dates in the screens are samples.
 - R-052: Backup version 3 holds the new fields, the goals and the export time. Versions 1 and 2 still restore. AC-052: export and restore gives an equal library, and stored version 1 and 2 files restore. Trace: R-052 -> AC-052 -> backup tests.
 - R-053: A library file or backup that breaks a stored rule below is rejected as a whole and the saved library stays unchanged. A date after the phone's current date is not an error in a file, so a wrong clock never locks the library. AC-053: a test for each rule, an unknown version, and a file with a date after today that opens and restores. Trace: R-053 -> AC-053 -> storage and backup tests.
 
-Stored rules for version 4 and backup version 3:
+  Stored rules for version 4 and backup version 3:
 
-- A page count is from 1 to 99,999, or absent.
-- Only a Reading book has progress. It is a page from 0 to the page count when there is a page count, else a percentage from 0 to 100. A Reading book always has progress.
-- A To read book has no dates. A Reading book has no finish date.
-- A date is a valid calendar date or a year, not before 1900. The finish is not before the start, compared as in R-036.
-- A goal is from 1 to 999, with one goal at most for a year, and the year is not before 1900.
+  - A page count is from 1 to 99,999, or absent.
+  - Only a Reading book has progress. It is a page from 0 to the page count when there is a page count, else a percentage from 0 to 100. A Reading book always has progress.
+  - A To read book has no dates. A Reading book has no finish date.
+  - A date is a valid calendar date or a year, not before 1900. The finish is not before the start, compared as in R-036.
+  - A goal is from 1 to 999, with one goal at most for a year, and the year is not before 1900.
+
 - R-054: The restore question gives the counts of the library on the phone and, apart from them, the counts of the backup. For an empty library it says that no saved book is replaced. For a library that cannot be opened it says that the unreadable library on this phone is replaced, and gives no count for it. AC-054: view model tests with 0 books, 13 books and an unreadable library. Trace: R-054 -> AC-054 -> view model tests.
 - R-055: The cover answer is an app setting. It is not in the library or the backup. AC-055: a backup test finds no such field. Trace: R-055 -> AC-055 -> backup tests.
 
@@ -224,4 +225,4 @@ Limits: a small sample on one day. The response shape is not a documented promis
 | Version | Status | Author/date | Changed IDs/reason | Snapshot | Independent review | Owner approval |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0.1 | DRAFT | Claude, 2026-12-22 | First draft | none | none | none |
-| 0.2 | DRAFT | Claude, 2026-12-22 | R-003, R-004, R-012, R-020, R-021, R-024, R-027, R-033 to R-037, R-040, R-042, R-050, R-053, R-054 | none | Antigravity on 0.1 (3e3a721): REQUEST CHANGES | none |
+| 0.2 | REVIEWED - AWAITING OWNER APPROVAL | Claude, 2026-12-22 | R-003, R-004, R-012, R-020, R-021, R-024, R-027, R-033 to R-037, R-040, R-042, R-050, R-053, R-054 | none | Antigravity on 0.1 (3e3a721): REQUEST CHANGES. On 0.2 (50e3584): READY FOR OWNER APPROVAL. After it, only list layout and status text changed | none |
