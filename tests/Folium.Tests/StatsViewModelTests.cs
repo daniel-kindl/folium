@@ -34,6 +34,22 @@ public sealed class StatsViewModelTests
         Assert.Equal((2026, false, "Nothing finished in 2026 yet"), (stats.Year, stats.HasYears, stats.EmptyText));
     }
 
+    [Fact]
+    public void AYearThatLeftTheChoicesDoesNotComeBackByItself()
+    {
+        LocalClock clock = new(new(2026, 12, 22, 9, 0, 0, TimeSpan.Zero), TimeSpan.Zero);
+        PersonalLibrary library = new(new TestStore([], new() { [2024] = 5 }), clock);
+        StatsViewModel stats = new(library, new ReadingViewModel(library, clock), clock);
+        stats.Select(2024);
+        library.SetGoal(2024, books: null);
+        stats.Refresh();
+
+        library.SetGoal(2024, books: 6);
+        stats.Refresh();
+
+        Assert.Equal((2026, true), (stats.Year, stats.HasYears));
+    }
+
     [Theory]
     [InlineData(0, false, "", 0)]
     [InlineData(4, true, "2 more to reach your goal of 4", 50)]
@@ -102,6 +118,10 @@ public sealed class StatsViewModelTests
         stats.StepBackCommand.Execute(parameter: null);
         stats.StepBackCommand.Execute(parameter: null);
         Assert.Equal("1", stats.GoalSheet.ValueText);
+
+        stats.GoalSheet.ValueText = "1000";
+        stats.StepBackCommand.Execute(parameter: null);
+        Assert.Equal("999", stats.GoalSheet.ValueText);
     }
 
     [Fact]

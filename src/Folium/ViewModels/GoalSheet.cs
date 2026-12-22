@@ -37,15 +37,15 @@ public sealed class GoalSheet : ObservableModel
     internal int Year { get; }
 
     /// <summary>The entered goal. Null when it is not a possible goal.</summary>
-    internal int? Value => int.TryParse(ValueText, NumberStyles.None, CultureInfo.CurrentCulture, out int value) && ReadingRules.IsGoal(Year, value)
-        ? value
-        : null;
+    internal int? Value => Number is int value && ReadingRules.IsGoal(Year, value) ? value : null;
+
+    private int? Number => int.TryParse(ValueText, NumberStyles.None, CultureInfo.CurrentCulture, out int value) ? value : null;
 
     /// <summary>Changes the number and keeps it a possible goal.</summary>
     /// <param name="change">The number of books to add.</param>
     internal void Step(int change)
     {
-        ValueText = Math.Clamp((Value ?? 0) + change, 1, ReadingRules.MAXIMUM_GOAL).ToString(CultureInfo.InvariantCulture);
+        ValueText = Math.Clamp((Number ?? 0L) + change, 1, ReadingRules.MAXIMUM_GOAL).ToString(CultureInfo.InvariantCulture);
     }
 
     /// <summary>Shows why the number is not a possible goal.</summary>
