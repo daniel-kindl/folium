@@ -12,6 +12,15 @@
         <Style Selector="UserControl:large UniformGrid">
             <Setter Property="Columns" Value="1" />
         </Style>
+        <Style Selector="StackPanel.folium-cover-text">
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+        <Style Selector="UserControl:large StackPanel.folium-cover-text">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Margin" Value="0,12,0,0" />
+        </Style>
         <Style Selector="Button.folium-detail Grid">
             <Setter Property="ColumnSpacing" Value="{StaticResource FoliumSpacingMd}" />
         </Style>
@@ -20,10 +29,10 @@
         <Grid RowDefinitions="*,Auto" IsVisible="{Binding ShowForm}">
             <ScrollViewer x:Name="AddBookScroll" IsEnabled="{Binding !Cover.IsLoading}">
                 <StackPanel Spacing="{StaticResource FoliumSpacingLg}" Margin="16,8,16,16">
-                    <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding ShowSummary}">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" IsVisible="{Binding ShowSummary}">
                         <views:CoverTile x:Name="AddCover" DataContext="{Binding Cover.Image}" IsVisible="{Binding Exists}" Margin="0,0,16,0" Width="{StaticResource FoliumCoverEditionPreviewWidth}" Height="{StaticResource FoliumCoverEditionPreviewHeight}" />
-                        <StackPanel Grid.Column="1" Spacing="{StaticResource FoliumSpacingXs}">
-                            <TextBlock Text="{Binding Title}" Classes="folium-title" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
+                        <StackPanel Classes="folium-cover-text" Spacing="{StaticResource FoliumSpacingXs}">
+                            <TextBlock x:Name="AddTitle" Text="{Binding Title}" Classes="folium-title" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
                             <TextBlock Text="{Binding Author}" Classes="folium-muted" TextWrapping="Wrap" />
                             <Button Content="Edit details" Command="{Binding EditDetailsCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
                         </StackPanel>

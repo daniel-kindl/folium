@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Folium.Storage;
@@ -35,6 +36,24 @@ public sealed class CoverQuestionTests
             Assert.False(Assert.Single(screen.Library.Books).Metadata!.Cover.IsEmpty);
             Assert.DoesNotContain(QUESTION, screen.View.VisibleText(), StringComparer.Ordinal);
         }, scale: 1, new FakeOpenLibrary());
+    }
+
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(2, true)]
+    public async Task LargeTextPutsTheTitleUnderTheCover(double scale, bool isUnder)
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Press("Find or add");
+            screen.Type("FindInput", "Dune");
+            screen.PressEnter();
+            screen.Press("Dune, Frank Herbert, 1965, English");
+
+            Rect cover = screen.BoundsOf(screen.View.Named<CoverTile>("AddCover"));
+            Rect title = screen.BoundsOf(screen.View.Named<TextBlock>("AddTitle"));
+            Assert.Equal((isUnder, !isUnder), (title.Top >= cover.Bottom, title.Left >= cover.Right));
+        }, scale, new FakeOpenLibrary());
     }
 
     [Fact]
