@@ -37,11 +37,22 @@ public sealed class RestoreQuestionTests
     [InlineData("2026-12-18T22:59:00Z", "0 shelves, exported 18 December 2026")]
     [InlineData("2026-12-18T23:01:00Z", "0 shelves, exported 19 December 2026")]
     [InlineData("0001-01-01T00:00:00Z", "0 shelves, exported 1 January 0001")]
+    [InlineData("9999-12-31T23:30:00Z", "0 shelves, exported 31 December 9999")]
     public void TheExportDayIsTheLocalDay(string time, string detail)
     {
         RestoreQuestion question = new(new(Library(books: 0, shelves: 0), DateTimeOffset.Parse(time, CultureInfo.InvariantCulture)), current: null, Clock);
 
         Assert.Equal(detail, question.DetailText);
+    }
+
+    [Fact]
+    public void AnExportAtTheStartOfTheCalendarHasADayWestOfGreenwich()
+    {
+        LocalClock west = new(new(2026, 12, 22, 9, 0, 0, TimeSpan.Zero), TimeSpan.FromHours(-5));
+
+        RestoreQuestion question = new(new(Library(books: 0, shelves: 0), DateTimeOffset.MinValue), current: null, west);
+
+        Assert.Equal("0 shelves, exported 1 January 0001", question.DetailText);
     }
 
     [Theory]
@@ -82,6 +93,11 @@ public sealed class RestoreQuestionTests
             screen.Update();
             screen.AssertFits();
             screen.Press("Keep mine");
+            Assert.True(library.ShowLoadError);
+
+            library.PrepareRestore(LibraryBackup.ExportSnapshot(Library(books: 8, shelves: 1), clock: Clock));
+            screen.Update();
+            screen.Press("Back");
             Assert.True(library.ShowLoadError);
 
             library.PrepareRestore(LibraryBackup.ExportSnapshot(Library(books: 8, shelves: 1), clock: Clock));

@@ -261,7 +261,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     public bool ShowAppBar => !ShowLibrary && !ShowDetailsLayer && !ShowStats && !ShowFind;
 
     /// <summary>True when the app bar shows Back.</summary>
-    public bool ShowBack => _library is not null && !ShowLibrary && !ShowStats && !ShowFind && !ShowLoadError;
+    public bool ShowBack => (_library is not null || ShowRestore) && !ShowLibrary && !ShowStats && !ShowFind && !ShowLoadError;
 
     /// <summary>True when the settings are open.</summary>
     public bool ShowSettings => _library is not null && _screen == Screen.Settings;
