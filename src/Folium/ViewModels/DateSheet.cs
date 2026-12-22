@@ -63,8 +63,15 @@ public sealed class DateSheet : ObservableModel
         {
             field = value;
             SetError("");
-            Raise(nameof(Day));
+            Raise(nameof(Day), nameof(PickedDay));
         }
+    }
+
+    /// <summary>The chosen day in the type of the date picker.</summary>
+    public DateTimeOffset? PickedDay
+    {
+        get => Day is DateOnly day ? new DateTimeOffset(day.ToDateTime(TimeOnly.MinValue)) : null;
+        set => Day = value is DateTimeOffset picked ? DateOnly.FromDateTime(picked.DateTime) : null;
     }
 
     /// <summary>The year in the field.</summary>

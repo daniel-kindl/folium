@@ -274,7 +274,7 @@ public sealed class ReadingViewModelTests
         reading.ConfirmDate();
 
         Assert.NotNull(reading.Date);
-        Assert.Equal("Folium could not save this change.", reading.SaveError);
+        Assert.Equal("Folium could not save this status.", reading.SaveError);
         Assert.False(reading.HasUndo);
 
         store.FailWrites = false;

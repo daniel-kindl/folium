@@ -81,6 +81,9 @@ public sealed record BookRow(Guid Id, string Title, string Author, string Status
     /// <summary>The current page in the words shown on a large spine. Empty when the book has no page.</summary>
     public string PageText => Page is int page ? string.Create(CultureInfo.InvariantCulture, $"page {page}") : "";
 
+    /// <summary>The percentage and, when it is known, the page.</summary>
+    public string ProgressText => Page is null ? PercentText : $"{PercentText}, {PageText}";
+
     /// <summary>The spoken name of the row: title, author, status, and the progress of a book that is being read.</summary>
     public string AccessibleName => string.Join(", ", SpokenParts());
 

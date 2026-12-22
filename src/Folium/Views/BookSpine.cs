@@ -17,6 +17,10 @@ public sealed class BookSpine : Decorator
     public static readonly StyledProperty<IBrush?> InkProperty =
         AvaloniaProperty.Register<BookSpine, IBrush?>(nameof(Ink));
 
+    /// <summary>Backing property for a surface in the book's colour without a status.</summary>
+    public static readonly StyledProperty<bool> IsSolidProperty =
+        AvaloniaProperty.Register<BookSpine, bool>(nameof(IsSolid));
+
     private static readonly StyledProperty<IBrush?> FillProperty =
         AvaloniaProperty.Register<BookSpine, IBrush?>("Fill");
 
@@ -37,9 +41,10 @@ public sealed class BookSpine : Decorator
 
     static BookSpine()
     {
-        AffectsRender<BookSpine>(BookProperty, FillProperty, UnreadProperty, OutlineProperty);
-        AffectsMeasure<BookSpine>(BookProperty, BodySizeProperty);
+        AffectsRender<BookSpine>(BookProperty, IsSolidProperty, FillProperty, UnreadProperty, OutlineProperty);
+        AffectsMeasure<BookSpine>(BookProperty, IsSolidProperty, BodySizeProperty);
         _ = BookProperty.Changed.AddClassHandler<BookSpine>((spine, _) => spine.BindBrushes());
+        _ = IsSolidProperty.Changed.AddClassHandler<BookSpine>((spine, _) => spine.BindBrushes());
     }
 
     /// <summary>Creates a spine that follows the text size of the app.</summary>
@@ -53,6 +58,13 @@ public sealed class BookSpine : Decorator
     {
         get => GetValue(BookProperty);
         set => SetValue(BookProperty, value);
+    }
+
+    /// <summary>True to fill the whole width with the book's colour and to leave out the status.</summary>
+    public bool IsSolid
+    {
+        get => GetValue(IsSolidProperty);
+        set => SetValue(IsSolidProperty, value);
     }
 
     /// <summary>The color for text and icons on the spine.</summary>
@@ -72,6 +84,12 @@ public sealed class BookSpine : Decorator
         }
 
         Rect bounds = new(Bounds.Size);
+        if (IsSolid)
+        {
+            context.FillRectangle(GetValue(FillProperty) ?? Brushes.Transparent, bounds);
+            return;
+        }
+
         using (context.PushClip(new RoundedRect(bounds, CORNER)))
         {
             context.FillRectangle(GetValue(UnreadProperty) ?? Brushes.Transparent, bounds);
@@ -114,7 +132,7 @@ public sealed class BookSpine : Decorator
 
     private double SpineWidth(double row)
     {
-        return Book is BookRow book
+        return !IsSolid && Book is BookRow book
             ? row * Spine.WidthPercent(book.PageCount, book.ReadingStatus, GetValue(BodySizeProperty) / NORMAL_BODY_SIZE) / 100
             : row;
     }
@@ -133,8 +151,9 @@ public sealed class BookSpine : Decorator
         }
 
         _brushes.Add(Bind(FillProperty, this.GetResourceObservable(Key(book.Colour, ""))));
-        _brushes.Add(Bind(UnreadProperty, this.GetResourceObservable(book.IsToRead ? "FoliumSurfaceBrush" : Key(book.Colour, "Unread"))));
+        bool isOutline = book.IsToRead && !IsSolid;
+        _brushes.Add(Bind(UnreadProperty, this.GetResourceObservable(isOutline ? "FoliumSurfaceBrush" : Key(book.Colour, "Unread"))));
         _brushes.Add(Bind(OutlineProperty, this.GetResourceObservable("FoliumDividerBrush")));
-        _brushes.Add(Bind(InkProperty, this.GetResourceObservable(book.IsToRead ? "FoliumTextBrush" : Key(book.Colour, "Ink"))));
+        _brushes.Add(Bind(InkProperty, this.GetResourceObservable(isOutline ? "FoliumTextBrush" : Key(book.Colour, "Ink"))));
     }
 }

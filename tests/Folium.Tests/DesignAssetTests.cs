@@ -16,7 +16,7 @@ public sealed class DesignAssetTests
     private const string CZECH = "Příliš žluťoučký kůň úpěl ďábelské ódy";
     private const string OTHER_SCRIPTS = "ΩμέγαКнига";
     private static readonly string[] FontFaces = ["AtkinsonHyperlegibleNext-Regular", "AtkinsonHyperlegibleNext-SemiBold", "BricolageGrotesque-Bold", "NotoSans-Regular", "NotoSans-SemiBold"];
-    private static readonly string[] Icons = ["FoliumLibraryIcon", "FoliumBookIcon", "FoliumAddIcon", "FoliumEditIcon", "FoliumDeleteIcon", "FoliumSearchIcon", "FoliumToReadIcon", "FoliumReadingIcon", "FoliumReadIcon", "FoliumTimeIcon", "FoliumErrorIcon", "FoliumBackIcon", "FoliumOverflowIcon", "FoliumEmptyIcon", "FoliumOnlineIcon", "FoliumOfflineIcon", "FoliumRetryIcon", "FoliumExportBackupIcon", "FoliumRestoreBackupIcon", "FoliumViewGridIcon", "FoliumViewListIcon", "FoliumSortIcon", "FoliumClearIcon", "FoliumCheckIcon", "FoliumExpandIcon"];
+    private static readonly string[] Icons = ["FoliumLibraryIcon", "FoliumBookIcon", "FoliumAddIcon", "FoliumEditIcon", "FoliumDeleteIcon", "FoliumSearchIcon", "FoliumToReadIcon", "FoliumReadingIcon", "FoliumReadIcon", "FoliumTimeIcon", "FoliumErrorIcon", "FoliumBackIcon", "FoliumOverflowIcon", "FoliumEmptyIcon", "FoliumOnlineIcon", "FoliumOfflineIcon", "FoliumRetryIcon", "FoliumExportBackupIcon", "FoliumRestoreBackupIcon", "FoliumStatsIcon", "FoliumViewListIcon", "FoliumLessIcon", "FoliumClearIcon", "FoliumCheckIcon", "FoliumExpandIcon"];
 
     [Fact]
     public async Task AppEmbedsFontFacesAndLucideGeometry()

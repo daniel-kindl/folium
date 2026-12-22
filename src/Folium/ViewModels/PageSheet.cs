@@ -62,18 +62,6 @@ public sealed class PageSheet : ObservableModel
         ValueText = Text(Math.Clamp((Value ?? 0) + change, 0, _maximum));
     }
 
-    /// <summary>Goes one page or one percent forward.</summary>
-    public void StepForward()
-    {
-        Step(1);
-    }
-
-    /// <summary>Goes one page or one percent back.</summary>
-    public void StepBack()
-    {
-        Step(-1);
-    }
-
     internal void Reject()
     {
         Error = string.Create(CultureInfo.InvariantCulture, $"Enter a {(IsPercentage ? "percentage" : "page")} from 0 to {_maximum}.");

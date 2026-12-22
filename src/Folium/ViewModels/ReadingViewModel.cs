@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Windows.Input;
 using Folium.Books;
 using Folium.Storage;
 
@@ -12,6 +13,48 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
     private readonly PersonalLibrary _library = library ?? throw new ArgumentNullException(nameof(library));
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
     private Book? _previous;
+
+    /// <summary>Opens the page question. The parameter is the book identifier.</summary>
+    public ICommand OpenPageCommand => field ??= ForBook(OpenPage);
+
+    /// <summary>Opens the question for the number of pages. The parameter is the book identifier.</summary>
+    public ICommand OpenLengthCommand => field ??= ForBook(OpenLength);
+
+    /// <summary>Opens the question for the start date. The parameter is the book identifier.</summary>
+    public ICommand EditStartCommand => field ??= ForBook(EditStart);
+
+    /// <summary>Opens the question for the finish date. The parameter is the book identifier.</summary>
+    public ICommand EditFinishCommand => field ??= ForBook(EditFinish);
+
+    /// <summary>Selects an answer to the date question. The parameter is a <see cref="DateChoice"/>.</summary>
+    public ICommand ChooseDateCommand => field ??= Command(choice => Date?.Choose(choice));
+
+    /// <summary>Saves the answer to the date question.</summary>
+    public ICommand ConfirmDateCommand => field ??= Command(_ => ConfirmDate());
+
+    /// <summary>Goes one page or one percent back.</summary>
+    public ICommand StepBackCommand => field ??= Command(_ => Page?.Step(-1));
+
+    /// <summary>Goes one page or one percent forward.</summary>
+    public ICommand StepForwardCommand => field ??= Command(_ => Page?.Step(1));
+
+    /// <summary>Saves the page.</summary>
+    public ICommand SavePageCommand => field ??= Command(_ => SavePage());
+
+    /// <summary>Opens the finish question from the page question.</summary>
+    public ICommand FinishFromPageCommand => field ??= Command(_ => FinishFromPage());
+
+    /// <summary>Saves the number of pages.</summary>
+    public ICommand SaveLengthCommand => field ??= Command(_ => SaveLength());
+
+    /// <summary>Closes the open question and saves nothing.</summary>
+    public ICommand CloseSheetCommand => field ??= Command(_ => CloseSheet());
+
+    /// <summary>Puts back the book from before the last change.</summary>
+    public ICommand UndoCommand => field ??= Command(_ => Undo());
+
+    /// <summary>Removes the Undo message.</summary>
+    public ICommand EndUndoCommand => field ??= Command(_ => EndUndo());
 
     /// <summary>Raised after each saved change.</summary>
     public event EventHandler? LibraryChanged;
@@ -53,7 +96,7 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
             return;
         }
 
-        _ = Save(book, () => _library.SetStatus(id, status));
+        _ = Save(book, () => _library.SetStatus(id, status), subject: "status");
     }
 
     /// <summary>Opens the question that changes the start date. A book to read has no dates and is ignored.</summary>
@@ -194,6 +237,22 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
 
     private DateOnly Today => DateOnly.FromDateTime(_clock.GetLocalNow().DateTime);
 
+    private static RelayCommand Command(Action<object?> execute)
+    {
+        return new(execute, _ => true);
+    }
+
+    private static RelayCommand ForBook(Action<Guid> open)
+    {
+        return Command(id =>
+        {
+            if (id is Guid book)
+            {
+                open(book);
+            }
+        });
+    }
+
     private static bool Removes(Book before, Book after)
     {
         return (before.StartedOn is not null && after.StartedOn is null)
@@ -206,7 +265,7 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
         return _library.Books.FirstOrDefault(book => book.Id == id);
     }
 
-    private bool Save(Book before, Func<Book> change, bool canUndo = true)
+    private bool Save(Book before, Func<Book> change, bool canUndo = true, string subject = "change")
     {
         try
         {
@@ -220,7 +279,7 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
         catch (LibraryStoreException exception)
         {
             Trace.TraceError(exception.ToString());
-            SetError("Folium could not save this change.");
+            SetError($"Folium could not save this {subject}.");
             return false;
         }
     }
@@ -229,7 +288,7 @@ public sealed class ReadingViewModel(PersonalLibrary library, TimeProvider? cloc
     {
         return question switch
         {
-            DateQuestion.Finish => Save(book, () => _library.SetStatus(book.Id, ReadingStatus.Finished, date)),
+            DateQuestion.Finish => Save(book, () => _library.SetStatus(book.Id, ReadingStatus.Finished, date), subject: "status"),
             DateQuestion.Started => Save(book, () => _library.SetDates(book.Id, date, book.FinishedOn), canUndo: false),
             DateQuestion.Finished => Save(book, () => _library.SetDates(book.Id, book.StartedOn, date), canUndo: false),
             _ => throw new InvalidOperationException("The date question is not a defined value."),

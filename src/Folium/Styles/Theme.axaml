@@ -153,6 +153,8 @@
     <x:Double x:Key="FoliumSectionLineHeight">28</x:Double>
     <x:Double x:Key="FoliumTitleFontSize">30</x:Double>
     <x:Double x:Key="FoliumTitleLineHeight">36</x:Double>
+    <x:Double x:Key="FoliumDisplayFontSize">40</x:Double>
+    <x:Double x:Key="FoliumDisplayLineHeight">46</x:Double>
     <x:Double x:Key="FoliumLabelSmallFontSize">14</x:Double>
     <x:Double x:Key="FoliumLabelSmallLineHeight">20</x:Double>
     <x:Double x:Key="FoliumSpacingXs">4</x:Double>

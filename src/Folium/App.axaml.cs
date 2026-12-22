@@ -19,6 +19,7 @@ public class App : Application
         "FoliumLabelFontSize", "FoliumLabelLineHeight",
         "FoliumSectionFontSize", "FoliumSectionLineHeight",
         "FoliumTitleFontSize", "FoliumTitleLineHeight",
+        "FoliumDisplayFontSize", "FoliumDisplayLineHeight",
         "FoliumLabelSmallFontSize", "FoliumLabelSmallLineHeight",
     ];
     private static Dictionary<string, double>? _baseFontMetrics;
