@@ -6,18 +6,27 @@
                   x:Class="Folium.Views.BookScreen"
                   x:DataType="vm:LibraryViewModel">
     <UserControl.Styles>
-        <Style Selector="views|BookScreen:large TextBlock.folium-detail-value">
+        <Style Selector="TextBlock.folium-detail-value">
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+        <Style Selector=":is(Control).folium-cover-column">
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+        <Style Selector="UniformGrid">
+            <Setter Property="Columns" Value="2" />
+        </Style>
+        <Style Selector="UserControl:large TextBlock.folium-detail-value">
             <Setter Property="Grid.Row" Value="1" />
             <Setter Property="Grid.Column" Value="0" />
             <Setter Property="Grid.ColumnSpan" Value="2" />
         </Style>
-        <Style Selector="views|BookScreen:large TextBlock.folium-detail-name">
+        <Style Selector="UserControl:large TextBlock.folium-detail-name">
             <Setter Property="Grid.ColumnSpan" Value="2" />
         </Style>
-        <Style Selector="views|BookScreen:large UniformGrid">
+        <Style Selector="UserControl:large UniformGrid">
             <Setter Property="Columns" Value="1" />
         </Style>
-        <Style Selector="views|BookScreen:large :is(Control).folium-cover-column">
+        <Style Selector="UserControl:large :is(Control).folium-cover-column">
             <Setter Property="Grid.Row" Value="1" />
             <Setter Property="Grid.Column" Value="0" />
             <Setter Property="HorizontalAlignment" Value="Left" />
@@ -45,10 +54,10 @@
                                                 AutomationProperties.Name="Delete book">
                                             <Button.ContentTemplate>
                                                 <DataTemplate x:DataType="x:String">
-                                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource FoliumSpacingMd}">
+                                                    <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingMd}">
                                                         <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}"><Path Data="{StaticResource FoliumDeleteIcon}" Classes="folium-icon folium-icon-danger" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                                                         <TextBlock Text="{Binding}" Classes="folium-label" />
-                                                    </StackPanel>
+                                                    </DockPanel>
                                                 </DataTemplate>
                                             </Button.ContentTemplate>
                                         </Button>
@@ -63,7 +72,6 @@
                             <TextBlock Text="{Binding SelectedAuthor}" TextWrapping="Wrap" Foreground="{Binding $parent[views:BookSpine].Ink}" />
                         </StackPanel>
                         <views:LocalCover x:Name="SavedCover"
-                                          Grid.Column="1"
                                           Classes="folium-cover-column"
                                           Bytes="{Binding SelectedCover}"
                                           MaxWidth="{StaticResource FoliumCoverBookDetailsWidth}"
@@ -83,10 +91,10 @@
                            AutomationProperties.Name="{Binding SaveError}"
                            AutomationProperties.LiveSetting="Assertive" />
                 <Button Command="{Binding SetStatusCommand}" CommandParameter="reading" Classes="folium-primary" IsVisible="{Binding SelectedBook.Row.IsToRead}" AutomationProperties.Name="Start reading" Margin="0,0,0,12">
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource FoliumSpacingSm}">
+                    <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
                             <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumReadingIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                             <TextBlock Text="Start reading" Classes="folium-label" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        </StackPanel>
+                        </DockPanel>
                 </Button>
                 <StackPanel IsVisible="{Binding SelectedBook.Row.IsReading}" Spacing="{StaticResource FoliumSpacingMd}" Margin="0,0,0,8">
                     <WrapPanel ItemSpacing="{StaticResource FoliumSpacingMd}">
@@ -94,13 +102,13 @@
                         <TextBlock Text="{Binding SelectedBook.ProgressText}" Classes="folium-muted" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,0,6" />
                     </WrapPanel>
                     <views:BookSpine x:Name="ProgressSpine" Book="{Binding SelectedBook.Row}" Height="28" AutomationProperties.AccessibilityView="Raw" />
-                    <UniformGrid Columns="2" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
+                    <UniformGrid ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
                         <Button Content="Update page" Command="{Binding Reading.OpenPageCommand}" CommandParameter="{Binding SelectedBook.Row.Id}" Classes="folium-primary" />
                         <Button Command="{Binding SetStatusCommand}" CommandParameter="finished" AutomationProperties.Name="Finish">
-                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource FoliumSpacingSm}">
+                            <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
                             <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumReadIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                             <TextBlock Text="Finish" Classes="folium-label" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        </StackPanel>
+                        </DockPanel>
                         </Button>
                     </UniformGrid>
                 </StackPanel>
@@ -109,7 +117,7 @@
                         AutomationProperties.Name="{Binding SelectedBook.Row.Status, StringFormat='Status, {0}'}">
                     <Grid ColumnDefinitions="98,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="0">
                         <TextBlock Text="Status" Classes="folium-muted folium-detail-name" />
-                        <TextBlock Grid.Column="1" Text="{Binding SelectedBook.Row.Status}" Classes="folium-detail-value" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SelectedBook.Row.Status}" Classes="folium-detail-value" TextWrapping="Wrap" />
                         <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" Grid.Column="2" VerticalAlignment="Center"><Path Data="{StaticResource FoliumExpandIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                     </Grid>
                 </Button>
@@ -117,7 +125,7 @@
                         AutomationProperties.Name="{Binding SelectedBook.ShelvesText, StringFormat='Shelves, {0}'}">
                     <Grid ColumnDefinitions="98,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="0">
                         <TextBlock Text="Shelves" Classes="folium-muted folium-detail-name" />
-                        <TextBlock Grid.Column="1" Text="{Binding SelectedBook.ShelvesText}" Classes="folium-detail-value" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SelectedBook.ShelvesText}" Classes="folium-detail-value" TextWrapping="Wrap" />
                         <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" Grid.Column="2" VerticalAlignment="Center"><Path Data="{StaticResource FoliumExpandIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                     </Grid>
                 </Button>
@@ -125,7 +133,7 @@
                         AutomationProperties.Name="{Binding SelectedBook.StartedText, StringFormat='Started, {0}'}">
                     <Grid ColumnDefinitions="98,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="0">
                         <TextBlock Text="Started" Classes="folium-muted folium-detail-name" />
-                        <TextBlock Grid.Column="1" Text="{Binding SelectedBook.StartedText}" Classes="folium-detail-value" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SelectedBook.StartedText}" Classes="folium-detail-value" TextWrapping="Wrap" />
                         <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" Grid.Column="2" VerticalAlignment="Center"><Path Data="{StaticResource FoliumExpandIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                     </Grid>
                 </Button>
@@ -133,7 +141,7 @@
                         AutomationProperties.Name="{Binding SelectedBook.FinishedText, StringFormat='Finished, {0}'}">
                     <Grid ColumnDefinitions="98,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="0">
                         <TextBlock Text="Finished" Classes="folium-muted folium-detail-name" />
-                        <TextBlock Grid.Column="1" Text="{Binding SelectedBook.FinishedText}" Classes="folium-detail-value" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SelectedBook.FinishedText}" Classes="folium-detail-value" TextWrapping="Wrap" />
                         <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" Grid.Column="2" VerticalAlignment="Center"><Path Data="{StaticResource FoliumExpandIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                     </Grid>
                 </Button>
@@ -141,7 +149,7 @@
                         AutomationProperties.Name="{Binding SelectedBook.PagesText, StringFormat='Pages, {0}'}">
                     <Grid ColumnDefinitions="98,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="0">
                         <TextBlock Text="Pages" Classes="folium-muted folium-detail-name" />
-                        <TextBlock Grid.Column="1" Text="{Binding SelectedBook.PagesText}" Classes="folium-detail-value" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SelectedBook.PagesText}" Classes="folium-detail-value" TextWrapping="Wrap" />
                         <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" Grid.Column="2" VerticalAlignment="Center"><Path Data="{StaticResource FoliumEditIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                     </Grid>
                 </Button>

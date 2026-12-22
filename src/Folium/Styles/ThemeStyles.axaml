@@ -53,6 +53,7 @@
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Button">
+        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="FontFamily" Value="{StaticResource FoliumBodyFont}" />
         <Setter Property="FontSize" Value="{DynamicResource FoliumBodyFontSize}" />
         <Setter Property="MinHeight" Value="{StaticResource FoliumTouchTargetMin}" />
@@ -123,9 +124,6 @@
     </Style>
     <Style Selector="Button TextBlock">
         <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-    </Style>
-    <Style Selector="Button > TextBlock">
-        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Button.folium-segment">
         <Setter Property="FontSize" Value="{DynamicResource FoliumLabelSmallFontSize}" />

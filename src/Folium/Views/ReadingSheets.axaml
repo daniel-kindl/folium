@@ -6,8 +6,14 @@
                   x:Class="Folium.Views.ReadingSheets"
                   x:DataType="vm:ReadingViewModel" Background="Transparent">
     <UserControl.Styles>
-        <Style Selector="views|ReadingSheets:large UniformGrid">
+        <Style Selector="UniformGrid">
+            <Setter Property="Columns" Value="2" />
+        </Style>
+        <Style Selector="UserControl:large UniformGrid">
             <Setter Property="Columns" Value="1" />
+        </Style>
+        <Style Selector="UserControl:large DatePicker">
+            <Setter Property="MonthFormat" Value="MMM" />
         </Style>
         <Style Selector="TextBox.folium-number">
             <Setter Property="FontFamily" Value="{StaticResource FoliumHeadingFont}" />
@@ -45,7 +51,7 @@
                            AutomationProperties.LiveSetting="Assertive" />
                     </StackPanel>
                 </ScrollViewer>
-                <UniformGrid Grid.Row="1" Columns="2" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
+                <UniformGrid Grid.Row="1" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
                     <Button Content="Cancel" Command="{Binding CloseSheetCommand}" />
                     <Button Content="{Binding Date.ConfirmLabel}" Command="{Binding ConfirmDateCommand}" Classes="folium-primary" />
                 </UniformGrid>
@@ -67,10 +73,10 @@
                         </Grid>
                         <TextBlock Text="{Binding Page.Summary}" Classes="folium-muted" TextWrapping="Wrap" TextAlignment="Center" IsVisible="{Binding Page.Summary, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Polite" />
                         <Button Command="{Binding FinishFromPageCommand}" IsVisible="{Binding Page.OffersFinish}" AutomationProperties.Name="Finish book">
-                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource FoliumSpacingSm}">
+                            <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
                             <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumReadIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                             <TextBlock Text="Finish book" Classes="folium-label" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        </StackPanel>
+                        </DockPanel>
                         </Button>
                         <TextBlock Text="{Binding Page.Error}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding Page.Error, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.Name="{Binding Page.Error}" AutomationProperties.LiveSetting="Assertive" />
                         <TextBlock Text="{Binding SaveError}"
@@ -81,7 +87,7 @@
                            AutomationProperties.LiveSetting="Assertive" />
                     </StackPanel>
                 </ScrollViewer>
-                <UniformGrid Grid.Row="1" Columns="2" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
+                <UniformGrid Grid.Row="1" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
                     <Button Content="Cancel" Command="{Binding CloseSheetCommand}" />
                     <Button Content="{Binding Page.ConfirmLabel}" Command="{Binding SavePageCommand}" Classes="folium-primary" />
                 </UniformGrid>
@@ -102,7 +108,7 @@
                            AutomationProperties.LiveSetting="Assertive" />
                     </StackPanel>
                 </ScrollViewer>
-                <UniformGrid Grid.Row="1" Columns="2" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
+                <UniformGrid Grid.Row="1" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
                     <Button Content="Cancel" Command="{Binding CloseSheetCommand}" />
                     <Button Content="Save pages" Command="{Binding SaveLengthCommand}" Classes="folium-primary" />
                 </UniformGrid>

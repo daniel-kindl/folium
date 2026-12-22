@@ -6,23 +6,31 @@
                   x:Class="Folium.Views.LibraryScreen"
                   x:DataType="vm:LibraryViewModel">
     <UserControl.Styles>
-        <Style Selector="views|LibraryScreen:large :is(Control).folium-when-normal">
+        <Style Selector="UserControl:large :is(Control).folium-when-normal">
             <Setter Property="IsVisible" Value="False" />
         </Style>
         <Style Selector=":is(Control).folium-when-large">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="views|LibraryScreen:large :is(Control).folium-when-large">
+        <Style Selector="UserControl:large :is(Control).folium-when-large">
             <Setter Property="IsVisible" Value="True" />
         </Style>
         <Style Selector="TextBlock.folium-spine-title">
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         </Style>
-        <Style Selector="views|LibraryScreen:large TextBlock.folium-spine-title">
+        <Style Selector="TextBlock.folium-reading-title">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="MaxLines" Value="2" />
+        </Style>
+        <Style Selector="Button.folium-filter-control">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style Selector="UserControl:large TextBlock.folium-spine-title">
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="MaxLines" Value="0" />
         </Style>
-        <Style Selector="views|LibraryScreen:large Button.folium-filter-control">
+        <Style Selector="UserControl:large Button.folium-filter-control">
             <Setter Property="Grid.Row" Value="1" />
             <Setter Property="Grid.Column" Value="0" />
             <Setter Property="Grid.ColumnSpan" Value="2" />
@@ -118,10 +126,10 @@
                 </ItemsControl>
                 <TextBlock Text="{Binding EmptyMessage}" Classes="folium-section" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
                 <Button Command="{Binding ShowSearchCommand}" Classes="folium-primary" AutomationProperties.Name="Find a book">
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource FoliumSpacingSm}">
+                    <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
                             <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumSearchIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                             <TextBlock Text="Find a book" Classes="folium-label" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        </StackPanel>
+                        </DockPanel>
                 </Button>
                 <Button Content="Add by hand" Command="{Binding AddByHandCommand}" AutomationProperties.Name="Add by hand" />
                 <Button Content="Restore a backup" Classes="folium-text" Click="RestoreBackupClick" AutomationProperties.Name="Restore a backup" />
@@ -143,7 +151,7 @@
                                         AutomationProperties.Name="{Binding AccessibleName}">
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}" Margin="4,12,0,12">
                                         <StackPanel Spacing="{StaticResource FoliumSpacingXs}" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Title}" Classes="folium-section folium-spine-title" TextWrapping="Wrap" MaxLines="2" />
+                                            <TextBlock Text="{Binding Title}" Classes="folium-section folium-spine-title folium-reading-title" />
                                             <TextBlock Text="{Binding Author}" Classes="folium-caption folium-when-normal" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="{Binding ProgressText}" Classes="folium-when-large" TextWrapping="Wrap" />
                                         </StackPanel>
@@ -174,16 +182,15 @@
                 <TextBlock Text="Library" Classes="folium-section" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding Sections.ShowReading}" AutomationProperties.HeadingLevel="2" />
                 <TextBlock Text="{Binding CountLabel}" Classes="folium-caption folium-muted" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding ShowCount}" AutomationProperties.LiveSetting="Polite" />
                 <Button x:Name="FilterControl"
-                        Grid.Column="1"
                         Classes="folium-text folium-filter-control"
                         Command="{Binding ToggleFilterSheetCommand}"
                         VerticalAlignment="Center"
                         AutomationProperties.Name="{Binding FilterControlLabel}"
                         AutomationProperties.HelpText="Filter and sort">
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource FoliumSpacingSm}">
+                    <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
                         <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumViewListIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                         <TextBlock Text="{Binding FilterControlLabel}" Classes="folium-label-small" TextTrimming="CharacterEllipsis" MaxWidth="280" VerticalAlignment="Center" />
-                    </StackPanel>
+                    </DockPanel>
                 </Button>
             </Grid>
             <StackPanel Spacing="{StaticResource FoliumSpacingMd}" IsVisible="{Binding ShowNoMatches}">

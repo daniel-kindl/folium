@@ -6,13 +6,13 @@
                   x:Class="Folium.Views.BottomBar"
                   x:DataType="vm:LibraryViewModel" Background="Transparent">
     <UserControl.Styles>
-        <Style Selector="views|BottomBar:large :is(Control).folium-when-normal">
+        <Style Selector="UserControl:large :is(Control).folium-when-normal">
             <Setter Property="IsVisible" Value="False" />
         </Style>
         <Style Selector=":is(Control).folium-when-large">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="views|BottomBar:large :is(Control).folium-when-large">
+        <Style Selector="UserControl:large :is(Control).folium-when-large">
             <Setter Property="IsVisible" Value="True" />
         </Style>
         <Style Selector="Button.folium-tab">
@@ -23,7 +23,7 @@
             <Setter Property="HorizontalContentAlignment" Value="Left" />
             <Setter Property="Padding" Value="12,0" />
         </Style>
-        <Style Selector="views|BottomBar:large Button.folium-find">
+        <Style Selector="UserControl:large Button.folium-find">
             <Setter Property="HorizontalContentAlignment" Value="Center" />
         </Style>
     </UserControl.Styles>

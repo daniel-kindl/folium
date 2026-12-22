@@ -5,13 +5,21 @@
                   xmlns:views="using:Folium.Views"
                   x:Class="Folium.Views.MessageBar"
                   x:DataType="vm:LibraryViewModel" Background="Transparent">
+    <UserControl.Styles>
+        <Style Selector="UserControl:large TextBlock.folium-message">
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+        </Style>
+        <Style Selector="UserControl:large Button">
+            <Setter Property="Grid.Row" Value="1" />
+        </Style>
+    </UserControl.Styles>
     <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
         <Border IsVisible="{Binding ShowSnackbar}"
                 Background="{DynamicResource FoliumInverseSurfaceBrush}"
                 CornerRadius="{StaticResource FoliumControlCornerRadius}"
                 Padding="16,4,4,4">
-            <Grid ColumnDefinitions="*,Auto,Auto">
-                <TextBlock Text="{Binding SnackbarMessage}" Foreground="{DynamicResource FoliumOnInverseBrush}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+            <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
+                <TextBlock Classes="folium-message" Text="{Binding SnackbarMessage}" Foreground="{DynamicResource FoliumOnInverseBrush}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
                 <Button Grid.Column="1" Content="Open" Command="{Binding OpenSnackbarCommand}" Classes="folium-text" Foreground="{DynamicResource FoliumInversePrimaryBrush}" />
                 <Button Grid.Column="2" Command="{Binding DismissSnackbarCommand}" Classes="folium-icon-button" AutomationProperties.Name="Close message">
                     <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}"><Path Data="{StaticResource FoliumClearIcon}" Classes="folium-icon" Stroke="{DynamicResource FoliumInversePrimaryBrush}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
@@ -22,8 +30,8 @@
                 Background="{DynamicResource FoliumInverseSurfaceBrush}"
                 CornerRadius="{StaticResource FoliumControlCornerRadius}"
                 Padding="16,4,4,4">
-            <Grid ColumnDefinitions="*,Auto,Auto">
-                <TextBlock Text="{Binding Reading.UndoMessage}" Foreground="{DynamicResource FoliumOnInverseBrush}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+            <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
+                <TextBlock Classes="folium-message" Text="{Binding Reading.UndoMessage}" Foreground="{DynamicResource FoliumOnInverseBrush}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
                 <Button Grid.Column="1" Content="Undo" Command="{Binding Reading.UndoCommand}" Classes="folium-text" Foreground="{DynamicResource FoliumInversePrimaryBrush}" />
                 <Button Grid.Column="2" Command="{Binding Reading.EndUndoCommand}" Classes="folium-icon-button" AutomationProperties.Name="Close message">
                     <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}"><Path Data="{StaticResource FoliumClearIcon}" Classes="folium-icon" Stroke="{DynamicResource FoliumInversePrimaryBrush}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
