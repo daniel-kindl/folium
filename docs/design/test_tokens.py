@@ -61,7 +61,7 @@ class TokenTests(unittest.TestCase):
         for style in styles.values():
             self.assertGreater(style['fontSize'], 0)
             self.assertGreaterEqual(style['lineHeight'], style['fontSize'])
-            self.assertIn(style['fontWeight'], (400, 500, 600))
+            self.assertIn(style['fontWeight'], (400, 600, 700))
         layout = self.tokens['layout']
         self.assertGreaterEqual(layout['touchTargetMin'], 48)
         self.assertGreaterEqual(layout['touchTargetMin'], self.tokens['icon']['size']['action'])

@@ -5,7 +5,7 @@
         <Setter Property="Foreground" Value="{DynamicResource FoliumTextBrush}" />
     </Style>
     <Style Selector="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FoliumNotoSans}" />
+        <Setter Property="FontFamily" Value="{StaticResource FoliumBodyFont}" />
         <Setter Property="FontSize" Value="{DynamicResource FoliumBodyFontSize}" />
         <Setter Property="LineHeight" Value="{DynamicResource FoliumBodyLineHeight}" />
         <Setter Property="FontWeight" Value="Normal" />
@@ -17,22 +17,24 @@
     <Style Selector="TextBlock.folium-label">
         <Setter Property="FontSize" Value="{DynamicResource FoliumLabelFontSize}" />
         <Setter Property="LineHeight" Value="{DynamicResource FoliumLabelLineHeight}" />
-        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="TextBlock.folium-label-small">
         <Setter Property="FontSize" Value="{DynamicResource FoliumLabelSmallFontSize}" />
         <Setter Property="LineHeight" Value="{DynamicResource FoliumLabelSmallLineHeight}" />
-        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="TextBlock.folium-section">
         <Setter Property="FontSize" Value="{DynamicResource FoliumSectionFontSize}" />
         <Setter Property="LineHeight" Value="{DynamicResource FoliumSectionLineHeight}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontFamily" Value="{StaticResource FoliumHeadingFont}" />
     </Style>
     <Style Selector="TextBlock.folium-title">
         <Setter Property="FontSize" Value="{DynamicResource FoliumTitleFontSize}" />
         <Setter Property="LineHeight" Value="{DynamicResource FoliumTitleLineHeight}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontFamily" Value="{StaticResource FoliumHeadingFont}" />
     </Style>
     <Style Selector="TextBlock.folium-muted">
         <Setter Property="Foreground" Value="{DynamicResource FoliumMutedBrush}" />
@@ -45,7 +47,7 @@
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Button">
-        <Setter Property="FontFamily" Value="{StaticResource FoliumNotoSans}" />
+        <Setter Property="FontFamily" Value="{StaticResource FoliumBodyFont}" />
         <Setter Property="FontSize" Value="{DynamicResource FoliumBodyFontSize}" />
         <Setter Property="MinHeight" Value="{StaticResource FoliumTouchTargetMin}" />
         <Setter Property="CornerRadius" Value="{StaticResource FoliumControlCornerRadius}" />
@@ -125,7 +127,7 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="CornerRadius" Value="24" />
+        <Setter Property="CornerRadius" Value="{StaticResource FoliumControlCornerRadius}" />
         <Setter Property="MinHeight" Value="{StaticResource FoliumTouchTargetMin}" />
     </Style>
     <Style Selector="Button.folium-segment.folium-primary">
@@ -147,7 +149,7 @@
         <Setter Property="Padding" Value="20,0" />
     </Style>
     <Style Selector="TextBox">
-        <Setter Property="FontFamily" Value="{StaticResource FoliumNotoSans}" />
+        <Setter Property="FontFamily" Value="{StaticResource FoliumBodyFont}" />
         <Setter Property="FontSize" Value="{DynamicResource FoliumBodyFontSize}" />
         <Setter Property="LineHeight" Value="{DynamicResource FoliumBodyLineHeight}" />
         <Setter Property="Foreground" Value="{DynamicResource FoliumTextBrush}" />
@@ -268,7 +270,7 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="MinWidth" Value="{StaticResource FoliumTouchTargetMin}" />
-        <Setter Property="CornerRadius" Value="24" />
+        <Setter Property="CornerRadius" Value="{StaticResource FoliumControlCornerRadius}" />
         <Setter Property="Padding" Value="{StaticResource FoliumSpacingMdThickness}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -344,7 +346,7 @@
     </Style>
     <Style Selector="MenuItem">
         <Setter Property="MinHeight" Value="{StaticResource FoliumTouchTargetMin}" />
-        <Setter Property="FontFamily" Value="{StaticResource FoliumNotoSans}" />
+        <Setter Property="FontFamily" Value="{StaticResource FoliumBodyFont}" />
         <Setter Property="FontSize" Value="{DynamicResource FoliumBodyFontSize}" />
     </Style>
     <Style Selector="ScrollViewer">
@@ -418,12 +420,12 @@
     <Style Selector="TextBlock.folium-eyebrow">
         <Setter Property="FontSize" Value="{DynamicResource FoliumCaptionFontSize}" />
         <Setter Property="LineHeight" Value="{DynamicResource FoliumCaptionLineHeight}" />
-        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource FoliumMutedBrush}" />
     </Style>
     <Style Selector="Button.folium-chip">
         <Setter Property="Background" Value="{DynamicResource FoliumSurfaceBrush}" />
-        <Setter Property="CornerRadius" Value="24" />
+        <Setter Property="CornerRadius" Value="{StaticResource FoliumControlCornerRadius}" />
         <Setter Property="MinHeight" Value="{StaticResource FoliumTouchTargetMin}" />
         <Setter Property="Padding" Value="16,0" />
         <Setter Property="Margin" Value="0,0,8,8" />

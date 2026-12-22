@@ -44,7 +44,7 @@ public sealed class LibraryViewTests
 
             window.RequestedThemeVariant = ThemeVariant.Dark;
             window.UpdateLayout();
-            Assert.All(icons, icon => AssertBrushColor("#173823", icon.Stroke));
+            Assert.All(icons, icon => AssertBrushColor("#11151C", icon.Stroke));
             window.Close();
         }, TestContext.Current.CancellationToken);
     }
@@ -65,7 +65,7 @@ public sealed class LibraryViewTests
             TextBlock activeFilter = view.GetVisualDescendants().OfType<TextBlock>()
                 .Single(text => Equals(text.Text, "Reading") && text.Classes.Contains("folium-active-filter"));
             Assert.True(activeFilter.IsEffectivelyVisible);
-            AssertBrushColor("#315C43", activeFilter.Foreground);
+            AssertBrushColor("#141A25", activeFilter.Foreground);
             window.Close();
         }, TestContext.Current.CancellationToken);
     }

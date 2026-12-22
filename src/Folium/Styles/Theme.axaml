@@ -2,30 +2,30 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
-            <SolidColorBrush x:Key="FoliumBackgroundBrush" Color="#FAF8F3" />
+            <SolidColorBrush x:Key="FoliumBackgroundBrush" Color="#ECEFF2" />
             <SolidColorBrush x:Key="FoliumSurfaceBrush" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="FoliumRaisedBrush" Color="#F1EFE8" />
-            <SolidColorBrush x:Key="FoliumTextBrush" Color="#202922" />
-            <SolidColorBrush x:Key="FoliumMutedBrush" Color="#536157" />
-            <SolidColorBrush x:Key="FoliumPrimaryBrush" Color="#315C43" />
+            <SolidColorBrush x:Key="FoliumRaisedBrush" Color="#E1E6EB" />
+            <SolidColorBrush x:Key="FoliumTextBrush" Color="#141A25" />
+            <SolidColorBrush x:Key="FoliumMutedBrush" Color="#4C5665" />
+            <SolidColorBrush x:Key="FoliumPrimaryBrush" Color="#141A25" />
             <SolidColorBrush x:Key="FoliumOnPrimaryBrush" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="FoliumSecondaryBrush" Color="#5B5269" />
-            <SolidColorBrush x:Key="FoliumAccentBrush" Color="#835A27" />
-            <SolidColorBrush x:Key="FoliumBorderBrush" Color="#6B786E" />
-            <SolidColorBrush x:Key="FoliumSuccessBrush" Color="#28613C" />
-            <SolidColorBrush x:Key="FoliumWarningBrush" Color="#805600" />
+            <SolidColorBrush x:Key="FoliumSecondaryBrush" Color="#4C5665" />
+            <SolidColorBrush x:Key="FoliumAccentBrush" Color="#55306B" />
+            <SolidColorBrush x:Key="FoliumBorderBrush" Color="#4C5665" />
+            <SolidColorBrush x:Key="FoliumSuccessBrush" Color="#12584F" />
+            <SolidColorBrush x:Key="FoliumWarningBrush" Color="#7A4B00" />
             <SolidColorBrush x:Key="FoliumErrorBrush" Color="#A52F35" />
-            <SolidColorBrush x:Key="FoliumInfoBrush" Color="#285E86" />
-            <SolidColorBrush x:Key="FoliumStatusToReadBrush" Color="#835A27" />
-            <SolidColorBrush x:Key="FoliumStatusReadingBrush" Color="#285E86" />
-            <SolidColorBrush x:Key="FoliumStatusFinishedBrush" Color="#28613C" />
-            <SolidColorBrush x:Key="FoliumSelectedContainerBrush" Color="#DCE8DE" />
-            <SolidColorBrush x:Key="FoliumFocusBrush" Color="#315C43" />
-            <SolidColorBrush x:Key="FoliumDividerBrush" Color="#E3E0D7" />
-            <SolidColorBrush x:Key="FoliumDisabledTextBrush" Color="#747D75" />
-            <SolidColorBrush x:Key="FoliumInverseSurfaceBrush" Color="#202922" />
-            <SolidColorBrush x:Key="FoliumOnInverseBrush" Color="#F1F3EC" />
-            <SolidColorBrush x:Key="FoliumInversePrimaryBrush" Color="#AED4B3" />
+            <SolidColorBrush x:Key="FoliumInfoBrush" Color="#2A4BB5" />
+            <SolidColorBrush x:Key="FoliumStatusToReadBrush" Color="#55306B" />
+            <SolidColorBrush x:Key="FoliumStatusReadingBrush" Color="#2A4BB5" />
+            <SolidColorBrush x:Key="FoliumStatusFinishedBrush" Color="#12584F" />
+            <SolidColorBrush x:Key="FoliumSelectedContainerBrush" Color="#D3DAE2" />
+            <SolidColorBrush x:Key="FoliumFocusBrush" Color="#141A25" />
+            <SolidColorBrush x:Key="FoliumDividerBrush" Color="#CDD4DC" />
+            <SolidColorBrush x:Key="FoliumDisabledTextBrush" Color="#66707F" />
+            <SolidColorBrush x:Key="FoliumInverseSurfaceBrush" Color="#141A25" />
+            <SolidColorBrush x:Key="FoliumOnInverseBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="FoliumInversePrimaryBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="FoliumScrimBrush" Color="#000000" />
             <SolidColorBrush x:Key="FoliumDialogBorderBrush" Color="Transparent" />
             <SolidColorBrush x:Key="FoliumCoverSageBrush" Color="#DCE5D9" />
@@ -40,54 +40,54 @@
             <SolidColorBrush x:Key="FoliumCoverHeatherInkBrush" Color="#45395A" />
             <SolidColorBrush x:Key="FoliumCoverStoneBrush" Color="#E3E1D9" />
             <SolidColorBrush x:Key="FoliumCoverStoneInkBrush" Color="#343A30" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#202922" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#141A25" />
             <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#202922" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="#F1EFE8" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" Color="#202922" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPressed" Color="#F1EFE8" />
-            <SolidColorBrush x:Key="CheckBoxForegroundUnchecked" Color="#202922" />
-            <SolidColorBrush x:Key="CheckBoxForegroundUncheckedPointerOver" Color="#202922" />
-            <SolidColorBrush x:Key="CheckBoxForegroundUncheckedPressed" Color="#202922" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#315C43" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#315C43" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#315C43" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#315C43" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#315C43" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#141A25" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="#E1E6EB" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" Color="#141A25" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPressed" Color="#E1E6EB" />
+            <SolidColorBrush x:Key="CheckBoxForegroundUnchecked" Color="#141A25" />
+            <SolidColorBrush x:Key="CheckBoxForegroundUncheckedPointerOver" Color="#141A25" />
+            <SolidColorBrush x:Key="CheckBoxForegroundUncheckedPressed" Color="#141A25" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#141A25" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#141A25" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#141A25" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#141A25" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#141A25" />
             <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFF" />
             <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FFFFFF" />
             <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="CheckBoxForegroundChecked" Color="#202922" />
-            <SolidColorBrush x:Key="CheckBoxForegroundCheckedPointerOver" Color="#202922" />
-            <SolidColorBrush x:Key="CheckBoxForegroundCheckedPressed" Color="#202922" />
+            <SolidColorBrush x:Key="CheckBoxForegroundChecked" Color="#141A25" />
+            <SolidColorBrush x:Key="CheckBoxForegroundCheckedPointerOver" Color="#141A25" />
+            <SolidColorBrush x:Key="CheckBoxForegroundCheckedPressed" Color="#141A25" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-            <SolidColorBrush x:Key="FoliumBackgroundBrush" Color="#171C18" />
-            <SolidColorBrush x:Key="FoliumSurfaceBrush" Color="#202922" />
-            <SolidColorBrush x:Key="FoliumRaisedBrush" Color="#29352D" />
-            <SolidColorBrush x:Key="FoliumTextBrush" Color="#F1F3EC" />
-            <SolidColorBrush x:Key="FoliumMutedBrush" Color="#B8C4B8" />
-            <SolidColorBrush x:Key="FoliumPrimaryBrush" Color="#AED4B3" />
-            <SolidColorBrush x:Key="FoliumOnPrimaryBrush" Color="#173823" />
-            <SolidColorBrush x:Key="FoliumSecondaryBrush" Color="#CEC0DF" />
-            <SolidColorBrush x:Key="FoliumAccentBrush" Color="#E8BE82" />
-            <SolidColorBrush x:Key="FoliumBorderBrush" Color="#87998A" />
-            <SolidColorBrush x:Key="FoliumSuccessBrush" Color="#A2D5AF" />
+            <SolidColorBrush x:Key="FoliumBackgroundBrush" Color="#11151C" />
+            <SolidColorBrush x:Key="FoliumSurfaceBrush" Color="#1B212B" />
+            <SolidColorBrush x:Key="FoliumRaisedBrush" Color="#252D39" />
+            <SolidColorBrush x:Key="FoliumTextBrush" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="FoliumMutedBrush" Color="#A9B4C2" />
+            <SolidColorBrush x:Key="FoliumPrimaryBrush" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="FoliumOnPrimaryBrush" Color="#11151C" />
+            <SolidColorBrush x:Key="FoliumSecondaryBrush" Color="#A9B4C2" />
+            <SolidColorBrush x:Key="FoliumAccentBrush" Color="#D9B8EE" />
+            <SolidColorBrush x:Key="FoliumBorderBrush" Color="#A9B4C2" />
+            <SolidColorBrush x:Key="FoliumSuccessBrush" Color="#8FD3C4" />
             <SolidColorBrush x:Key="FoliumWarningBrush" Color="#E8C36B" />
             <SolidColorBrush x:Key="FoliumErrorBrush" Color="#FFB3B6" />
-            <SolidColorBrush x:Key="FoliumInfoBrush" Color="#A9CEE9" />
-            <SolidColorBrush x:Key="FoliumStatusToReadBrush" Color="#E8BE82" />
-            <SolidColorBrush x:Key="FoliumStatusReadingBrush" Color="#A9CEE9" />
-            <SolidColorBrush x:Key="FoliumStatusFinishedBrush" Color="#A2D5AF" />
-            <SolidColorBrush x:Key="FoliumSelectedContainerBrush" Color="#2F4A39" />
-            <SolidColorBrush x:Key="FoliumFocusBrush" Color="#AED4B3" />
-            <SolidColorBrush x:Key="FoliumDividerBrush" Color="#2E3A31" />
-            <SolidColorBrush x:Key="FoliumDisabledTextBrush" Color="#8C978E" />
-            <SolidColorBrush x:Key="FoliumInverseSurfaceBrush" Color="#F1EFE8" />
-            <SolidColorBrush x:Key="FoliumOnInverseBrush" Color="#202922" />
-            <SolidColorBrush x:Key="FoliumInversePrimaryBrush" Color="#315C43" />
+            <SolidColorBrush x:Key="FoliumInfoBrush" Color="#AFC0FF" />
+            <SolidColorBrush x:Key="FoliumStatusToReadBrush" Color="#D9B8EE" />
+            <SolidColorBrush x:Key="FoliumStatusReadingBrush" Color="#AFC0FF" />
+            <SolidColorBrush x:Key="FoliumStatusFinishedBrush" Color="#8FD3C4" />
+            <SolidColorBrush x:Key="FoliumSelectedContainerBrush" Color="#2C3440" />
+            <SolidColorBrush x:Key="FoliumFocusBrush" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="FoliumDividerBrush" Color="#2C3440" />
+            <SolidColorBrush x:Key="FoliumDisabledTextBrush" Color="#8A95A4" />
+            <SolidColorBrush x:Key="FoliumInverseSurfaceBrush" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="FoliumOnInverseBrush" Color="#141A25" />
+            <SolidColorBrush x:Key="FoliumInversePrimaryBrush" Color="#141A25" />
             <SolidColorBrush x:Key="FoliumScrimBrush" Color="#000000" />
-            <SolidColorBrush x:Key="FoliumDialogBorderBrush" Color="#87998A" />
+            <SolidColorBrush x:Key="FoliumDialogBorderBrush" Color="#A9B4C2" />
             <SolidColorBrush x:Key="FoliumCoverSageBrush" Color="#2C3D31" />
             <SolidColorBrush x:Key="FoliumCoverSageInkBrush" Color="#CFE3D2" />
             <SolidColorBrush x:Key="FoliumCoverSandBrush" Color="#3D3426" />
@@ -100,37 +100,58 @@
             <SolidColorBrush x:Key="FoliumCoverHeatherInkBrush" Color="#DCD0EC" />
             <SolidColorBrush x:Key="FoliumCoverStoneBrush" Color="#33352F" />
             <SolidColorBrush x:Key="FoliumCoverStoneInkBrush" Color="#DDDCD2" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#F1F3EC" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="#202922" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#F1F3EC" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="#29352D" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" Color="#F1F3EC" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPressed" Color="#29352D" />
-            <SolidColorBrush x:Key="CheckBoxForegroundUnchecked" Color="#F1F3EC" />
-            <SolidColorBrush x:Key="CheckBoxForegroundUncheckedPointerOver" Color="#F1F3EC" />
-            <SolidColorBrush x:Key="CheckBoxForegroundUncheckedPressed" Color="#F1F3EC" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#AED4B3" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#AED4B3" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#AED4B3" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#AED4B3" />
-            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#AED4B3" />
-            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#173823" />
-            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#173823" />
-            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#173823" />
-            <SolidColorBrush x:Key="CheckBoxForegroundChecked" Color="#F1F3EC" />
-            <SolidColorBrush x:Key="CheckBoxForegroundCheckedPointerOver" Color="#F1F3EC" />
-            <SolidColorBrush x:Key="CheckBoxForegroundCheckedPressed" Color="#F1F3EC" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="#1B212B" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="#252D39" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPressed" Color="#252D39" />
+            <SolidColorBrush x:Key="CheckBoxForegroundUnchecked" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="CheckBoxForegroundUncheckedPointerOver" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="CheckBoxForegroundUncheckedPressed" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#11151C" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#11151C" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#11151C" />
+            <SolidColorBrush x:Key="CheckBoxForegroundChecked" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="CheckBoxForegroundCheckedPointerOver" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="CheckBoxForegroundCheckedPressed" Color="#EEF2F6" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
+    <SolidColorBrush x:Key="FoliumSpineRedBrush" Color="#8A2433" />
+    <SolidColorBrush x:Key="FoliumSpineRedUnreadBrush" Color="#3E1017" />
+    <SolidColorBrush x:Key="FoliumSpineRedInkBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="FoliumSpineGreenBrush" Color="#12584F" />
+    <SolidColorBrush x:Key="FoliumSpineGreenUnreadBrush" Color="#082824" />
+    <SolidColorBrush x:Key="FoliumSpineGreenInkBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="FoliumSpineBlueBrush" Color="#2A4BB5" />
+    <SolidColorBrush x:Key="FoliumSpineBlueUnreadBrush" Color="#132251" />
+    <SolidColorBrush x:Key="FoliumSpineBlueInkBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="FoliumSpinePlumBrush" Color="#55306B" />
+    <SolidColorBrush x:Key="FoliumSpinePlumUnreadBrush" Color="#261630" />
+    <SolidColorBrush x:Key="FoliumSpinePlumInkBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="FoliumSpineOchreBrush" Color="#E3A72F" />
+    <SolidColorBrush x:Key="FoliumSpineOchreUnreadBrush" Color="#C58A17" />
+    <SolidColorBrush x:Key="FoliumSpineOchreInkBrush" Color="#141A25" />
+    <SolidColorBrush x:Key="FoliumSpineRustBrush" Color="#A83A1E" />
+    <SolidColorBrush x:Key="FoliumSpineRustUnreadBrush" Color="#4C1A0E" />
+    <SolidColorBrush x:Key="FoliumSpineRustInkBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="FoliumSpineSlateBrush" Color="#3B4A5E" />
+    <SolidColorBrush x:Key="FoliumSpineSlateUnreadBrush" Color="#1B212A" />
+    <SolidColorBrush x:Key="FoliumSpineSlateInkBrush" Color="#FFFFFF" />
     <x:Double x:Key="FoliumCaptionFontSize">14</x:Double>
     <x:Double x:Key="FoliumCaptionLineHeight">20</x:Double>
     <x:Double x:Key="FoliumBodyFontSize">16</x:Double>
     <x:Double x:Key="FoliumBodyLineHeight">24</x:Double>
     <x:Double x:Key="FoliumLabelFontSize">16</x:Double>
     <x:Double x:Key="FoliumLabelLineHeight">24</x:Double>
-    <x:Double x:Key="FoliumSectionFontSize">20</x:Double>
+    <x:Double x:Key="FoliumSectionFontSize">22</x:Double>
     <x:Double x:Key="FoliumSectionLineHeight">28</x:Double>
-    <x:Double x:Key="FoliumTitleFontSize">28</x:Double>
+    <x:Double x:Key="FoliumTitleFontSize">30</x:Double>
     <x:Double x:Key="FoliumTitleLineHeight">36</x:Double>
     <x:Double x:Key="FoliumLabelSmallFontSize">14</x:Double>
     <x:Double x:Key="FoliumLabelSmallLineHeight">20</x:Double>
@@ -144,8 +165,8 @@
     <x:Double x:Key="FoliumGutterWide">24</x:Double>
     <x:Double x:Key="FoliumTouchTargetMin">48</x:Double>
     <x:Double x:Key="FoliumInteractiveGapMin">8</x:Double>
-    <x:Double x:Key="FoliumControlRadius">8</x:Double>
-    <x:Double x:Key="FoliumGroupRadius">12</x:Double>
+    <x:Double x:Key="FoliumControlRadius">6</x:Double>
+    <x:Double x:Key="FoliumGroupRadius">6</x:Double>
     <x:Double x:Key="FoliumCoverRadius">4</x:Double>
     <x:Double x:Key="FoliumFocusWidth">2</x:Double>
     <x:Double x:Key="FoliumFocusGap">2</x:Double>
@@ -178,12 +199,12 @@
     <Thickness x:Key="FoliumBottomSpacingSm">0,0,0,8</Thickness>
     <Thickness x:Key="FoliumVerticalSpacingSm">0,8</Thickness>
     <Thickness x:Key="FoliumRightSpacingSm">0,0,8,0</Thickness>
-    <CornerRadius x:Key="FoliumControlCornerRadius">8</CornerRadius>
-    <CornerRadius x:Key="FoliumGroupCornerRadius">12</CornerRadius>
+    <CornerRadius x:Key="FoliumControlCornerRadius">6</CornerRadius>
+    <CornerRadius x:Key="FoliumGroupCornerRadius">6</CornerRadius>
     <CornerRadius x:Key="FoliumCoverCornerRadius">4</CornerRadius>
-    <CornerRadius x:Key="FoliumFabCornerRadius">16</CornerRadius>
-    <CornerRadius x:Key="FoliumSheetCornerRadius">24,24,0,0</CornerRadius>
-    <Thickness x:Key="FoliumSheetPadding">24,12,24,24</Thickness>
+    <CornerRadius x:Key="FoliumFabCornerRadius">6</CornerRadius>
+    <CornerRadius x:Key="FoliumSheetCornerRadius">12,12,0,0</CornerRadius>
+    <Thickness x:Key="FoliumSheetPadding">16,20,16,20</Thickness>
     <Thickness x:Key="FoliumScreenEndThickness">0,0,0,32</Thickness>
     <Thickness x:Key="FoliumFocusThickness">2</Thickness>
     <Thickness x:Key="FoliumFocusGapThickness">2</Thickness>

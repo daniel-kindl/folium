@@ -95,17 +95,17 @@ public sealed class ThemeResourceTests
             window.Show();
             window.UpdateLayout();
 
-            Assert.Equal(28, title.FontSize);
+            Assert.Equal(30, title.FontSize);
             Assert.Equal(36, title.LineHeight);
-            Assert.Equal(FontWeight.SemiBold, title.FontWeight);
+            Assert.Equal(FontWeight.Bold, title.FontWeight);
             Assert.Equal(16, filter.FontSize);
-            AssertBrushColor("#315C43", primary.Background);
-            AssertBrushColor("#FFFFFF", primary.Foreground);
-            AssertBrushColor("#747D75", disabled.Foreground);
+            AssertBrushColor(TokenColor("light", "primary"), primary.Background);
+            AssertBrushColor(TokenColor("light", "onPrimary"), primary.Foreground);
+            AssertBrushColor(TokenColor("light", "disabledText"), disabled.Foreground);
             Assert.Equal(1, disabled.Opacity);
             Assert.True(primary.Bounds.Height >= 48);
             Assert.True(consent.Bounds.Height >= 48);
-            Assert.Equal(new CornerRadius(8), primary.CornerRadius);
+            Assert.Equal(new CornerRadius(6), primary.CornerRadius);
             Assert.True(field.Focus());
             Assert.Equal(new Thickness(2), field.BorderThickness);
 
@@ -116,9 +116,9 @@ public sealed class ThemeResourceTests
 
             window.RequestedThemeVariant = ThemeVariant.Dark;
             window.UpdateLayout();
-            AssertBrushColor("#AED4B3", primary.Background);
-            AssertBrushColor("#173823", primary.Foreground);
-            AssertBrushColor("#8C978E", disabled.Foreground);
+            AssertBrushColor(TokenColor("dark", "primary"), primary.Background);
+            AssertBrushColor(TokenColor("dark", "onPrimary"), primary.Foreground);
+            AssertBrushColor(TokenColor("dark", "disabledText"), disabled.Foreground);
             window.Close();
         }, TestContext.Current.CancellationToken);
     }
@@ -126,7 +126,7 @@ public sealed class ThemeResourceTests
     private static void AssertTypographyAtScale(App app, TextBlock title, Button filter, TextBox field, double scale)
     {
         app.ApplySystemFontScale(scale);
-        Assert.Equal(28 * scale, title.FontSize);
+        Assert.Equal(30 * scale, title.FontSize);
         Assert.Equal(36 * scale, title.LineHeight);
         Assert.Equal(16 * scale, filter.FontSize);
         Assert.Equal(16 * scale, field.FontSize);

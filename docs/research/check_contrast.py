@@ -91,6 +91,12 @@ def main():
             print(f'| {theme} | cover {name} | {value:.2f}:1 | 7:1 |')
             if value < 7:
                 failures.append(f'{theme}/cover/{name}')
+    for name, colors in json.loads(TOKEN_PATH.read_text(encoding='utf-8'))['spine'].items():
+        for part in ('fill', 'unread'):
+            value = ratio(colors['ink'], colors[part])
+            print(f'| both | spine {name} {part} | {value:.2f}:1 | 4.5:1 |')
+            if value < 4.5:
+                failures.append(f'spine/{name}/{part}')
     if failures:
         raise SystemExit('Contrast failed: ' + ', '.join(failures))
 

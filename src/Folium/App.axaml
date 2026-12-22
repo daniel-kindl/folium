@@ -9,7 +9,8 @@
                 <ResourceInclude Source="avares://Folium/Styles/Icons.axaml" />
                 <ResourceInclude Source="avares://Folium/Styles/Templates.axaml" />
             </ResourceDictionary.MergedDictionaries>
-            <FontFamily x:Key="FoliumNotoSans">avares://Folium/Assets/Fonts#Noto Sans</FontFamily>
+            <FontFamily x:Key="FoliumBodyFont">avares://Folium/Assets/Fonts#Atkinson Hyperlegible Next, avares://Folium/Assets/Fonts#Noto Sans</FontFamily>
+            <FontFamily x:Key="FoliumHeadingFont">avares://Folium/Assets/Fonts#Bricolage Grotesque, avares://Folium/Assets/Fonts#Noto Sans</FontFamily>
         </ResourceDictionary>
     </Application.Resources>
     <Application.Styles>

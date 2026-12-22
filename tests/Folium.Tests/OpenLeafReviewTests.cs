@@ -81,7 +81,7 @@ public sealed class OpenLeafReviewTests
 
             window.RequestedThemeVariant = ThemeVariant.Dark;
             window.UpdateLayout();
-            AssertColor("#173823", allCheck.Stroke);
+            AssertColor("#11151C", allCheck.Stroke);
             window.Close();
         }, TestContext.Current.CancellationToken);
     }
@@ -100,15 +100,15 @@ public sealed class OpenLeafReviewTests
 
             ItemsControl list = view.FindControl<ItemsControl>("LibraryBooksList")!;
             TextBlock status = list.GetVisualDescendants().OfType<TextBlock>().Single(text => Equals(text.Text, "Reading"));
-            AssertColor("#285E86", status.Foreground);
+            AssertColor("#2A4BB5", status.Foreground);
             Avalonia.Controls.Shapes.Path icon = status.GetVisualParent()!.GetVisualDescendants().OfType<Panel>()
                 .Single(panel => panel.Children.OfType<Avalonia.Controls.Shapes.Path>().Any())
                 .Children.OfType<Avalonia.Controls.Shapes.Path>().Single(path => path.IsEffectivelyVisible);
-            AssertColor("#285E86", icon.Stroke);
+            AssertColor("#2A4BB5", icon.Stroke);
 
             window.RequestedThemeVariant = ThemeVariant.Dark;
             window.UpdateLayout();
-            AssertColor("#A9CEE9", status.Foreground);
+            AssertColor("#AFC0FF", status.Foreground);
             window.Close();
         }, TestContext.Current.CancellationToken);
     }

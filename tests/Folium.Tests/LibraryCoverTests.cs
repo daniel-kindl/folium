@@ -115,7 +115,7 @@ public sealed class LibraryCoverTests
             Assert.True(edition.Focus());
             window.UpdateLayout();
             Border field = edition.GetVisualDescendants().OfType<Border>().Single(border => string.Equals(border.Name, "PART_BorderElement", StringComparison.Ordinal));
-            AssertBrushColor("#202922", field.Background);
+            AssertBrushColor("#1B212B", field.Background);
             window.Close();
         }, TestContext.Current.CancellationToken);
     }
