@@ -22,12 +22,12 @@ _Avoid_: Writer, creator
 
 **Reading status**:
 The place of a saved book in the person's reading. The values are to read, reading, and finished.
-_Avoid_: Progress, state
+_Avoid_: State
 
 **Page count**:
 The number of pages in a saved book, from 1 to 99,999. It can be unknown.
 
-**Progress**:
+**Reading progress**:
 How far the person is in a book with the status Reading. It is a page, or a
 percentage when the book has no page count. Other books have no progress.
 _Avoid_: Reading status
@@ -36,7 +36,7 @@ _Avoid_: Reading status
 When the person started or finished a book. Each is a full date or only a year,
 and each can be unknown.
 
-**Goal**:
+**Yearly goal**:
 The number of books, from 1 to 999, that the person wants to finish in one
 calendar year.
 

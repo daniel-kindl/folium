@@ -186,6 +186,7 @@ public sealed class ReadingChangesTests
     [InlineData(304, 140, 100, 100)]
     [InlineData(304, 140, 140, 140)]
     [InlineData(304, 140, 320, 140)]
+    [InlineData(null, 46, null, 46)]
     public void APageCountChangeKeepsProgressValid(int? before, int progress, int? after, int expected)
     {
         (PersonalLibrary library, Guid id) = Library(Reading(progress, before));

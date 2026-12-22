@@ -68,27 +68,14 @@ public sealed class FileBookStore : IBookStore
         List<StoredShelf?> shelves = ToStoredShelves(snapshot.Shelves);
         HashSet<Guid> shelfIds = [.. shelves.Select(shelf => shelf!.Id)];
         List<StoredBook?> books = ToStoredBooks(snapshot.Books, shelfIds);
-        if (!StoredGoal.TryStore(snapshot.Goals, out List<StoredGoal?> goals))
-        {
-            throw Unwritable();
-        }
+        List<StoredGoal?> goals = ToStoredGoals(snapshot.Goals);
 
         try
         {
             string directory = Path.GetDirectoryName(Path.GetFullPath(LibraryPath))!;
             _ = Directory.CreateDirectory(directory);
             KeepLegacyCopy();
-            HashSet<string> retained = new(StringComparer.Ordinal);
-            foreach (StoredBook? book in books)
-            {
-                if (book!.Metadata is { Cover.IsEmpty: false } metadata)
-                {
-                    book.CoverFile = _covers.Save(metadata.Cover.Span);
-                    _ = retained.Add(book.CoverFile);
-                    book.Metadata = metadata with { Cover = default };
-                }
-            }
-
+            HashSet<string> retained = SaveCovers(books);
             bool canCollectCovers = RetainRollbackCovers(retained);
             LibraryDocument document = new() { Version = VERSION, Books = books, Shelves = shelves, Goals = goals };
             AtomicFile.Write(LibraryPath, Encoding.UTF8.GetBytes(JsonSerializer.Serialize(document, JsonOptions)));
@@ -101,6 +88,27 @@ public sealed class FileBookStore : IBookStore
         {
             throw new LibraryStoreException($"Folium could not write the library file at {LibraryPath}.", exception);
         }
+    }
+
+    private HashSet<string> SaveCovers(List<StoredBook?> books)
+    {
+        HashSet<string> saved = new(StringComparer.Ordinal);
+        foreach (StoredBook? book in books)
+        {
+            if (book!.Metadata is { Cover.IsEmpty: false } metadata)
+            {
+                book.CoverFile = _covers.Save(metadata.Cover.Span);
+                _ = saved.Add(book.CoverFile);
+                book.Metadata = metadata with { Cover = default };
+            }
+        }
+
+        return saved;
+    }
+
+    private List<StoredGoal?> ToStoredGoals(IReadOnlyDictionary<int, int> goals)
+    {
+        return StoredGoal.TryStore(goals, out List<StoredGoal?> stored) ? stored : throw Unwritable();
     }
 
     private void KeepLegacyCopy()

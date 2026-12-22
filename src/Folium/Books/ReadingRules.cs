@@ -28,14 +28,9 @@ internal static class ReadingRules
 
         // A start date that a wrong clock set must not block the change, so only the entered date is checked.
         RequireNotAfter(finishedOn, today);
-        Book updated = (book.Status, status) switch
-        {
-            var (before, after) when before == after => finishedOn is null ? book : book with { FinishedOn = finishedOn },
-            (_, ReadingStatus.ToRead) => book with { Status = status, Progress = null, StartedOn = null, FinishedOn = null },
-            (ReadingStatus.ToRead, ReadingStatus.Reading) => book with { Status = status, Progress = 0, StartedOn = ReadingDate.ForDay(today) },
-            (_, ReadingStatus.Reading) => book with { Status = status, Progress = 0, FinishedOn = null },
-            _ => book with { Status = status, Progress = null, FinishedOn = finishedOn },
-        };
+        Book updated = book.Status == status
+            ? book with { FinishedOn = finishedOn ?? book.FinishedOn }
+            : Move(book, status, finishedOn, today);
         RequireDates(updated);
         return updated;
     }
@@ -75,16 +70,34 @@ internal static class ReadingRules
         };
     }
 
+    private static Book Move(Book book, ReadingStatus status, ReadingDate? finishedOn, DateOnly today)
+    {
+        return status switch
+        {
+            ReadingStatus.ToRead => book with { Status = status, Progress = null, StartedOn = null, FinishedOn = null },
+            ReadingStatus.Reading => book with
+            {
+                Status = status,
+                Progress = 0,
+                StartedOn = book.Status == ReadingStatus.ToRead ? ReadingDate.ForDay(today) : book.StartedOn,
+                FinishedOn = null,
+            },
+            ReadingStatus.Finished => book with { Status = status, Progress = null, FinishedOn = finishedOn },
+            _ => throw new ArgumentOutOfRangeException(nameof(status), "The reading status is not a defined value."),
+        };
+    }
+
     private static int? Convert(Book book, int? pageCount)
     {
-        return (book.Progress, book.PageCount, pageCount) switch
-        {
-            (null, _, _) => null,
-            (int page, not null, int after) => Math.Min(page, after),
-            (int percent, null, int after) => (int)Math.Round(percent * after / (double)FULL_PERCENT, MidpointRounding.AwayFromZero),
-            (_, not null, null) => Percent(book),
-            _ => book.Progress,
-        };
+        return book.Progress is not int progress
+            ? null
+            : (book.PageCount, pageCount) switch
+            {
+                (not null, int after) => Math.Min(progress, after),
+                (null, int after) => (int)Math.Round(progress * after / (double)FULL_PERCENT, MidpointRounding.AwayFromZero),
+                (not null, null) => Percent(book),
+                _ => progress,
+            };
     }
 
     private static bool IsPageCount(int? pageCount)
