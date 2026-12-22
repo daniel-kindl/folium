@@ -18,7 +18,7 @@ public sealed class PageSheet : ObservableModel
     }
 
     /// <summary>The question in the words of the sheet.</summary>
-    public string Title => IsPercentage ? "How far are you?" : "What page are you on?";
+    public string Title => IsPercentage ? "How far are you, in percent?" : "What page are you on?";
 
     /// <summary>The label of the button that saves the answer.</summary>
     public string ConfirmLabel => IsPercentage ? "Save" : "Save page";
