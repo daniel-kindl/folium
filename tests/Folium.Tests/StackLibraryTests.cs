@@ -120,6 +120,39 @@ public sealed class StackLibraryTests
         }, scale, book);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task ButtonsHaveSpaceBetweenThemOnEveryNewScreenAndMessage(double scale)
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            LibraryViewModel library = screen.Library;
+            library.AddByHandCommand.Execute(parameter: null);
+            (library.TitleInput, library.AuthorInput) = ("Emma", "Jane Austen");
+            library.SaveCommand.Execute(parameter: null);
+            library.ChangeStatus(Dune.Id, ReadingStatus.ToRead);
+            screen.Update();
+            Assert.True(library.ShowSnackbar && library.Reading!.HasUndo);
+            _ = screen.View.VisibleButton("Undo");
+            Assert.Empty(screen.View.CrowdedButtons());
+
+            library.ChangeStatus(Dune.Id, ReadingStatus.Reading);
+            Action[] steps =
+            [
+                () => library.ShowAddSheetCommand.Execute(parameter: null), () => library.GoBack(),
+                () => library.ShowStatsCommand.Execute(parameter: null), () => library.OpenCommand.Execute(Dune.Id),
+                () => library.Reading.OpenPage(Dune.Id), () => library.Reading.OpenLength(Dune.Id),
+            ];
+            Assert.All(steps, step =>
+            {
+                step();
+                screen.Update();
+                Assert.Empty(screen.View.CrowdedButtons());
+            });
+        }, scale, Dune);
+    }
+
     [Fact]
     public async Task AFilterWithoutMatchesOffersToClearIt()
     {
