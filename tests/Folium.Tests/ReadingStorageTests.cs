@@ -168,11 +168,11 @@ public sealed class ReadingStorageTests : IDisposable
     [Theory]
     [InlineData("null")]
     [InlineData("[null]")]
-    [InlineData("[{\"year\":2026,\"books\":0}]")]
-    [InlineData("[{\"year\":2026,\"books\":1000}]")]
-    [InlineData("[{\"year\":1899,\"books\":1}]")]
-    [InlineData("[{\"year\":10000,\"books\":1}]")]
-    [InlineData("[{\"year\":2026,\"books\":1},{\"year\":2026,\"books\":2}]")]
+    [InlineData(/*lang=json,strict*/ "[{\"year\":2026,\"books\":0}]")]
+    [InlineData(/*lang=json,strict*/ "[{\"year\":2026,\"books\":1000}]")]
+    [InlineData(/*lang=json,strict*/ "[{\"year\":1899,\"books\":1}]")]
+    [InlineData(/*lang=json,strict*/ "[{\"year\":10000,\"books\":1}]")]
+    [InlineData(/*lang=json,strict*/ "[{\"year\":2026,\"books\":1},{\"year\":2026,\"books\":2}]")]
     public void InvalidGoalsRejectTheWholeFile(string goals)
     {
         AssertRejected(
@@ -208,8 +208,8 @@ public sealed class ReadingStorageTests : IDisposable
     public void ALaterVersionIsRejected()
     {
         AssertRejected(
-            """{"version":5,"shelves":[],"books":[],"goals":[]}""",
-            """{"kind":"personal-library-backup","version":4,"shelves":[],"books":[],"goals":[]}""");
+            /*lang=json,strict*/ """{"version":5,"shelves":[],"books":[],"goals":[]}""",
+            /*lang=json,strict*/ """{"kind":"personal-library-backup","version":4,"shelves":[],"books":[],"goals":[]}""");
     }
 
     private void AssertRejected(string live, string backup)
