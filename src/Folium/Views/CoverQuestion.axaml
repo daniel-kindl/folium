@@ -1,0 +1,34 @@
+<views:ScaledView xmlns="https://github.com/avaloniaui"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:vm="using:Folium.ViewModels"
+                  xmlns:views="using:Folium.Views"
+                  x:Class="Folium.Views.CoverQuestion"
+                  x:DataType="vm:AddBookViewModel" Background="{x:Null}">
+    <UserControl.Styles>
+        <Style Selector="UniformGrid">
+            <Setter Property="Columns" Value="2" />
+        </Style>
+        <Style Selector="UserControl:large UniformGrid">
+            <Setter Property="Columns" Value="1" />
+        </Style>
+    </UserControl.Styles>
+    <Panel IsVisible="{Binding Cover.IsAsking, FallbackValue=False}">
+        <Border Classes="folium-scrim">
+            <Button Command="{Binding Cover.CancelCommand}" Background="Transparent" BorderThickness="0" VerticalAlignment="Stretch" AutomationProperties.Name="Close question" />
+        </Border>
+        <Border Classes="folium-sheet">
+            <Grid RowDefinitions="*,Auto" RowSpacing="{StaticResource FoliumSpacingLg}">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
+                        <TextBlock Text="Keep covers on this device?" Classes="folium-section" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
+                        <TextBlock Text="Covers can be under copyright. Keep them only if you may have a private copy." TextWrapping="Wrap" />
+                    </StackPanel>
+                </ScrollViewer>
+                <UniformGrid Grid.Row="1" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
+                    <Button Content="Don’t keep" Command="{Binding Cover.DeclineCommand}" />
+                    <Button Content="Keep covers" Command="{Binding Cover.KeepCommand}" Classes="folium-primary" />
+                </UniformGrid>
+            </Grid>
+        </Border>
+    </Panel>
+</views:ScaledView>

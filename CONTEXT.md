@@ -70,8 +70,12 @@ The original Open Library work path, edition path, and cover identifier retained
 with a book from an edition. Local metadata edits do not change these identifiers.
 
 **Saved cover**:
-A private image copy that the person confirms they have permission to save.
-A book does not require a saved cover.
+A private image copy on the device. Folium saves one with a new book only when the person
+chose to keep covers. A book does not require a saved cover.
+
+**Cover answer**:
+Whether Folium keeps the covers of new books on the device. Folium asks one time, and the
+person can change it in Settings. It is an app setting, not a part of the personal library or its backup.
 
 **Personal library backup**:
 A file of the saved books, shelves, and goals from one device, with reading

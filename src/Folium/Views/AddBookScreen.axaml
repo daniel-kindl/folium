@@ -12,19 +12,31 @@
         <Style Selector="UserControl:large UniformGrid">
             <Setter Property="Columns" Value="1" />
         </Style>
+        <Style Selector="StackPanel.folium-cover-text">
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+        <Style Selector="UserControl:large StackPanel.folium-cover-text">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Margin" Value="0,12,0,0" />
+        </Style>
         <Style Selector="Button.folium-detail Grid">
             <Setter Property="ColumnSpacing" Value="{StaticResource FoliumSpacingMd}" />
         </Style>
     </UserControl.Styles>
     <Panel>
         <Grid RowDefinitions="*,Auto" IsVisible="{Binding ShowForm}">
-            <ScrollViewer x:Name="AddBookScroll">
+            <ScrollViewer x:Name="AddBookScroll" IsEnabled="{Binding !Cover.IsLoading}">
                 <StackPanel Spacing="{StaticResource FoliumSpacingLg}" Margin="16,8,16,16">
-                    <StackPanel Spacing="{StaticResource FoliumSpacingXs}" IsVisible="{Binding ShowSummary}">
-                        <TextBlock Text="{Binding Title}" Classes="folium-title" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
-                        <TextBlock Text="{Binding Author}" Classes="folium-muted" TextWrapping="Wrap" />
-                        <Button Content="Edit details" Command="{Binding EditDetailsCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
-                    </StackPanel>
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" IsVisible="{Binding ShowSummary}">
+                        <views:CoverTile x:Name="AddCover" DataContext="{Binding Cover.Image}" IsVisible="{Binding Exists}" Margin="0,0,16,0" Width="{StaticResource FoliumCoverEditionPreviewWidth}" Height="{StaticResource FoliumCoverEditionPreviewHeight}" />
+                        <StackPanel Classes="folium-cover-text" Spacing="{StaticResource FoliumSpacingXs}">
+                            <TextBlock x:Name="AddTitle" Text="{Binding Title}" Classes="folium-title" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
+                            <TextBlock Text="{Binding Author}" Classes="folium-muted" TextWrapping="Wrap" />
+                            <Button Content="Edit details" Command="{Binding EditDetailsCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Grid>
                     <StackPanel Spacing="{StaticResource FoliumSpacingLg}" IsVisible="{Binding ShowFields}">
                         <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
                             <TextBlock Text="Title" Classes="folium-eyebrow" />
@@ -115,7 +127,8 @@
             <Border Grid.Row="1" Classes="folium-nav-bar" Padding="16,12,16,16">
                 <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
                     <TextBlock Text="{Binding SaveError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
-                    <Button Content="Add to library" Command="{Binding SaveCommand}" Classes="folium-primary" />
+                    <ProgressBar IsIndeterminate="True" IsVisible="{Binding Cover.IsLoading}" Height="4" AutomationProperties.Name="Loading the cover" />
+                    <Button Content="Add to library" Command="{Binding SaveCommand}" Classes="folium-primary" IsEnabled="{Binding !Cover.IsLoading}" />
                 </StackPanel>
             </Border>
         </Grid>
@@ -153,14 +166,15 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:EditionChoice">
                             <Button Classes="folium-detail" Command="{Binding $parent[views:AddBookScreen].((vm:AddBookViewModel)DataContext).Editions.ChooseCommand}" CommandParameter="{Binding Edition}" AutomationProperties.Name="{Binding AccessibleName}">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <StackPanel>
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <views:CoverTile DataContext="{Binding Cover}" LoadsOnScreen="True" Width="{StaticResource FoliumCoverImportDraftWidth}" Height="{StaticResource FoliumCoverImportDraftHeight}" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Heading}" Classes="folium-label" TextWrapping="Wrap" />
                                         <TextBlock Text="{Binding Edition.Title}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />
                                         <TextBlock Text="{Binding Edition.Publisher}" Classes="folium-caption folium-muted" TextWrapping="Wrap" IsVisible="{Binding Edition.Publisher, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
                                         <TextBlock Text="{Binding PagesLabel}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center" Grid.Column="1" IsVisible="{Binding IsCurrent}"><Path Data="{StaticResource FoliumCheckIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                                    <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center" Grid.Column="2" IsVisible="{Binding IsCurrent}"><Path Data="{StaticResource FoliumCheckIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                                 </Grid>
                             </Button>
                         </DataTemplate>

@@ -20,6 +20,7 @@ public sealed class AddBookScreenTests
         FakeOpenLibrary provider = new();
         await StackScreen.ShowAsync(screen =>
         {
+            screen.Library.Covers.Answer(keepCovers: false);
             Search(screen);
 
             screen.Press(RESULT);
@@ -163,6 +164,8 @@ public sealed class AddBookScreenTests
                 () => library.Add.AddResultCommand.Execute(find.Results[0]),
                 () => provider.Failure = null,
                 () => library.Add.Book!.RetryCommand.Execute(parameter: null),
+                () => library.Add.Book!.SaveCommand.Execute(parameter: null),
+                () => library.GoBack(),
                 () => library.Add.Book!.ChooseEditionCommand.Execute(parameter: null),
                 () => library.GoBack(),
                 () => library.Add.Book!.EditDetailsCommand.Execute(parameter: null),

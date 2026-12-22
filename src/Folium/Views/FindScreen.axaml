@@ -61,13 +61,14 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:SearchResult">
                             <Button Classes="folium-detail" Command="{Binding $parent[views:FindScreen].((vm:AddFlow)DataContext).AddResultCommand}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding AccessibleName}">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <StackPanel>
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <views:CoverTile DataContext="{Binding Cover}" LoadsOnScreen="True" Width="{StaticResource FoliumCoverImportDraftWidth}" Height="{StaticResource FoliumCoverImportDraftHeight}" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Title}" Classes="folium-label" TextWrapping="Wrap" />
                                         <TextBlock Text="{Binding Work.Authors}" Classes="folium-caption folium-muted" TextWrapping="Wrap" IsVisible="{Binding Work.Authors, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
                                         <TextBlock Text="{Binding Details}" Classes="folium-caption folium-muted" TextWrapping="Wrap" IsVisible="{Binding Details, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
                                     </StackPanel>
-                                    <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center" Grid.Column="1"><Path Data="{StaticResource FoliumAddIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                                    <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center" Grid.Column="2"><Path Data="{StaticResource FoliumAddIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                                 </Grid>
                             </Button>
                         </DataTemplate>

@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Folium.ViewModels"
+             xmlns:views="using:Folium.Views"
+             x:Class="Folium.Views.CoverTile"
+             x:DataType="vm:OnlineCover"
+             VerticalAlignment="Top"
+             AutomationProperties.AccessibilityView="Raw">
+    <Border Background="{DynamicResource FoliumDividerBrush}" CornerRadius="{StaticResource FoliumCoverCornerRadius}" ClipToBounds="True">
+        <Panel>
+            <Viewbox Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}">
+                <Path Data="{StaticResource FoliumReadingIcon}" Classes="folium-icon" Stroke="{DynamicResource FoliumMutedBrush}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
+            </Viewbox>
+            <views:LocalCover Bytes="{Binding Bytes}" Stretch="UniformToFill" />
+        </Panel>
+    </Border>
+</UserControl>

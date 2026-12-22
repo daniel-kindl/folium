@@ -9,6 +9,7 @@ public sealed class EditionsViewModel : ObservableModel
     private const string ALL = "All";
 
     private readonly IBookSearch _provider;
+    private readonly OnlineCovers _covers;
     private readonly SearchWork _work;
     private readonly string _currentKey;
     private readonly List<EditionChoice> _loaded = [];
@@ -19,6 +20,7 @@ public sealed class EditionsViewModel : ObservableModel
     internal EditionsViewModel(IBookSearch provider, SearchWork work, string currentKey, Action<SearchEdition> choose)
     {
         _provider = provider;
+        _covers = new OnlineCovers(provider);
         _work = work;
         _currentKey = currentKey;
         ChooseCommand = new RelayCommand(edition => choose((SearchEdition)edition!), edition => edition is SearchEdition);
@@ -67,6 +69,13 @@ public sealed class EditionsViewModel : ObservableModel
         return CanShowMore ? LoadAsync(_page + 1) : Task.CompletedTask;
     }
 
+    /// <summary>Stops the running requests.</summary>
+    internal void Stop()
+    {
+        Online.Cancel();
+        _covers.Stop();
+    }
+
     private void Filter(string language)
     {
         _language = language;
@@ -86,7 +95,7 @@ public sealed class EditionsViewModel : ObservableModel
     {
         _page = page;
         _hasAnotherPage = found.HasAnotherPage;
-        _loaded.AddRange(found.Items.Select(edition => new EditionChoice(edition, string.Equals(edition.Key, _currentKey, StringComparison.Ordinal))));
+        _loaded.AddRange(found.Items.Select(edition => new EditionChoice(edition, string.Equals(edition.Key, _currentKey, StringComparison.Ordinal), _covers.Add(edition.CoverId))));
         Show();
     }
 

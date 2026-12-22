@@ -11,13 +11,16 @@ public sealed class AddFlow : ObservableModel
 
     private readonly IBookSearch _provider;
     private readonly Action<object?> _start;
+    private readonly CoverSettings _covers;
 
     /// <summary>Creates a closed flow.</summary>
     /// <param name="provider">The metadata provider. Null uses Open Library.</param>
+    /// <param name="covers">Whether covers are kept.</param>
     /// <param name="start">Called with a <see cref="SearchResult"/>, or null for a book by hand.</param>
-    internal AddFlow(IBookSearch? provider, Action<object?> start)
+    internal AddFlow(IBookSearch? provider, CoverSettings covers, Action<object?> start)
     {
         _provider = provider ?? OpenLibraryProvider;
+        _covers = covers;
         _start = start;
         Find = new FindViewModel(_provider);
     }
@@ -45,7 +48,7 @@ public sealed class AddFlow : ObservableModel
     /// <param name="added">Called with the saved book.</param>
     internal void Start(PersonalLibrary library, ShelvesViewModel shelves, ReadingViewModel reading, object? result, Action<Book> added)
     {
-        AddBookViewModel book = new(library, _provider, shelves, reading, (result as SearchResult)?.Work, added);
+        AddBookViewModel book = new(library, new AddCover(_provider, _covers), _provider, shelves, reading, (result as SearchResult)?.Work, added);
         book.PropertyChanged += (_, args) =>
         {
             if (string.Equals(args.PropertyName, nameof(AddBookViewModel.Heading), StringComparison.Ordinal))

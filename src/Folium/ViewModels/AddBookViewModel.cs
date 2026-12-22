@@ -19,14 +19,16 @@ public sealed class AddBookViewModel : ObservableModel
 
     /// <summary>Starts a book.</summary>
     /// <param name="library">The library that saves the book.</param>
+    /// <param name="cover">The cover, without an edition yet.</param>
     /// <param name="provider">The metadata provider.</param>
     /// <param name="shelves">The shelf choices of the new book.</param>
     /// <param name="reading">Asks for the finish date.</param>
     /// <param name="work">The search result. Null starts a book by hand.</param>
     /// <param name="added">Called with the saved book.</param>
-    internal AddBookViewModel(PersonalLibrary library, IBookSearch provider, ShelvesViewModel shelves, ReadingViewModel reading, SearchWork? work, Action<Book> added)
+    internal AddBookViewModel(PersonalLibrary library, AddCover cover, IBookSearch provider, ShelvesViewModel shelves, ReadingViewModel reading, SearchWork? work, Action<Book> added)
     {
         _library = library;
+        Cover = cover;
         _provider = provider;
         Shelves = shelves;
         _reading = reading;
@@ -58,6 +60,9 @@ public sealed class AddBookViewModel : ObservableModel
 
     /// <summary>The request for the edition.</summary>
     public OnlineLoad Loading { get; } = new();
+
+    /// <summary>The cover, and the question whether covers are kept.</summary>
+    public AddCover Cover { get; }
 
     /// <summary>The open edition list. Null when it is closed.</summary>
     public EditionsViewModel? Editions { get; private set; }
@@ -153,6 +158,11 @@ public sealed class AddBookViewModel : ObservableModel
     /// <summary>Closes the edition list. Returns false when the person can leave the screen.</summary>
     internal bool GoBack()
     {
+        if (Cover.Cancel())
+        {
+            return true;
+        }
+
         // Without an edition there is no form behind the list.
         if (!ShowEditions || _edition is null)
         {
@@ -167,7 +177,8 @@ public sealed class AddBookViewModel : ObservableModel
     internal void Stop()
     {
         Loading.Cancel();
-        Editions?.Online.Cancel();
+        Cover.Stop();
+        Editions?.Stop();
     }
 
     private Task ChooseEditionAsync()
@@ -195,6 +206,7 @@ public sealed class AddBookViewModel : ObservableModel
         PagesText = PageCountText.Write(edition.Pages ?? _work!.Pages);
         Details = new BookMetadataEditor(new BookMetadata(_work!.Key, edition.Key, edition.Publisher, edition.PublicationDate, edition.Isbn,
             edition.Edition, edition.Language, edition.Description, edition.CoverId, ReadOnlyMemory<byte>.Empty), keepCover: false);
+        Cover.Use(edition.CoverId);
         Raise(nameof(Details), nameof(EditionLabel), nameof(EditionPublisher), nameof(EditionAccessibleName));
     }
 
@@ -208,6 +220,7 @@ public sealed class AddBookViewModel : ObservableModel
         }
 
         IsByHand = true;
+        Cover.Use(coverId: null);
         _edition = null;
         Details = null;
         Editions = null;
@@ -218,7 +231,7 @@ public sealed class AddBookViewModel : ObservableModel
 
     private void CloseEditions()
     {
-        Editions?.Online.Cancel();
+        Editions?.Stop();
         Editions = null;
         RaiseLayout();
     }
@@ -238,18 +251,26 @@ public sealed class AddBookViewModel : ObservableModel
     private void Save()
     {
         // A second tap can arrive before the screen closes.
-        if (_isSaved || !ShowForm || !IsComplete(out int? pageCount))
+        if (_isSaved || Cover.IsBusy || !ShowForm || !IsComplete(out int? pageCount))
         {
             return;
         }
 
+        Cover.Take(cover => Finish(pageCount, cover));
+    }
+
+    /// <summary>Adds the book. The cover is decided before the finish question, because that question shows the errors of the date.</summary>
+    /// <param name="pageCount">The page count, or null.</param>
+    /// <param name="cover">The image to save, or an empty one.</param>
+    private void Finish(int? pageCount, ReadOnlyMemory<byte> cover)
+    {
         if (Status == ReadingStatus.Finished)
         {
-            _reading.AskFinishOfNewBook(date => Add(pageCount, date));
+            _reading.AskFinishOfNewBook(date => Add(pageCount, cover, date));
             return;
         }
 
-        _ = Add(pageCount, finishedOn: null);
+        _ = Add(pageCount, cover, finishedOn: null);
     }
 
     /// <summary>Checks the fields before the finish question, so that the question is not asked for nothing.</summary>
@@ -272,7 +293,7 @@ public sealed class AddBookViewModel : ObservableModel
         return hasPages && input.Length == 0;
     }
 
-    private bool Add(int? pageCount, ReadingDate? finishedOn)
+    private bool Add(int? pageCount, ReadOnlyMemory<byte> cover, ReadingDate? finishedOn)
     {
         try
         {
@@ -281,7 +302,7 @@ public sealed class AddBookViewModel : ObservableModel
                 Status = Status,
                 PageCount = pageCount,
                 FinishedOn = finishedOn,
-                Metadata = Details?.ToMetadata(),
+                Metadata = Details is null ? null : Details.ToMetadata() with { Cover = cover },
                 ShelfIds = Shelves.SelectedShelfIds,
             });
             _isSaved = true;

@@ -27,6 +27,9 @@ public class App : Application
     /// <summary>The library file path. The Android host sets it before the main view opens.</summary>
     public static string? LibraryFilePath { get; set; }
 
+    /// <summary>The file for the cover answer. The Android host sets it before the main view opens.</summary>
+    public static CoverSettingsFile? CoverAnswer { get; set; }
+
     /// <summary>Update check service configured by the platform host.</summary>
     public static UpdateCheckService? UpdateChecks { get; set; }
 
@@ -82,9 +85,9 @@ public class App : Application
     {
         string path = string.IsNullOrWhiteSpace(LibraryFilePath) ? LibraryPaths.DefaultPath() : LibraryFilePath;
 #if FOLIUM_VERIFICATION
-        LibraryViewModel library = LibraryViewModel.Open(new FileBookStore(path), VerificationSearch, CreateUpdates());
+        LibraryViewModel library = LibraryViewModel.Open(new FileBookStore(path), VerificationSearch, CreateUpdates(), covers: CoverAnswer);
 #else
-        LibraryViewModel library = LibraryViewModel.Open(new FileBookStore(path), updates: CreateUpdates());
+        LibraryViewModel library = LibraryViewModel.Open(new FileBookStore(path), updates: CreateUpdates(), covers: CoverAnswer);
 #endif
         Library = library;
         _ = library.Updates?.CheckAtStartAsync();

@@ -1,5 +1,6 @@
 using Android.Runtime;
 using Avalonia.Android;
+using Folium.Storage;
 #if !FOLIUM_VERIFICATION || FOLIUM_UPDATE_VERIFICATION
 using Folium.Updates;
 #endif
@@ -50,9 +51,11 @@ public class Application(nint javaReference, JniHandleOwnership transfer)
 #endif
 
 #if FOLIUM_VERIFICATION
+        App.CoverAnswer = new CoverSettingsFile(Path.Combine(files, "verification-covers.json"));
         App.LibraryFilePath = Path.Combine(files, "verification-library.json");
         App.VerificationSearch = new Search.OpenLibrary(VerificationHttp);
 #else
+        App.CoverAnswer = new CoverSettingsFile(Path.Combine(files, "covers.json"));
         App.LibraryFilePath = Path.Combine(files, "library.json");
 #endif
     }

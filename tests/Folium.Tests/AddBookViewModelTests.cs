@@ -23,6 +23,7 @@ public sealed class AddBookViewModelTests : IDisposable
     {
         FakeOpenLibrary provider = new();
         LibraryViewModel library = LibraryViewModel.Open(new FileBookStore(LibraryPath), provider);
+        library.Covers.Answer(keepCovers: false);
         AddBookViewModel book = await library.ChooseResultAsync().ConfigureAwait(true);
         Assert.Equal(("Dune", "Frank Herbert", "604", ReadingStatus.ToRead), (book.Title, book.Author, book.PagesText, book.Status));
         Assert.Equal(("English, 1990", "Ace", "Add book"), (book.EditionLabel, book.EditionPublisher, library.Heading));
@@ -43,7 +44,6 @@ public sealed class AddBookViewModelTests : IDisposable
         Assert.Equal(("/works/OL1W", "/books/OL1M", "My publisher", "1990"), (metadata.WorkKey, metadata.EditionKey, metadata.Publisher, metadata.PublicationDate));
         Assert.Equal(("9780441172719", "Paperback", "eng", "A desert planet.", 42), (metadata.Isbn, metadata.Edition, metadata.Language, metadata.Description, metadata.CoverId));
         Assert.True(metadata.Cover.IsEmpty);
-        Assert.DoesNotContain("cover 42", provider.Requests, StringComparer.Ordinal);
     }
 
     [Fact]
@@ -142,6 +142,7 @@ public sealed class AddBookViewModelTests : IDisposable
     public async Task BackClosesOneLayerAtATimeAndWritesNothing()
     {
         LibraryViewModel library = LibraryViewModel.Open(new FileBookStore(LibraryPath), new FakeOpenLibrary());
+        library.Covers.Answer(keepCovers: false);
         AddBookViewModel book = await library.ChooseResultAsync().ConfigureAwait(true);
         book.ChooseEditionCommand.Execute(parameter: null);
         Assert.True(library.GoBack());
@@ -202,6 +203,7 @@ public sealed class AddBookViewModelTests : IDisposable
     public async Task ASecondTapOnAddDoesNotAddASecondBook()
     {
         LibraryViewModel library = StackScreen.Open(new FakeOpenLibrary());
+        library.Covers.Answer(keepCovers: false);
         AddBookViewModel book = await library.ChooseResultAsync().ConfigureAwait(true);
 
         book.SaveCommand.Execute(parameter: null);
@@ -214,6 +216,7 @@ public sealed class AddBookViewModelTests : IDisposable
     public async Task TheSameEditionCanBeAddedAgain()
     {
         LibraryViewModel library = StackScreen.Open(new FakeOpenLibrary());
+        library.Covers.Answer(keepCovers: false);
         (await library.ChooseResultAsync().ConfigureAwait(true)).SaveCommand.Execute(parameter: null);
         (await library.ChooseResultAsync().ConfigureAwait(true)).SaveCommand.Execute(parameter: null);
 
