@@ -1,7 +1,7 @@
 # Design tokens
 
 [tokens.json](tokens.json) is the machine-readable contract for the approved
-[visual direction](../research/visual-identity.md). Version 1 records the design
+[Stack direction](../specs/stack-redesign.md). Version 1 records the design
 values. The app defines compile-time Avalonia resources from these values. Tests
 compare the semantic colors with this file. The app does not load the JSON at runtime.
 
@@ -44,8 +44,7 @@ It does not prove rendered contrast or accessibility for complete controls.
 `typography.styles` defines font size, line height, and weight for caption,
 body, label, section, title, and display. The display style is for one large
 figure on a screen, such as the progress of a book. Noto Sans is the fallback family.
-The font files are not bundled here. Follow the font version, license, and
-fallback requirements in the visual direction before implementation.
+See [bundled design assets](assets.md) for the font versions and licenses.
 
 Dimensions use Avalonia logical units. Weights use OpenType numeric weights.
 Line heights are design targets. Do not enforce them with fixed-height text
