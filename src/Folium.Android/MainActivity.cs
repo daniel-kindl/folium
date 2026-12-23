@@ -49,6 +49,7 @@ public class MainActivity : AvaloniaMainActivity
         ArgumentNullException.ThrowIfNull(newConfig);
         base.OnConfigurationChanged(newConfig);
         ApplySystemFontScale(newConfig.FontScale);
+        _ = Window?.DecorView.Post(ApplyNavigationButtonColor);
     }
 
     /// <summary>Releases the back callback before the activity stops.</summary>
@@ -70,6 +71,14 @@ public class MainActivity : AvaloniaMainActivity
         }
 
         base.Dispose(disposing);
+    }
+
+    /// <summary>Makes the navigation buttons light on a dark theme. After a change to dark, Android keeps the dark buttons of the light theme.</summary>
+    private void ApplyNavigationButtonColor()
+    {
+        const int LIGHT_BAR = (int)WindowInsetsControllerAppearance.LightNavigationBars;
+        bool isDark = (Resources?.Configuration?.UiMode & UiMode.NightMask) == UiMode.NightYes;
+        Window?.InsetsController?.SetSystemBarsAppearance(isDark ? 0 : LIGHT_BAR, LIGHT_BAR);
     }
 
     private static bool LeaveScreen()

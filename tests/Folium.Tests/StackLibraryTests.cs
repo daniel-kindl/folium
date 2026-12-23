@@ -11,6 +11,7 @@ public sealed class StackLibraryTests
 {
     private const string LONG_SHELF = "Books about the sea and everything in it";
     private static readonly string[] MarkedTabs = ["Library", "Stats"];
+    private static readonly string[] AllTabs = ["Library", "Find or add", "Stats"];
     private static readonly string[] Tabs = ["Library", "Find or add", "Stats"];
     private static readonly Book Dune = new(Guid.NewGuid(), "Dune", "Frank Herbert", ReadingStatus.Reading) { PageCount = 600, Progress = 150 };
     private static readonly Book Emma = new(Guid.NewGuid(), "Emma", "Jane Austen", ReadingStatus.Finished) { PageCount = 450 };
@@ -231,6 +232,39 @@ public sealed class StackLibraryTests
 
             Assert.Equal([false, true], TabMarkers(screen));
         }, scale, Dune);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.5)]
+    [InlineData(2)]
+    public async Task TheThreeTabsHaveTheSameWidth(double scale)
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            double[] widths = [.. AllTabs.Select(tab => screen.View.VisibleButton(tab).Bounds.Width)];
+
+            Assert.All(widths, width => Assert.Equal(widths[0], width, tolerance: 1));
+            Assert.True(widths.Sum() > 0.9 * screen.View.Bounds.Width);
+            screen.AssertFits();
+        }, scale, Dune);
+    }
+
+    [Fact]
+    public async Task TheBarContinuesBehindTheNavigationButtons()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            BottomBar bar = screen.View.GetVisualDescendants().OfType<BottomBar>().Single();
+            SystemBarFill fill = bar.GetVisualDescendants().OfType<SystemBarFill>().Single();
+            Rect before = screen.BoundsOf(bar);
+
+            fill.Fill(height: 48);
+            screen.Update();
+
+            Assert.Equal(before, screen.BoundsOf(bar));
+            Assert.Equal(new Rect(before.X, before.Bottom, before.Width, 48), screen.BoundsOf(fill));
+        }, scale: 1, Dune);
     }
 
     [Fact]

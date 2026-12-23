@@ -38,6 +38,7 @@
                 <TextBlock Text="{Binding Restore.MoreText}" Classes="folium-muted" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding Restore.MoreText, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
             </StackPanel>
         </ScrollViewer>
+        <views:SystemBarFill Grid.Row="1" Classes="folium-nav-fill" VerticalAlignment="Bottom" />
         <Border Grid.Row="1" Classes="folium-nav-bar" Padding="16,12,16,16">
             <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
                 <TextBlock Text="{Binding SaveError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.Name="{Binding SaveError}" AutomationProperties.LiveSetting="Assertive" />
