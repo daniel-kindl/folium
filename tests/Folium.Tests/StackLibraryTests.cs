@@ -264,6 +264,7 @@ public sealed class StackLibraryTests
 
             Assert.Equal(before, screen.BoundsOf(bar));
             Assert.Equal(new Rect(before.X, before.Bottom, before.Width, 48), screen.BoundsOf(fill));
+            Assert.DoesNotContain(fill.GetVisualAncestors().TakeWhile(parent => !ReferenceEquals(parent, screen.View.GetVisualParent())), parent => parent.ClipToBounds);
         }, scale: 1, Dune);
     }
 
