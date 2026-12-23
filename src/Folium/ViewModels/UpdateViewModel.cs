@@ -52,9 +52,17 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
 
     /// <summary>Starts a check that ignores the automatic check interval.</summary>
     /// <param name="cancellationToken">Cancels the check.</param>
-    public Task CheckNowAsync(CancellationToken cancellationToken = default)
+    public async Task CheckNowAsync(CancellationToken cancellationToken = default)
     {
-        return CheckAsync(force: true, cancellationToken);
+        ClearCheckMessage();
+        UpdateCheck check = await CheckAsync(force: true, cancellationToken).ConfigureAwait(true);
+        SetCheckMessage(MessageFor(check));
+    }
+
+    /// <summary>Removes the answer to an earlier Check now.</summary>
+    internal void ClearCheckMessage()
+    {
+        SetCheckMessage(string.Empty);
     }
 
     /// <summary>Continues permission handling or checks a pending install when the app resumes.</summary>
@@ -115,6 +123,9 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
     /// <summary>The current install error.</summary>
     public string Error { get; private set; } = string.Empty;
 
+    /// <summary>The answer to Check now when there is no offer.</summary>
+    public string CheckMessage { get; private set; } = string.Empty;
+
     /// <summary>The installed app version.</summary>
     public string CurrentVersion { get; }
 
@@ -151,22 +162,35 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
     /// <summary>Shows or hides the release notes.</summary>
     public ICommand ToggleNotesCommand { get; }
 
-    private async Task CheckAsync(bool force, CancellationToken cancellationToken)
+    private async Task<UpdateCheck> CheckAsync(bool force, CancellationToken cancellationToken)
     {
         try
         {
-            ReleaseInfo? release = await _checks.CheckAsync(CurrentVersion, force, cancellationToken).ConfigureAwait(true);
-            if (release is not null)
+            UpdateCheck check = await _checks.CheckAsync(CurrentVersion, force, cancellationToken).ConfigureAwait(true);
+            if (check.Outcome == UpdateCheckOutcome.Available)
             {
-                SetRelease(release);
+                ClearCheckMessage();
+                SetRelease(check.Release);
             }
+
+            return check;
         }
-        catch (OperationCanceledException)
+        catch (Exception exception) when (exception is OperationCanceledException or HttpRequestException or IOException or UnauthorizedAccessException)
         {
+            return new UpdateCheck(UpdateCheckOutcome.Failed);
         }
-        catch (Exception exception) when (exception is HttpRequestException or IOException or UnauthorizedAccessException)
+    }
+
+    private static string MessageFor(UpdateCheck check)
+    {
+        return check.Outcome switch
         {
-        }
+            UpdateCheckOutcome.UpToDate => "Folium is up to date.",
+            UpdateCheckOutcome.Skipped => $"You skipped Folium {check.Release?.Version}.",
+            UpdateCheckOutcome.Failed => "Could not check for updates.",
+            UpdateCheckOutcome.NotDue or UpdateCheckOutcome.Available => string.Empty,
+            _ => throw new ArgumentOutOfRangeException(nameof(check), check.Outcome, "Unknown update check outcome."),
+        };
     }
 
     private async void RunCheckNow()
@@ -311,6 +335,12 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
         ((Command)CancelCommand).RaiseCanExecuteChanged();
     }
 
+    private void SetCheckMessage(string message)
+    {
+        CheckMessage = message;
+        Raise(nameof(CheckMessage));
+    }
+
     private void SetError(string error)
     {
         Error = error;
@@ -361,6 +391,9 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
         ((Command)CheckNowCommand).RaiseCanExecuteChanged();
         ((Command)UpdateCommand).RaiseCanExecuteChanged();
         ((Command)RetryCommand).RaiseCanExecuteChanged();
+        ((Command)SkipCommand).RaiseCanExecuteChanged();
+        ((Command)LaterCommand).RaiseCanExecuteChanged();
+        ((Command)OpenReleasePageCommand).RaiseCanExecuteChanged();
     }
 
     private sealed class Command(Action<object?> execute, Func<object?, bool> canExecute) : ICommand

@@ -140,7 +140,67 @@ public sealed class SettingsScreenTests
         }, scale: 1);
     }
 
-    private static async Task ShowWithUpdatesAsync(Action<StackScreen> test, double scale)
+    [Theory]
+    [InlineData("0.4.0", 1, "Folium is up to date.")]
+    [InlineData("0.4.0", 2, "Folium is up to date.")]
+    [InlineData(null, 1, "Could not check for updates.")]
+    public async Task CheckNowAnswersWithoutAnOffer(string? latest, double scale, string expected)
+    {
+        await ShowWithUpdatesAsync(screen =>
+        {
+            screen.Press("Settings");
+            Assert.DoesNotContain(expected, screen.View.VisibleText(), StringComparer.Ordinal);
+
+            screen.Press("Check now");
+            screen.Update();
+
+            Assert.Contains(expected, screen.View.VisibleText(), StringComparer.Ordinal);
+            screen.AssertFits();
+
+            Assert.True(screen.Library.GoBack());
+            screen.Update();
+            screen.Press("Settings");
+            Assert.DoesNotContain(expected, screen.View.VisibleText(), StringComparer.Ordinal);
+        }, scale, latest);
+    }
+
+    [Fact]
+    public async Task CheckNowNamesASkippedVersion()
+    {
+        await ShowWithUpdatesAsync(screen =>
+        {
+            screen.Press("Settings");
+            screen.Press("Check now");
+            screen.Update();
+            screen.Press("Skip this version");
+            screen.Update();
+            Assert.DoesNotContain("Folium 0.5.0 is available", screen.View.VisibleText(), StringComparer.Ordinal);
+            screen.Press("Check now");
+            screen.Update();
+
+            Assert.Contains("You skipped Folium 0.5.0.", screen.View.VisibleText(), StringComparer.Ordinal);
+            screen.AssertFits();
+        }, scale: 1);
+    }
+
+    [Fact]
+    public async Task LaterClosesAnOfferThatArrivedOnTheOpenScreen()
+    {
+        await ShowWithUpdatesAsync(screen =>
+        {
+            screen.Press("Settings");
+            screen.Press("Check now");
+            screen.Update();
+            Assert.Contains("Folium 0.5.0 is available", screen.View.VisibleText(), StringComparer.Ordinal);
+
+            screen.Press("Later");
+            screen.Update();
+
+            Assert.DoesNotContain("Folium 0.5.0 is available", screen.View.VisibleText(), StringComparer.Ordinal);
+        }, scale: 1);
+    }
+
+    private static async Task ShowWithUpdatesAsync(Action<StackScreen> test, double scale, string? latest = "0.5.0")
     {
         DirectoryInfo directory = Directory.CreateTempSubdirectory("folium-settings-");
         HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
@@ -148,7 +208,7 @@ public sealed class SettingsScreenTests
         {
             await session.Dispatch(() =>
             {
-                using UpdateViewModel updates = new(new UpdateCheckService(new NewRelease(), new UpdateSettingsFile(Path.Combine(directory.FullName, "updates.json"))), installer: null, "0.4.0");
+                using UpdateViewModel updates = new(new UpdateCheckService(new LatestRelease(latest), new UpdateSettingsFile(Path.Combine(directory.FullName, "updates.json"))), installer: null, "0.4.0");
                 StackScreen.Show(test, scale, StackScreen.Open(search: null, updates, Dune));
             }, TestContext.Current.CancellationToken).ConfigureAwait(false);
         }
@@ -156,11 +216,11 @@ public sealed class SettingsScreenTests
         directory.Delete(recursive: true);
     }
 
-    private sealed class NewRelease : IReleaseSource
+    private sealed class LatestRelease(string? version) : IReleaseSource
     {
         public Task<ReleaseInfo?> GetLatestAsync(CancellationToken cancellationToken)
         {
-            return Task.FromResult<ReleaseInfo?>(new(SemVersion.Parse("0.5.0"), new Uri("https://example.test/folium.apk"), 100, "Notes", new Uri("https://example.test/release")));
+            return Task.FromResult<ReleaseInfo?>(version is null ? null : new(SemVersion.Parse(version), new Uri("https://example.test/folium.apk"), 100, "Notes", new Uri("https://example.test/release")));
         }
     }
 }
