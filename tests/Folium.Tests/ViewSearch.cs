@@ -89,7 +89,7 @@ internal static class ViewSearch
         Border? sheet = root.GetVisualDescendants().OfType<Border>()
             .LastOrDefault(border => border.IsEffectivelyVisible && (border.Classes.Contains("folium-sheet") || border.Classes.Contains("folium-dialog")));
         return [.. (sheet ?? root).GetVisualDescendants().OfType<Button>()
-            .Where(button => button.IsEffectivelyVisible && button is not ChoiceButton && button.Classes.Contains("folium-primary") && button.FindAncestorOfType<UpdateCards>() is null)
+            .Where(button => button.IsEffectivelyVisible && button is not ChoiceButton && (button.Classes.Contains("folium-primary") || button.Classes.Contains("folium-on-spine")) && button.FindAncestorOfType<UpdateCards>() is null)
             .Skip(1).Select(button => $"{Name(button)}")];
     }
 

@@ -95,7 +95,7 @@ counts and dates in the screens are samples.
 - R-012: The status icon on every spine opens the three statuses, with the same results as R-033, R-034 and R-035. AC-012: view tests change the status from a large and from a normal spine, and reach the finish question and Undo. Trace: R-012 -> AC-012 -> view tests.
 - R-013: An empty library offers Find a book, Add by hand and Restore a backup. A filter without matches says so and offers to clear it. AC-013: view tests for both states. Trace: R-013 -> AC-013 -> view tests.
 - R-014: The bottom bar has Library, "Find or add" and Stats, with the same width and shape. AC-014: the widths are equal, each target is at least 48 x 48 units, has an accessible name, and works at text scale 200%. Trace: R-014 -> AC-014 -> view tests.
-- R-015: Each screen has one main thing. Related values and actions share a card, and cards on a screen have the same width and spacing. A screen or an open sheet has at most one filled button. A selected choice and an update offer do not count. AC-015: a view test counts the filled buttons on each screen. Trace: R-015 -> AC-015 -> view tests.
+- R-015: Each screen has one main thing. Related values and actions share a card, and cards on a screen have the same width and spacing. On Stats, two small cards share that width. A screen or an open sheet has at most one filled button. A selected choice and an update offer do not count. AC-015: a view test counts the filled buttons on each screen. Trace: R-015 -> AC-015 -> view tests.
 
 ### Search and add
 

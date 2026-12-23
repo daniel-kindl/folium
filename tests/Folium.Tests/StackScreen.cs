@@ -100,6 +100,14 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
         Tap(View.VisibleButton(accessibleName));
     }
 
+    /// <summary>Presses a button of one part of the screen.</summary>
+    /// <param name="part">The part to search.</param>
+    /// <param name="accessibleName">The name of the button.</param>
+    public void PressIn(Control part, string accessibleName)
+    {
+        Tap(part.VisibleButton(accessibleName));
+    }
+
     /// <summary>Presses an item in the open menu.</summary>
     /// <param name="header">The text of the item.</param>
     public void Choose(string header)

@@ -26,6 +26,25 @@ public sealed class EditScreenTests
         }, scale, Dune);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.5)]
+    [InlineData(2)]
+    public async Task TheEditScreenOfAnImportedBookFits(double scale)
+    {
+        BookMetadata metadata = new("/works/OL1W", "/books/OL2M", "Ace", "1965", "123", "First", "eng", "A desert planet.", CoverId: null, default);
+
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.OpenCommand.Execute(Dune.Id);
+            screen.Update();
+            screen.Press("Edit book");
+
+            Assert.Contains("Open Library details", screen.View.VisibleText(), StringComparer.Ordinal);
+            screen.AssertFits();
+        }, scale, Dune with { Metadata = metadata });
+    }
+
     [Fact]
     public async Task TheTextOfARowKeepsItsOwnAlignmentAndWrapping()
     {

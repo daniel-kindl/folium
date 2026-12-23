@@ -205,6 +205,35 @@ public sealed class StackLibraryTests
     }
 
     [Fact]
+    public async Task ABookInTheListBelowTheCardChangesItsStatus()
+    {
+        Book second = new(Guid.NewGuid(), "Ulysses", "James Joyce", ReadingStatus.Reading) { Progress = 12 };
+
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.PressIn(screen.View.Named<ItemsControl>("LibraryAlsoReadingList"), "Reading");
+            screen.Choose("To read");
+
+            Assert.Equal(["Ulysses, James Joyce, To read"], Spines(screen.View.Named<ItemsControl>("LibraryBooksList")), StringComparer.Ordinal);
+        }, scale: 1, Dune, second);
+    }
+
+    [Fact]
+    public async Task TheFilledButtonOfTheCardCounts()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            Assert.Empty(screen.View.ExtraFilledButtons());
+
+            Button extra = new() { Content = "Extra", Classes = { "folium-primary" } };
+            screen.View.Content = new StackPanel { Children = { extra, new Button { Content = "Card", Classes = { "folium-on-spine" } } } };
+            screen.Update();
+
+            Assert.Equal(["Card"], screen.View.ExtraFilledButtons(), StringComparer.Ordinal);
+        }, scale: 1, Dune);
+    }
+
+    [Fact]
     public async Task ANormalSpineChangesItsStatusAndOffersUndo()
     {
         Book finished = Emma with { FinishedOn = ReadingDate.ForYear(2026) };
