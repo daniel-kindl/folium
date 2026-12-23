@@ -279,6 +279,9 @@ public sealed class StackLibraryTests
 
             Assert.All(widths, width => Assert.Equal(widths[0], width, tolerance: 1));
             Assert.True(widths.Sum() > 0.9 * screen.View.Bounds.Width);
+            Assert.All(
+                Tabs.Zip(Tabs.Skip(1), (left, right) => screen.View.VisibleButton(right).Bounds.X - screen.View.VisibleButton(left).Bounds.Right),
+                gap => Assert.Equal(8, gap, tolerance: 1));
             screen.AssertFits();
         }, scale, Dune);
     }
