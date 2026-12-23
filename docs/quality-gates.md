@@ -48,6 +48,8 @@ explain why the mutation is equivalent. Do not bypass the gate.
 
 ## CRAP
 
+Run it on this machine with `tools/crap.sh`. The script reads the pinned commit from `ci.yml`.
+
 The `crap` CI job checks out a pinned commit of
 [microsoft/crap4csharp](https://github.com/microsoft/crap4csharp).
 The job passes each `.cs` file under `src/Folium` to the tool.
@@ -65,6 +67,8 @@ Investigate those gaps; a missing measurement is not evidence of safety.
 ## Merge requirements
 
 All required CI jobs must pass. The jobs are build, mutation, and CRAP.
+`tools/gate.sh` runs the steps of the build and CRAP jobs on this machine. When you change a step in `ci.yml`, change it there too.
 A person checks that the Android screens are usable on an emulator or on a physical device. CI does not run this check.
+The [device check](device-verification.md) drives the core behaviors on a phone. It does not judge how a screen looks.
 
 When a CI job fails, fix the cause. Do not lower a minimum threshold.
