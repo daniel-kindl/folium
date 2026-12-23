@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# The CRAP job of .github/workflows/ci.yml on this machine. It uses the tool commit that ci.yml pins.
-# The full report is in TestResults/crap.log. Exit code 2 means that a method is above the threshold.
+# The CRAP check, here and in the crap job of CI.
+# The full report is in TestResults/crap.log, and CI also prints it. Exit code 2 means that a method is above the threshold.
 set -euo pipefail
+
+# The pinned commit of https://github.com/microsoft/crap4csharp.
+pin=9e155ec73008af7314b78b8e7f51e5edc2fd2a41
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 results="$PWD/TestResults"
@@ -9,12 +12,6 @@ log="$results/crap.log"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/folium-crap"
 tool="$cache/crap4csharp"
 mkdir -p "$results" "$cache/bin"
-
-pin="$(sed -n 's/.*checkout --detach \([0-9a-f]\{40\}\).*/\1/p' .github/workflows/ci.yml)"
-if [[ ! "$pin" =~ ^[0-9a-f]{40}$ ]]; then
-    echo "ci.yml does not pin one crap4csharp commit." >&2
-    exit 1
-fi
 
 if [[ ! -d "$tool/.git" ]]; then
     git clone --quiet https://github.com/microsoft/crap4csharp.git "$tool"
@@ -47,6 +44,12 @@ trap 'rm -rf coverage' EXIT
 status=0
 dotnet run --project "$tool/src/Crap4CSharp" --configuration Release -- "${files[@]}" >"$log" 2>&1 || status=$?
 sed -i 's/\x1b\[[0-9;]*m//g' "$log"
+if [[ "${CI:-}" == true ]]; then
+    echo "::group::Full CRAP report"
+    cat "$log"
+    echo "::endgroup::"
+fi
+
 if [[ "$status" -ne 0 ]]; then
     # A failed test stops the coverage, so show it first. Otherwise show the methods at the threshold or above.
     grep -E -A 14 '^failed ' "$log" | head -n 80 || awk 'NF > 1 && $(NF - 1) ~ /%$/ ? $NF > 8 : /^CRAP|^Method|rror/' "$log" | tail -n 25

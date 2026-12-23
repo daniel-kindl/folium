@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
-# The build and crap jobs of .github/workflows/ci.yml, in the same order, on this machine.
-# It stops at the first failure. The full output of each step is in TestResults/gate/.
+# The checks before a merge. The build job of CI runs `tools/gate.sh build`, which leaves out CRAP: the crap job runs it.
+# It stops at the first failure. The full output of each step is in TestResults/gate/, and CI also prints it.
 # The mutation job runs only in CI.
 set -euo pipefail
+
+part="${1:-all}"
+if [[ "$#" -gt 1 || ! "$part" =~ ^(all|build)$ ]]; then
+    echo "Usage: tools/gate.sh [build]" >&2
+    exit 64
+fi
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 logs="$PWD/TestResults/gate"
@@ -12,7 +18,14 @@ mkdir -p "$logs"
 step() {
     local name="$1" started="$SECONDS" status=0
     shift
-    "$@" >"$logs/$name.log" 2>&1 || status=$?
+    if [[ "${CI:-}" == true ]]; then
+        echo "::group::$name"
+        "$@" 2>&1 | tee "$logs/$name.log" || status=$?
+        echo "::endgroup::"
+    else
+        "$@" >"$logs/$name.log" 2>&1 || status=$?
+    fi
+
     if [[ "$status" -eq 0 ]]; then
         echo "PASS: $name ($((SECONDS - started)) s)"
         return
@@ -35,5 +48,8 @@ step build dotnet build --configuration Release --no-restore
 step test dotnet test --project tests/Folium.Tests/Folium.Tests.csproj --configuration Release --no-build --no-restore \
     --results-directory "$logs/coverage" -- --coverlet --coverlet-output-format cobertura
 step coverage python3 tools/check-coverage.py "$logs/coverage" --line-min 80 --branch-min 70
-step crap tools/crap.sh
-echo "PASS: gate"
+if [[ "$part" == all ]]; then
+    step crap tools/crap.sh
+fi
+
+echo "PASS: gate ($part)"

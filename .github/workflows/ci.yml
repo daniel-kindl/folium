@@ -26,22 +26,8 @@ jobs:
           java-version: '21'
       - name: Install Android workload
         run: dotnet workload restore
-      - name: Restore and audit dependencies
-        run: dotnet restore --locked-mode -p:Configuration=Release -p:NuGetAuditLevel=high -p:NuGetAuditMode=all -warnaserror:NU1903,NU1904
-      - name: Verify formatting and code style
-        run: dotnet format --verify-no-changes --no-restore
-      - name: Verify design token contract
-        run: python3 -B -m unittest discover -s docs/design -p 'test_*.py'
-      - name: Verify Lucide geometry resources
-        run: python3 tools/design/build_lucide.py --check
-      - name: Verify proposed design contrast
-        run: python3 docs/research/check_contrast.py
-      - name: Build with analyzers
-        run: dotnet build --configuration Release --no-restore
-      - name: Test with coverage
-        run: dotnet test --project tests/Folium.Tests/Folium.Tests.csproj --configuration Release --no-build --no-restore --results-directory coverage -- --coverlet --coverlet-output-format cobertura
-      - name: Enforce line and branch coverage
-        run: python3 tools/check-coverage.py coverage --line-min 80 --branch-min 70
+      - name: Restore, check, build, test and measure coverage
+        run: tools/gate.sh build
 
   mutation:
     needs: build
@@ -79,26 +65,5 @@ jobs:
         run: dotnet workload restore tests/Folium.Tests/Folium.Tests.csproj
       - name: Restore locked dependencies
         run: dotnet restore tests/Folium.Tests/Folium.Tests.csproj --locked-mode
-      - name: Fetch pinned crap4csharp
-        run: |
-          git clone https://github.com/microsoft/crap4csharp.git "$RUNNER_TEMP/crap4csharp"
-          git -C "$RUNNER_TEMP/crap4csharp" checkout --detach 9e155ec73008af7314b78b8e7f51e5edc2fd2a41
       - name: Enforce method-level CRAP threshold
-        run: |
-          real="$(command -v dotnet)"
-          mkdir -p "$RUNNER_TEMP/crap-path"
-          cp tools/crap-coverage-dotnet "$RUNNER_TEMP/crap-path/dotnet"
-          chmod +x "$RUNNER_TEMP/crap-path/dotnet"
-          export DOTNET_CRAP_REAL="$real"
-          export PATH="$RUNNER_TEMP/crap-path:$PATH"
-          files=()
-          while IFS= read -r file; do
-            files+=("$file")
-          done < <(find src/Folium -type f -name '*.cs' -not -path '*/bin/*' -not -path '*/obj/*' | sort)
-          if [ "${#files[@]}" -eq 0 ]; then
-            echo "No C# files found under src/Folium." >&2
-            exit 1
-          fi
-          dotnet run --project "$RUNNER_TEMP/crap4csharp/src/Crap4CSharp" --configuration Release -- "${files[@]}"
-
-
+        run: tools/crap.sh
