@@ -25,7 +25,7 @@ python3 tools/android/verify.py --serial SERIAL
 | `add` | Find a book, add it with its cover, start it, update the page | 65 s |
 | `no_cover` | Back from the form, change the publisher, add a book without its cover, edit it offline | 1 min |
 | `finish` | Finish with a date, refuse a date before the start, stats, goal | 1 min |
-| `offline` | Library and saved search without a connection, then Try again | 30 s |
+| `offline` | Library and saved search without a connection, then Try again, then an offline edit of a book with a cover | 1 min |
 | `settings` | The cover setting stays after a restart | 35 s |
 | `backup` | Export and restore through the Android document picker | 1 min |
 | `by_hand` | Add by hand, edit, discard a draft | 80 s |
@@ -33,7 +33,7 @@ python3 tools/android/verify.py --serial SERIAL
 | `editions` | More results, more editions, an edition without an author | 2 min 15 s |
 | `damaged_cover` | A cover that is not a picture | 45 s |
 | `lifecycle` | Resume from the Home screen, landscape, portrait | 35 s |
-| `storage` | Upgrade a version 1 library, recover from a missing cover file | 55 s |
+| `storage` | Upgrade a version 1 library, finish the book, recover from a missing cover file | 1 min 20 s |
 
 - Run one or more flows: `--flow add finish`. Each flow starts with empty app data and runs alone.
 - Look at a screen in another state: `--theme light`, `--text-scale 2.0`. The script restores the values of the phone.

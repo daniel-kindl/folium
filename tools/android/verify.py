@@ -487,7 +487,7 @@ def finish(phone):
 
 
 def offline(phone):
-    """Use the saved library without a connection, then search again with one."""
+    """Use the saved library without a connection, search again with one, edit a book offline."""
     sample_library(phone)
     phone.provider('offline')
     phone.start()
@@ -502,6 +502,19 @@ def offline(phone):
     phone.tap(ui.TRY_AGAIN)
     phone.reach('Dune, Frank Herbert, 1965*')
     phone.done('Try the search again online')
+
+    phone.provider('offline')
+    phone.start()
+    phone.tap(DUNE)
+    phone.reach('English, Ace, 1990*')
+    phone.tap(ui.EDIT_BOOK)
+    phone.type(ui.AUTHOR, 'Offline author')
+    phone.tap(ui.SAVE_BOOK)
+    phone.reach('English, Ace, 1990*')
+    book = phone.expect_book('Dune', author='Offline author', readingStatus='reading', progress=103, pageCount=412)
+    expect(book['metadata']['publisher'], 'Ace', 'The publisher after the edit')
+    expect(phone.saved_cover(book), COVER, 'The cover after the edit')
+    phone.done('Edit a book offline and keep its cover, progress and details')
 
 
 def settings(phone):
@@ -593,7 +606,8 @@ def by_hand(phone):
     phone.tap(ui.FIND_OR_ADD)
     phone.tap(ui.ADD_BY_HAND)
     phone.type(ui.TITLE, 'Discarded draft')
-    phone.start()
+    phone.tap(ui.BACK)
+    phone.tap(ui.BACK)
     phone.wait('Edited device test, Fixture author, To read')
     expect(phone.titles(), ['Edited device test'], 'The books after a discarded draft')
     phone.done('Discard a draft')
@@ -704,14 +718,26 @@ def storage(phone):
     expect(saved['metadata'].get('cover') or '', '', 'The cover bytes in the library file')
     expect(phone.saved_cover(saved), COVER, 'The saved cover')
     expect(phone.library()['version'], 4, 'The version of the upgraded library')
+    expect_details(saved, metadata)
     expect(phone.read(LIBRARY + '.v1.bak').decode(), legacy, 'The rollback copy')
     phone.done('Upgrade a version 1 library and keep the old file')
 
     phone.start()
     phone.tap('Storage fixture, Fixture author, Reading*')
     phone.wait(ui.SAVED_COVER)
+    phone.reach('English, Fixture publisher, 2001*')
     phone.expect_book('Storage fixture', readingStatus='reading', id=book['id'])
-    phone.done('Keep the cover and the status after an offline restart')
+    phone.tap(ui.FINISH)
+    phone.tap(ui.TODAY)
+    phone.tap(ui.FINISH_BOOK)
+    phone.expect_book('Storage fixture', readingStatus='finished')
+    phone.start()
+    phone.tap('Storage fixture, Fixture author, Finished')
+    phone.wait(ui.SAVED_COVER)
+    saved = phone.expect_book('Storage fixture', readingStatus='finished', id=book['id'])
+    expect_details(saved, metadata)
+    expect(phone.saved_cover(saved), COVER, 'The cover after two restarts')
+    phone.done('Keep the cover, the details and each status after two offline restarts')
 
     name = f'folium-verify-{int(time.time())}.json'
     backup = json.dumps({'kind': 'personal-library-backup', 'version': 1, 'books': [book]})
@@ -731,6 +757,12 @@ def storage(phone):
         phone.done('Recover the library from a backup')
     finally:
         phone.remove_documents(name)
+
+
+def expect_details(book, metadata):
+    """Compares the Open Library details. The cover is in its own file."""
+    for field in metadata.keys() - {'cover'}:
+        expect(book['metadata'].get(field), metadata[field], f'{field} of {book["title"]!r}')
 
 
 def sample_library(phone, started=None, goals=(12,)):
@@ -812,17 +844,19 @@ def main():
     args = parser.parse_args()
     phone = Phone(args.serial, ROOT / 'TestResults/android')
     flows = FLOWS if 'all' in args.flow else {name: FLOWS.get(name, start) for name in args.flow}
-    settings_given = [f'--{name.replace("_", "-")} {value}' for name, value in vars(args).items()
+    settings_given = [f'--{name.replace("_", "-")} {shlex.quote(str(value))}' for name, value in vars(args).items()
                       if name != 'flow' and value not in (None, APK)]
     failed = []
     restore = None
-    # A time limit of the caller ends the script with SIGTERM. The phone must get its settings back.
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
+    # A time limit of the caller sends SIGTERM and a closed terminal sends SIGHUP. The phone must get its settings back.
+    for ending in signal.SIGTERM, signal.SIGHUP:
+        if signal.getsignal(ending) != signal.SIG_IGN:  # nohup ignores SIGHUP on purpose.
+            signal.signal(ending, lambda number, _: sys.exit(128 + number))
     try:
         require_verification_apk(args.apk)
         phone.require_ready()
-        phone.adb('install', '-r', str(args.apk))
         restore = phone.remember_look()
+        phone.adb('install', '-r', str(args.apk))
         phone.look(args.theme, args.text_scale)
         for name, flow in flows.items():
             try:
