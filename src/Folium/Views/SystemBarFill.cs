@@ -26,21 +26,15 @@ public sealed class SystemBarFill : Border
     {
         base.OnAttachedToVisualTree(e);
         TopLevel? topLevel = TopLevel.GetTopLevel(this);
-        _insets = topLevel?.InsetsManager;
-        if (_insets is null)
+        if (topLevel?.InsetsManager is not { } insets)
         {
             Fill(height: 0);
             return;
         }
 
-        // Android 15 always draws the app behind its bars. Older versions do it only on request.
-        _insets.DisplayEdgeToEdgePreference = true;
-        if (_insets.DisplaysEdgeToEdge && topLevel is not null)
-        {
-            // The theme of the window sets an opaque color again on each change between light and dark. A local value wins over it.
-            TopLevel.SetSystemBarColor(topLevel, new SolidColorBrush(Colors.Transparent));
-        }
-
+        // The theme of the window sets an opaque color again on each change between light and dark. A local value wins over it.
+        TopLevel.SetSystemBarColor(topLevel, new SolidColorBrush(Colors.Transparent));
+        _insets = insets;
         _insets.SafeAreaChanged += SafeAreaChanged;
         Fill(_insets.SafeAreaPadding.Bottom);
     }
