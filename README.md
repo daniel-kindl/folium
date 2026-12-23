@@ -59,7 +59,7 @@ A book has a title, an author, and a reading status. Folium stores the personal 
 
 A shelf is a named group of books. A shelf can be empty, and a book can be on more than one shelf. Add, rename, or delete a shelf in **Shelves**, which opens from Settings and from the filter sheet. Assign shelves when you add or edit a book, or from its details. Deleting a shelf keeps its books and removes that shelf from them.
 
-The Library shows each book as a spine. Books you are reading come first. Their spines fill as you read. Select the status icon on a spine to change its status. When you finish a book, Folium asks for the finish date, which can be a day, a year, or unknown. When a status change removes a date or progress, **Undo** restores it until you leave the screen or change the library again. A book page shows the page count and both dates, and you can change each one there.
+The Library shows each book as a spine. The book you started last is on a large card at the top, with its progress and a button to update it. Your other current books are in a list below it. Select the status icon on a spine to change its status. When you finish a book, Folium asks for the finish date, which can be a day, a year, or unknown. When a status change removes a date or progress, **Undo** restores it until you leave the screen or change the library again. A book page shows the page count and both dates, and you can change each one there.
 
 **Stats** shows one calendar year: the current year, or another year with a finished book or a goal. A book counts in the year of its finish date. The chart shows the books with a full date by month. A line names the books with only a year. Folium uses the date of the phone.
 

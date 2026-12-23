@@ -2,15 +2,15 @@
 
 - Related area/domain: whole app UI, search, library storage, backup
 - Complexity: High (new look on every screen and a new storage version)
-- Specification version: 1.1
+- Specification version: 1.3
 - Status: APPROVED
 - Author: Claude (Opus 5.6) for Daniel Kindl
 - Revision date: 2026-12-23
-- Approval reference: Daniel Kindl, 2026-12-22, in the design conversation, for commit 806ae8c. The R-020 change in 1.1: Daniel Kindl, 2026-12-23
+- Approval reference: Daniel Kindl, 2026-12-22, in the design conversation, for commit 806ae8c. The R-020 change in 1.1 and the changes in 1.3: Daniel Kindl, 2026-12-23
 - Independent review: Antigravity (Gemini 4 Neon) on 0.2, commit 50e3584: READY FOR OWNER APPROVAL
-- Approved snapshot: 806ae8c. This version differs in the approval metadata and R-020
+- Approved snapshot: 806ae8c. This version differs in the approval metadata, R-001, R-003, R-004, R-010, R-015 and R-020
 - Supersedes: none. When approved, it replaces the Open Leaf visual decisions in `docs/design/README.md`.
-- Revision reason: the owner asked for a search by words from the title and the author together
+- Revision reason: the owner asked for a clear hierarchy on every screen
 
 ## 1. Problem statement
 
@@ -84,7 +84,7 @@ counts and dates in the screens are samples.
 
 - R-001: The app uses the Stack visual system from the screens in light and dark: seven spine colours, a cool neutral ground, ink actions, corners of 4 to 12 units. AC-001: `docs/design/tokens.json` holds each value, the app resources equal it in a test, and the contrast check passes. Text on a spine has at least 4.5:1 on the filled and on the unfilled part. Trace: R-001 -> AC-001 -> token tests.
 - R-002: A saved book has the same spine colour after a restart, an edit, and a backup and restore. AC-002: a test compares the colour of one book before and after each of these. Trace: R-002 -> AC-002 -> unit tests.
-- R-003: A spine shows the status. To read is outlined with a colour edge. Reading is filled in proportion to progress. Finished is filled. Each, also the large card of the current book, has the status icon and an accessible name with title, author, status and, for Reading, the progress. AC-003: a headless view test reads the names for the three statuses. Trace: R-003 -> AC-003 -> view tests.
+- R-003: A spine shows the status. To read is outlined with a colour edge. Reading is filled in proportion to progress. The large card and the list below it show the progress as a bar or a percentage in place of the fill. Finished is filled. Each, also the large card of the current book, has the status icon and an accessible name with title, author, status and, for Reading, the progress. AC-003: a headless view test reads the names for the three statuses. Trace: R-003 -> AC-003 -> view tests.
 - R-004: Every spine has the full width of the row. AC-004: a view test compares the widths of books with different page counts. Trace: R-004 -> AC-004 -> view tests.
 - R-005: Every screen works at text scale 200% on a 360-unit wide phone. No text is cut except a spine title at scales below 150%, which can end in an ellipsis. AC-005: layout tests at 100%, 150% and 200%, and A14 captures at 200%. Trace: R-005 -> AC-005 -> view tests, device captures.
 
@@ -229,3 +229,4 @@ Limits: a small sample on one day. The response shape is not a documented promis
 | 0.2 | REVIEWED - AWAITING OWNER APPROVAL | Claude, 2026-12-22 | R-003, R-004, R-012, R-020, R-021, R-024, R-027, R-033 to R-037, R-040, R-042, R-050, R-053, R-054 | none | Antigravity on 0.1 (3e3a721): REQUEST CHANGES. On 0.2 (50e3584): READY FOR OWNER APPROVAL. After it, only list layout and status text changed | none |
 | 1.0 | APPROVED | Claude, 2026-12-22 | Approval metadata only | 806ae8c | Antigravity on 0.2 (50e3584): READY FOR OWNER APPROVAL | Daniel Kindl, 2026-12-22 |
 | 1.1 | APPROVED | Claude, 2026-12-23 | R-020, AC-020: each word matches the title or the author | none | with the pull request | Daniel Kindl, 2026-12-23 |
+| 1.3 | APPROVED | Claude, 2026-12-23 | R-001, R-003, R-004, R-010, R-015 and their criteria: one main thing on each screen, cards, full width spines | none | with the pull request | Daniel Kindl, 2026-12-23, from mockups |

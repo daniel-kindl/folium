@@ -81,7 +81,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
-                    <TextBlock Text="Sort by" Classes="folium-label" />
+                    <TextBlock Text="Sort by" Classes="folium-section" />
                     <WrapPanel x:Name="SortGrid">
                         <views:ChoiceButton x:Name="TitleAscendingSort"
                                 ContentTemplate="{StaticResource FilterSegmentContent}"

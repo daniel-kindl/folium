@@ -3,6 +3,7 @@ using Android.Content.Res;
 using Android.Views;
 using AndroidX.Activity;
 using Avalonia.Android;
+using Avalonia.Styling;
 
 namespace Folium.Android;
 
@@ -22,6 +23,7 @@ public class MainActivity : AvaloniaMainActivity
         ApplySystemFontScale(Resources?.Configuration?.FontScale ?? 1);
         _libraryBackCallback = new LibraryBackCallback(this);
         OnBackPressedDispatcher.AddCallback(this, _libraryBackCallback);
+        Avalonia.Application.Current?.ActualThemeVariantChanged += ThemeChanged;
     }
 
     /// <summary>Checks for a due app update when the activity resumes.</summary>
@@ -57,6 +59,7 @@ public class MainActivity : AvaloniaMainActivity
     {
         _libraryBackCallback?.Dispose();
         _libraryBackCallback = null;
+        Avalonia.Application.Current?.ActualThemeVariantChanged -= ThemeChanged;
         base.OnDestroy();
     }
 
@@ -73,11 +76,16 @@ public class MainActivity : AvaloniaMainActivity
         base.Dispose(disposing);
     }
 
+    private void ThemeChanged(object? sender, EventArgs e)
+    {
+        _ = Window?.DecorView.Post(ApplyNavigationButtonColor);
+    }
+
     /// <summary>Makes the navigation buttons light on a dark theme. After a change to dark, Android keeps the dark buttons of the light theme.</summary>
     private void ApplyNavigationButtonColor()
     {
         const int LIGHT_BAR = (int)WindowInsetsControllerAppearance.LightNavigationBars;
-        bool isDark = ((int?)Resources?.Configuration?.UiMode & (int)UiMode.NightMask) == (int)UiMode.NightYes;
+        bool isDark = Avalonia.Application.Current?.ActualThemeVariant == ThemeVariant.Dark;
         Window?.InsetsController?.SetSystemBarsAppearance(isDark ? 0 : LIGHT_BAR, LIGHT_BAR);
     }
 
