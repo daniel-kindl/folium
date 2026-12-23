@@ -487,7 +487,7 @@ def finish(phone):
 
 
 def offline(phone):
-    """Use the saved library without a connection, then search again with one."""
+    """Use the saved library without a connection, search again with one, edit a book offline."""
     sample_library(phone)
     phone.provider('offline')
     phone.start()
@@ -502,6 +502,19 @@ def offline(phone):
     phone.tap(ui.TRY_AGAIN)
     phone.reach('Dune, Frank Herbert, 1965*')
     phone.done('Try the search again online')
+
+    phone.provider('offline')
+    phone.start()
+    phone.tap(DUNE)
+    phone.reach('English, Ace, 1990*')
+    phone.tap(ui.EDIT_BOOK)
+    phone.type(ui.AUTHOR, 'Offline author')
+    phone.tap(ui.SAVE_BOOK)
+    phone.reach('English, Ace, 1990*')
+    book = phone.expect_book('Dune', author='Offline author', readingStatus='reading', progress=103, pageCount=412)
+    expect(book['metadata']['publisher'], 'Ace', 'The publisher after the edit')
+    expect(phone.saved_cover(book), COVER, 'The cover after the edit')
+    phone.done('Edit a book offline and keep its cover, progress and details')
 
 
 def settings(phone):
@@ -812,17 +825,18 @@ def main():
     args = parser.parse_args()
     phone = Phone(args.serial, ROOT / 'TestResults/android')
     flows = FLOWS if 'all' in args.flow else {name: FLOWS.get(name, start) for name in args.flow}
-    settings_given = [f'--{name.replace("_", "-")} {value}' for name, value in vars(args).items()
+    settings_given = [f'--{name.replace("_", "-")} {shlex.quote(str(value))}' for name, value in vars(args).items()
                       if name != 'flow' and value not in (None, APK)]
     failed = []
     restore = None
-    # A time limit of the caller ends the script with SIGTERM. The phone must get its settings back.
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
+    # A time limit of the caller sends SIGTERM and a closed terminal sends SIGHUP. The phone must get its settings back.
+    for ending in signal.SIGTERM, signal.SIGHUP:
+        signal.signal(ending, lambda number, _: sys.exit(128 + number))
     try:
         require_verification_apk(args.apk)
         phone.require_ready()
-        phone.adb('install', '-r', str(args.apk))
         restore = phone.remember_look()
+        phone.adb('install', '-r', str(args.apk))
         phone.look(args.theme, args.text_scale)
         for name, flow in flows.items():
             try:

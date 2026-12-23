@@ -40,10 +40,8 @@ It selected Reading at (540,1620) and Finished at (540,1810).
 The recovery action was at (540,520) and Replace library at (540,2015).
 These coordinates are evidence for this configuration, not a portable UI selector.
 
-`tools/android/verify_storage.py` contains the repeatable flow for a working accessibility bridge.
-Build with `dotnet build src/Folium.Android -c Debug -p:FoliumVerification=true`.
-Run that script with `--serial`, `--apk`, `--restore-apk`, and `--output`.
-The restore APK must be the normal APK saved from the device before the test.
+The `storage` flow of `tools/android/verify.py` repeats this check.
+See [device verification](../../docs/device-verification.md).
 
 Provider-offline mode rejects provider requests without changing device connectivity.
 This run did not exhaust the phone filesystem or test sudden power loss.

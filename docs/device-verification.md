@@ -25,7 +25,7 @@ python3 tools/android/verify.py --serial SERIAL
 | `add` | Find a book, add it with its cover, start it, update the page | 65 s |
 | `no_cover` | Back from the form, change the publisher, add a book without its cover, edit it offline | 1 min |
 | `finish` | Finish with a date, refuse a date before the start, stats, goal | 1 min |
-| `offline` | Library and saved search without a connection, then Try again | 30 s |
+| `offline` | Library and saved search without a connection, then Try again, then an offline edit of a book with a cover | 1 min |
 | `settings` | The cover setting stays after a restart | 35 s |
 | `backup` | Export and restore through the Android document picker | 1 min |
 | `by_hand` | Add by hand, edit, discard a draft | 80 s |
