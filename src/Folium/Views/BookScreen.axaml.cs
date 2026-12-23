@@ -8,7 +8,7 @@ namespace Folium.Views;
 /// <summary>One book: progress, status, shelves, dates and edition.</summary>
 public partial class BookScreen : ScaledView
 {
-    /// <summary>Loads the markup. The mutation compile does not run the Avalonia source generator.</summary>
+    /// <summary>Loads the markup.</summary>
     public BookScreen()
     {
         AvaloniaXamlLoader.Load(this);

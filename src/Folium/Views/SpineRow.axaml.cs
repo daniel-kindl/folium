@@ -9,7 +9,7 @@ namespace Folium.Views;
 /// <summary>One saved book as a normal spine, with its status button.</summary>
 public partial class SpineRow : ScaledView
 {
-    /// <summary>Loads the markup. The mutation compile does not run the Avalonia source generator.</summary>
+    /// <summary>Loads the markup.</summary>
     public SpineRow()
     {
         AvaloniaXamlLoader.Load(this);

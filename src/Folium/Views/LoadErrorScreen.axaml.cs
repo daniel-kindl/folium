@@ -7,7 +7,7 @@ namespace Folium.Views;
 /// <summary>The message when the library cannot be opened.</summary>
 public partial class LoadErrorScreen : ScaledView
 {
-    /// <summary>Loads the markup. The mutation compile does not run the Avalonia source generator.</summary>
+    /// <summary>Loads the markup.</summary>
     public LoadErrorScreen()
     {
         AvaloniaXamlLoader.Load(this);
