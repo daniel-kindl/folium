@@ -7,29 +7,6 @@ public sealed class SpineTests
 {
     private static readonly string[] Colours = ["red", "green", "blue", "plum", "ochre", "rust", "slate"];
 
-    [Theory]
-    [InlineData(1, 74)]
-    [InlineData(100, 74)]
-    [InlineData(450, 87)]
-    [InlineData(800, 100)]
-    [InlineData(99999, 100)]
-    [InlineData(null, 85)]
-    public void ThePageCountSetsTheWidth(int? pageCount, double expected)
-    {
-        Assert.Equal(expected, Spine.WidthPercent(pageCount, ReadingStatus.Finished, textScale: 1), precision: 6);
-        Assert.Equal(expected, Spine.WidthPercent(pageCount, ReadingStatus.ToRead, textScale: 1.49), precision: 6);
-    }
-
-    [Theory]
-    [InlineData(ReadingStatus.Reading, 1)]
-    [InlineData(ReadingStatus.Finished, 1.5)]
-    [InlineData(ReadingStatus.ToRead, 2)]
-    public void AReadingBookAndLargeTextUseTheFullWidth(ReadingStatus status, double textScale)
-    {
-        Assert.Equal(100, Spine.WidthPercent(pageCount: 100, status, textScale));
-        Assert.Equal(100, Spine.WidthPercent(pageCount: null, status, textScale));
-    }
-
     [Fact]
     public void TheColourDependsOnlyOnTheIdentifier()
     {

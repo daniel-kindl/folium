@@ -70,10 +70,11 @@ def main():
         for name, source in aliases:
             if palette[name] != palette[source]:
                 failures.append(f'{theme}/{name} alias')
-        selected = ratio(palette['primary'], palette['selectedContainer'])
-        print(f'| {theme} | primary on selectedContainer | {selected:.2f}:1 | 4.5:1 |')
-        if selected < 4.5:
-            failures.append(f'{theme}/selectedContainer')
+        for token in ('primary', 'text', 'muted', 'error'):
+            selected = ratio(palette[token], palette['selectedContainer'])
+            print(f'| {theme} | {token} on selectedContainer | {selected:.2f}:1 | 4.5:1 |')
+            if selected < 4.5:
+                failures.append(f'{theme}/{token} on selectedContainer')
         inverse = ratio(palette['onInverse'], palette['inverseSurface'])
         print(f'| {theme} | onInverse on inverseSurface | {inverse:.2f}:1 | 4.5:1 |')
         if inverse < 4.5:

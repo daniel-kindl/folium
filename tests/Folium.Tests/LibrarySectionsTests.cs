@@ -56,6 +56,30 @@ public sealed class LibrarySectionsTests : IDisposable
     }
 
     [Fact]
+    public void TheBookThatWasStartedLastLeadsAndTheOthersFollowTheSortOrder()
+    {
+        LibraryViewModel library = Open(
+            Book("Dune", ReadingStatus.Reading),
+            Book("Emma", ReadingStatus.Reading) with { StartedOn = ReadingDate.ForDay(new DateOnly(2026, 3, 1)) },
+            Book("Solaris", ReadingStatus.Reading) with { StartedOn = ReadingDate.ForDay(new DateOnly(2026, 12, 2)) },
+            Book("Ulysses", ReadingStatus.Reading) with { StartedOn = ReadingDate.ForYear(2026) });
+
+        Assert.Equal(["Solaris"], Titles(library.Sections.Current), StringComparer.Ordinal);
+        Assert.Equal(["Dune", "Emma", "Ulysses"], Titles(library.Sections.AlsoReading), StringComparer.Ordinal);
+        Assert.True(library.Sections.ShowAlsoReading);
+    }
+
+    [Fact]
+    public void WithoutAStartDateTheSortOrderChoosesTheFirstBook()
+    {
+        LibraryViewModel library = Open(Book("Emma", ReadingStatus.Reading), Book("Ulysses", ReadingStatus.Reading));
+
+        library.SortCommand.Execute("title-desc");
+
+        Assert.Equal(["Ulysses"], Titles(library.Sections.Current), StringComparer.Ordinal);
+    }
+
+    [Fact]
     public void AFilterShowsAllMatchesInOneList()
     {
         LibraryViewModel library = Open(Book("Emma", ReadingStatus.Reading), Book("Dune", ReadingStatus.Finished));

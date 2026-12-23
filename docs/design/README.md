@@ -27,7 +27,7 @@ All colors are opaque sRGB `#RRGGBB` values.
 | `border` | Relevant boundaries and focus indicators |
 | `success`, `warning`, `error`, `info` | Feedback foregrounds on neutral surfaces |
 | `statusToRead`, `statusReading`, `statusFinished` | Aliases of `accent`, `info`, and `success` for reading status |
-| `selectedContainer` | Fill of a selected choice |
+| `selectedContainer` | Fill of a button that is not the main action, and of a selected choice |
 | `focus` | Alias of `primary` for the focus ring |
 | `divider` | Row lines. A divider is not a control boundary |
 | `disabledText` | Text on a disabled control. Use it with the `raised` fill |
@@ -77,10 +77,10 @@ this contract. A book without a saved cover shows no placeholder image.
 ## Spines
 
 `spine` holds seven color sets. The book identifier selects one, so a book keeps
-its color. `fill` is the read part of a spine, `unread` is the rest and `ink` is
-the text on both. The colors are the same in Light and Dark.
+its color. `fill` is the color of a spine, `unread` is the unread part of the
+progress bar on the large card and `ink` is the text on both. The colors are the same in Light and Dark.
 
-The [Stack specification](../specs/stack-redesign.md) defines the spine widths,
+The [Stack specification](../specs/stack-redesign.md) defines the spines,
 the screens and the behavior at large text. It replaces the Open Leaf direction.
 
 ## Avalonia integration

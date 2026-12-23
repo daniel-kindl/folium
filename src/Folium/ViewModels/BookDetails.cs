@@ -37,7 +37,7 @@ public sealed record BookDetails(BookRow Row)
     public string ProgressText { get; private init; } = "";
 
     /// <summary>The label of the action that changes the progress.</summary>
-    public string UpdateLabel => Row.Page is null ? "Update progress" : "Update page";
+    public string UpdateLabel => Row.UpdateLabel;
 
     /// <summary>The start date.</summary>
     public string StartedText { get; private init; } = "";
@@ -65,6 +65,9 @@ public sealed record BookDetails(BookRow Row)
 
     /// <summary>Where the details come from.</summary>
     public string SourceText { get; private init; } = "";
+
+    /// <summary>True for a book with a description, an edition or an ISBN.</summary>
+    public bool HasAbout => Description.Length + EditionText.Length + IsbnText.Length > 0;
 
     /// <summary>True for a book that has a start date to show.</summary>
     public bool HasDates => !Row.IsToRead;

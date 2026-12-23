@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using Folium.Books;
 using Folium.ViewModels;
@@ -32,6 +33,39 @@ public sealed class StackLibraryTests
         }, scale: 1, Dune, Emma, Ulysses);
     }
 
+    [Fact]
+    public async Task ThePageIsUpdatedFromTheLibrary()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Press("Update page");
+            screen.View.Named<TextBox>("PageInput").Text = "300";
+            screen.Press("Save page");
+
+            Assert.True(screen.Library.ShowLibrary);
+            Assert.Contains("50%", screen.View.VisibleText(), StringComparer.Ordinal);
+        }, scale: 1, Dune, Emma);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.5)]
+    [InlineData(2)]
+    public async Task ASecondBookThatIsBeingReadFitsBelowTheFirst(double scale)
+    {
+        Book second = new(Guid.NewGuid(), "The Unbearable Lightness of Being", "Milan Kundera", ReadingStatus.Reading) { Progress = 12 };
+
+        await StackScreen.ShowAsync(screen =>
+        {
+            ItemsControl first = screen.View.Named<ItemsControl>("LibraryReadingList");
+            ItemsControl others = screen.View.Named<ItemsControl>("LibraryAlsoReadingList");
+
+            Assert.True(screen.BoundsOf(first).Bottom <= screen.BoundsOf(others).Top);
+            Assert.Equal(["The Unbearable Lightness of Being, Milan Kundera, Reading, 12%"], Spines(others), StringComparer.Ordinal);
+            screen.AssertFits();
+        }, scale, Dune, second);
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(1.5)]
@@ -63,7 +97,8 @@ public sealed class StackLibraryTests
             TextBlock title = screen.View.Named<ItemsControl>("LibraryBooksList").GetVisualDescendants().OfType<TextBlock>().Single();
             Assert.True(title.TextLayout.TextLines.Count > 1);
             Assert.DoesNotContain(title.TextLayout.TextLines, line => line.HasCollapsed);
-            Assert.Contains("25%, page 150", screen.View.VisibleText(), StringComparer.Ordinal);
+            Assert.Contains("25%", screen.View.VisibleText(), StringComparer.Ordinal);
+            Assert.Contains("page 150", screen.View.VisibleText(), StringComparer.Ordinal);
         }, scale, Dune, longTitle);
     }
 
@@ -171,6 +206,49 @@ public sealed class StackLibraryTests
     }
 
     [Fact]
+    public async Task ABookInTheListBelowTheCardChangesItsStatus()
+    {
+        Book second = new(Guid.NewGuid(), "Ulysses", "James Joyce", ReadingStatus.Reading) { Progress = 12 };
+
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.PressIn(screen.View.Named<ItemsControl>("LibraryAlsoReadingList"), "Reading");
+            screen.Choose("To read");
+
+            Assert.Equal(["Ulysses, James Joyce, To read"], Spines(screen.View.Named<ItemsControl>("LibraryBooksList")), StringComparer.Ordinal);
+        }, scale: 1, Dune, second);
+    }
+
+    [Fact]
+    public async Task TheFilledButtonOfTheCardCounts()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            Assert.Empty(screen.View.ExtraFilledButtons());
+
+            Button extra = new() { Content = "Extra", Classes = { "folium-primary" } };
+            screen.View.Content = new StackPanel { Children = { extra, new Button { Content = "Card", Classes = { "folium-on-spine" } } } };
+            screen.Update();
+
+            Assert.Equal(["Card"], screen.View.ExtraFilledButtons(), StringComparer.Ordinal);
+        }, scale: 1, Dune);
+    }
+
+    [Fact]
+    public async Task TheKeyboardFocusShowsOnTheButtonOfTheCard()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            Button update = screen.View.Named<ItemsControl>("LibraryReadingList").GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("folium-on-spine"));
+
+            Assert.True(update.Focus(NavigationMethod.Tab));
+            screen.Update();
+
+            Assert.Equal(update.Foreground, update.BorderBrush);
+        }, scale: 1, Dune);
+    }
+
+    [Fact]
     public async Task ANormalSpineChangesItsStatusAndOffersUndo()
     {
         Book finished = Emma with { FinishedOn = ReadingDate.ForYear(2026) };
@@ -245,8 +323,25 @@ public sealed class StackLibraryTests
 
             Assert.All(widths, width => Assert.Equal(widths[0], width, tolerance: 1));
             Assert.True(widths.Sum() > 0.9 * screen.View.Bounds.Width);
+            Assert.All(
+                Tabs.Zip(Tabs.Skip(1), (left, right) => screen.View.VisibleButton(right).Bounds.X - screen.View.VisibleButton(left).Bounds.Right),
+                gap => Assert.Equal(8, gap, tolerance: 1));
             screen.AssertFits();
         }, scale, Dune);
+    }
+
+    [Fact]
+    public async Task TheIconsOfTheOtherReadingBooksHaveTheTextColor()
+    {
+        Book second = Dune with { Id = Guid.NewGuid(), Title = "Kindred" };
+
+        await StackScreen.ShowAsync(screen =>
+        {
+            Avalonia.Controls.Shapes.Path[] icons = [.. screen.View.Named<ItemsControl>("LibraryAlsoReadingList").GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>()];
+
+            Assert.NotEmpty(icons);
+            Assert.All(icons, icon => Assert.Equal(screen.View.Foreground, icon.Stroke));
+        }, scale: 1, Dune, second);
     }
 
     [Fact]

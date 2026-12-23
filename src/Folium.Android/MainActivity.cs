@@ -95,6 +95,8 @@ public class MainActivity : AvaloniaMainActivity
 
         // Android can draw a gray veil behind the buttons of a transparent bar.
         Window.NavigationBarContrastEnforced = false;
+
+        // Make this request only here. A later one adds the flags below again.
         insets.DisplayEdgeToEdgePreference = true;
         if (!OperatingSystem.IsAndroidVersionAtLeast(35))
         {

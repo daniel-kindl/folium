@@ -37,7 +37,7 @@
                     </StackPanel>
                 </ScrollViewer>
                 <UniformGrid Grid.Row="1" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
-                    <Button Content="Cancel" Command="{Binding CloseGoalCommand}" />
+                    <Button Content="Cancel" Command="{Binding CloseGoalCommand}" Classes="folium-text" />
                     <Button Content="Save goal" Command="{Binding SaveGoalCommand}" Classes="folium-primary" />
                 </UniformGrid>
             </Grid>

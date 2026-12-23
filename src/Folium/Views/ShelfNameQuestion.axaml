@@ -28,7 +28,7 @@
                     </StackPanel>
                 </ScrollViewer>
                 <UniformGrid Grid.Row="1" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
-                    <Button Content="Cancel" Command="{Binding CloseNameCommand}" />
+                    <Button Content="Cancel" Command="{Binding CloseNameCommand}" Classes="folium-text" />
                     <Button Content="Save shelf" Command="{Binding SaveNameCommand}" Classes="folium-primary" />
                 </UniformGrid>
             </Grid>

@@ -25,6 +25,7 @@ public sealed record BookRow(Guid Id, string Title, string Author, string Status
             PageCount = book.PageCount,
             ProgressPercent = book.ProgressPercent,
             Page = book.PageCount is null ? null : book.Progress,
+            StartedOn = book.StartedOn,
         };
     }
 
@@ -57,6 +58,12 @@ public sealed record BookRow(Guid Id, string Title, string Author, string Status
 
     /// <summary>The whole percentage that the person has read.</summary>
     public int ProgressPercent { get; init; }
+
+    /// <summary>The date on which the person started the book. Null when it is not known.</summary>
+    public ReadingDate? StartedOn { get; init; }
+
+    /// <summary>The label of the action that changes the progress.</summary>
+    public string UpdateLabel => Page is null ? "Update progress" : "Update page";
 
     /// <summary>The percentage in the words shown on a large spine.</summary>
     public string PercentText => string.Create(CultureInfo.InvariantCulture, $"{ProgressPercent}%");

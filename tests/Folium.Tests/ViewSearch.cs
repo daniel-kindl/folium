@@ -82,12 +82,24 @@ internal static class ViewSearch
             .Select(button => $"{Name(button)} {button.Bounds}")];
     }
 
-    /// <summary>The texts that end in an ellipsis.</summary>
+    /// <summary>The filled buttons after the first one, in the open sheet or on the screen. A selected choice and an update offer do not count.</summary>
+    /// <param name="root">The view to search.</param>
+    public static string[] ExtraFilledButtons(this Control root)
+    {
+        Border? sheet = root.GetVisualDescendants().OfType<Border>()
+            .LastOrDefault(border => border.IsEffectivelyVisible && (border.Classes.Contains("folium-sheet") || border.Classes.Contains("folium-dialog")));
+        return [.. (sheet ?? root).GetVisualDescendants().OfType<Button>()
+            .Where(button => button.IsEffectivelyVisible && button is not ChoiceButton && (button.Classes.Contains("folium-primary") || button.Classes.Contains("folium-on-spine")) && button.FindAncestorOfType<UpdateCards>() is null)
+            .Skip(1).Select(button => $"{Name(button)}")];
+    }
+
+    /// <summary>The texts that end in an ellipsis or are wider than their space.</summary>
     /// <param name="root">The view to search.</param>
     public static string[] CutText(this Control root)
     {
         return [.. root.GetVisualDescendants().OfType<TextBlock>()
-            .Where(text => text.IsEffectivelyVisible && text.TextLayout.TextLines.Any(line => line.HasCollapsed)).Select(text => text.Text ?? "")];
+            .Where(text => text.IsEffectivelyVisible && (text.TextLayout.TextLines.Any(line => line.HasCollapsed) || text.TextLayout.Width > text.Bounds.Width + 1))
+            .Select(text => text.Text ?? "")];
     }
 
     /// <summary>The texts of one panel that are drawn over each other.</summary>

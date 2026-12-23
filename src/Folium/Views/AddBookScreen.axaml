@@ -28,100 +28,114 @@
     <Panel>
         <Grid RowDefinitions="*,Auto" IsVisible="{Binding ShowForm}">
             <ScrollViewer x:Name="AddBookScroll" IsEnabled="{Binding !Cover.IsLoading}">
-                <StackPanel Spacing="{StaticResource FoliumSpacingLg}" Margin="16,8,16,16">
-                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" IsVisible="{Binding ShowSummary}">
-                        <views:CoverTile x:Name="AddCover" DataContext="{Binding Cover.Image}" IsVisible="{Binding Exists}" Margin="0,0,16,0" Width="{StaticResource FoliumCoverEditionPreviewWidth}" Height="{StaticResource FoliumCoverEditionPreviewHeight}" />
-                        <StackPanel Classes="folium-cover-text" Spacing="{StaticResource FoliumSpacingXs}">
-                            <TextBlock x:Name="AddTitle" Text="{Binding Title}" Classes="folium-title" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
-                            <TextBlock Text="{Binding Author}" Classes="folium-muted" TextWrapping="Wrap" />
-                            <Button Content="Edit details" Command="{Binding EditDetailsCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
-                        </StackPanel>
-                    </Grid>
-                    <StackPanel Spacing="{StaticResource FoliumSpacingLg}" IsVisible="{Binding ShowFields}">
-                        <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                            <TextBlock Text="Title" Classes="folium-eyebrow" />
-                            <TextBox x:Name="AddTitleInput" Text="{Binding Title, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Title" />
-                        </StackPanel>
-                        <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                            <TextBlock Text="Author" Classes="folium-eyebrow" />
-                            <TextBox x:Name="AddAuthorInput" Text="{Binding Author, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Author" />
-                        </StackPanel>
-                    </StackPanel>
-                    <TextBlock Text="{Binding InputError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding InputError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
-                    <Button Classes="folium-detail" Command="{Binding ChooseEditionCommand}" IsVisible="{Binding !IsByHand}" AutomationProperties.Name="{Binding EditionAccessibleName}">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <StackPanel>
-                                <TextBlock Text="Edition" Classes="folium-caption folium-muted" />
-                                <TextBlock Text="{Binding EditionLabel}" TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding EditionPublisher}" Classes="folium-caption folium-muted" TextWrapping="Wrap" IsVisible="{Binding EditionPublisher, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
+                <StackPanel Spacing="{StaticResource FoliumSpacingMd}" Margin="16,8,16,16">
+                    <Border Classes="folium-card">
+                        <StackPanel>
+                            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" IsVisible="{Binding ShowSummary}">
+                                <views:CoverTile x:Name="AddCover" DataContext="{Binding Cover.Image}" IsVisible="{Binding Exists}" Margin="0,0,16,0" Width="{StaticResource FoliumCoverEditionPreviewWidth}" Height="{StaticResource FoliumCoverEditionPreviewHeight}" />
+                                <StackPanel Classes="folium-cover-text" Spacing="{StaticResource FoliumSpacingXs}">
+                                    <TextBlock x:Name="AddTitle" Text="{Binding Title}" Classes="folium-title" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
+                                    <TextBlock Text="{Binding Author}" Classes="folium-muted" TextWrapping="Wrap" />
+                                    <Button Content="Edit details" Command="{Binding EditDetailsCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Spacing="{StaticResource FoliumSpacingMd}" IsVisible="{Binding ShowFields}">
+                                <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                    <TextBlock Text="Title" Classes="folium-eyebrow" />
+                                    <TextBox x:Name="AddTitleInput" Text="{Binding Title, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Title" />
+                                </StackPanel>
+                                <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                    <TextBlock Text="Author" Classes="folium-eyebrow" />
+                                    <TextBox x:Name="AddAuthorInput" Text="{Binding Author, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Author" />
+                                </StackPanel>
                             </StackPanel>
-                            <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center" Grid.Column="1"><Path Data="{StaticResource FoliumExpandIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-                        </Grid>
-                    </Button>
-                    <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                        <TextBlock Text="Pages (optional)" Classes="folium-eyebrow" />
-                        <TextBox x:Name="AddPagesInput" Text="{Binding PagesText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextInputOptions.ContentType="Digits" AutomationProperties.Name="Pages (optional)" />
-                    </StackPanel>
-                    <TextBlock Text="{Binding PagesError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding PagesError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
-                    <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
-                        <TextBlock Text="Status" Classes="folium-eyebrow" />
-                        <ItemsControl x:Name="AddStatuses" ItemsSource="{Binding Statuses}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:StatusChoice">
-                                    <views:ChoiceButton ContentTemplate="{StaticResource FilterSegmentContent}" Content="{Binding Name}" Classes="folium-segment folium-chip" Classes.folium-primary="{Binding IsSelected}" Command="{Binding $parent[views:AddBookScreen].((vm:AddBookViewModel)DataContext).SelectStatusCommand}" CommandParameter="{Binding Status}" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                    <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
-                        <TextBlock Text="Shelves" Classes="folium-eyebrow" />
-                        <ItemsControl x:Name="AddShelves" ItemsSource="{Binding Shelves.MembershipChoices}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ShelfChoice">
-                                    <views:ChoiceButton ContentTemplate="{StaticResource FilterSegmentContent}" Content="{Binding Name}" Classes="folium-segment folium-chip" Classes.folium-primary="{Binding IsSelected}" Command="{Binding $parent[views:AddBookScreen].((vm:AddBookViewModel)DataContext).Shelves.ToggleMembershipCommand}" CommandParameter="{Binding Id}" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBox x:Name="AddShelfInput" Text="{Binding Shelves.ShelfNameInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" PlaceholderText="New shelf name" AutomationProperties.Name="New shelf name" />
-                        <Button Content="New shelf" Command="{Binding Shelves.CreateShelfCommand}" HorizontalAlignment="Left" />
-                        <TextBlock Text="{Binding Shelves.ShelfNameError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding Shelves.ShelfNameError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
-                    </StackPanel>
-                    <StackPanel Spacing="{StaticResource FoliumSpacingLg}" IsVisible="{Binding ShowDetailFields}">
-                        <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                            <TextBlock Text="Publisher" Classes="folium-eyebrow" />
-                            <TextBox x:Name="AddPublisherInput" Text="{Binding Details.Publisher, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Publisher" />
+                            <TextBlock Text="{Binding InputError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding InputError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
                         </StackPanel>
-                        <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                            <TextBlock Text="Publication date" Classes="folium-eyebrow" />
-                            <TextBox x:Name="AddPublicationDateInput" Text="{Binding Details.PublicationDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Publication date" />
+                    </Border>
+                    <Border Classes="folium-card">
+                        <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
+                            <Button Classes="folium-detail" Padding="0,0,0,12" Margin="0" Command="{Binding ChooseEditionCommand}" IsVisible="{Binding !IsByHand}" AutomationProperties.Name="{Binding EditionAccessibleName}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Text="Edition" Classes="folium-caption folium-muted" />
+                                        <TextBlock Text="{Binding EditionLabel}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding EditionPublisher}" Classes="folium-caption folium-muted" TextWrapping="Wrap" IsVisible="{Binding EditionPublisher, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
+                                    </StackPanel>
+                                    <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center" Grid.Column="1"><Path Data="{StaticResource FoliumExpandIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                                </Grid>
+                            </Button>
+                            <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                <TextBlock Text="Pages (optional)" Classes="folium-eyebrow" />
+                                <TextBox x:Name="AddPagesInput" Text="{Binding PagesText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextInputOptions.ContentType="Digits" AutomationProperties.Name="Pages (optional)" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding PagesError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding PagesError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
                         </StackPanel>
-                        <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                            <TextBlock Text="ISBN" Classes="folium-eyebrow" />
-                            <TextBox x:Name="AddIsbnInput" Text="{Binding Details.Isbn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="ISBN" />
+                    </Border>
+                    <Border Classes="folium-card">
+                        <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
+                            <TextBlock Text="Status" Classes="folium-eyebrow" />
+                            <ItemsControl x:Name="AddStatuses" ItemsSource="{Binding Statuses}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:StatusChoice">
+                                        <views:ChoiceButton ContentTemplate="{StaticResource FilterSegmentContent}" Content="{Binding Name}" Classes="folium-segment folium-chip" Classes.folium-primary="{Binding IsSelected}" Command="{Binding $parent[views:AddBookScreen].((vm:AddBookViewModel)DataContext).SelectStatusCommand}" CommandParameter="{Binding Status}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
-                        <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                            <TextBlock Text="Edition" Classes="folium-eyebrow" />
-                            <TextBox x:Name="AddEditionInput" Text="{Binding Details.Edition, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Edition" />
+                    </Border>
+                    <Border Classes="folium-card">
+                        <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
+                            <TextBlock Text="Shelves" Classes="folium-eyebrow" />
+                            <ItemsControl x:Name="AddShelves" ItemsSource="{Binding Shelves.MembershipChoices}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ShelfChoice">
+                                        <views:ChoiceButton ContentTemplate="{StaticResource FilterSegmentContent}" Content="{Binding Name}" Classes="folium-segment folium-chip" Classes.folium-primary="{Binding IsSelected}" Command="{Binding $parent[views:AddBookScreen].((vm:AddBookViewModel)DataContext).Shelves.ToggleMembershipCommand}" CommandParameter="{Binding Id}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBox x:Name="AddShelfInput" Text="{Binding Shelves.ShelfNameInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" PlaceholderText="New shelf name" AutomationProperties.Name="New shelf name" />
+                            <Button Content="New shelf" Command="{Binding Shelves.CreateShelfCommand}" HorizontalAlignment="Left" />
+                            <TextBlock Text="{Binding Shelves.ShelfNameError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding Shelves.ShelfNameError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
                         </StackPanel>
-                        <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                            <TextBlock Text="Language" Classes="folium-eyebrow" />
-                            <TextBox x:Name="AddLanguageInput" Text="{Binding Details.Language, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Language" />
+                    </Border>
+                    <Border Classes="folium-card" IsVisible="{Binding ShowDetailFields}">
+                        <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
+                            <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                <TextBlock Text="Publisher" Classes="folium-eyebrow" />
+                                <TextBox x:Name="AddPublisherInput" Text="{Binding Details.Publisher, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Publisher" />
+                            </StackPanel>
+                            <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                <TextBlock Text="Publication date" Classes="folium-eyebrow" />
+                                <TextBox x:Name="AddPublicationDateInput" Text="{Binding Details.PublicationDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Publication date" />
+                            </StackPanel>
+                            <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                <TextBlock Text="ISBN" Classes="folium-eyebrow" />
+                                <TextBox x:Name="AddIsbnInput" Text="{Binding Details.Isbn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="ISBN" />
+                            </StackPanel>
+                            <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                <TextBlock Text="Edition" Classes="folium-eyebrow" />
+                                <TextBox x:Name="AddEditionInput" Text="{Binding Details.Edition, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Edition" />
+                            </StackPanel>
+                            <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                <TextBlock Text="Language" Classes="folium-eyebrow" />
+                                <TextBox x:Name="AddLanguageInput" Text="{Binding Details.Language, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Language" />
+                            </StackPanel>
+                            <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                <TextBlock Text="Description" Classes="folium-eyebrow" />
+                                <TextBox x:Name="AddDescriptionInput" Text="{Binding Details.Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" MaxHeight="160" AutomationProperties.Name="Description" />
+                            </StackPanel>
                         </StackPanel>
-                        <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                            <TextBlock Text="Description" Classes="folium-eyebrow" />
-                            <TextBox x:Name="AddDescriptionInput" Text="{Binding Details.Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" MaxHeight="160" AutomationProperties.Name="Description" />
-                        </StackPanel>
-                    </StackPanel>
+                    </Border>
                 </StackPanel>
             </ScrollViewer>
             <views:SystemBarFill Grid.Row="1" Classes="folium-nav-fill" VerticalAlignment="Bottom" />
@@ -163,24 +177,26 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <ItemsControl x:Name="EditionsList" ItemsSource="{Binding Editions.Shown}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:EditionChoice">
-                            <Button Classes="folium-detail" Command="{Binding $parent[views:AddBookScreen].((vm:AddBookViewModel)DataContext).Editions.ChooseCommand}" CommandParameter="{Binding Edition}" AutomationProperties.Name="{Binding AccessibleName}">
-                                <Grid ColumnDefinitions="Auto,*,Auto">
-                                    <views:CoverTile DataContext="{Binding Cover}" LoadsOnScreen="True" Width="{StaticResource FoliumCoverImportDraftWidth}" Height="{StaticResource FoliumCoverImportDraftHeight}" />
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Heading}" Classes="folium-label" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding Edition.Title}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding Edition.Publisher}" Classes="folium-caption folium-muted" TextWrapping="Wrap" IsVisible="{Binding Edition.Publisher, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
-                                        <TextBlock Text="{Binding PagesLabel}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                    <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center" Grid.Column="2" IsVisible="{Binding IsCurrent}"><Path Data="{StaticResource FoliumCheckIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-                                </Grid>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <Border Classes="folium-card folium-rows" IsVisible="{Binding Editions.Shown.Count, FallbackValue=False}">
+                    <ItemsControl x:Name="EditionsList" ItemsSource="{Binding Editions.Shown}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:EditionChoice">
+                                <Button Classes="folium-detail" Command="{Binding $parent[views:AddBookScreen].((vm:AddBookViewModel)DataContext).Editions.ChooseCommand}" CommandParameter="{Binding Edition}" AutomationProperties.Name="{Binding AccessibleName}">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <views:CoverTile DataContext="{Binding Cover}" LoadsOnScreen="True" Width="{StaticResource FoliumCoverImportDraftWidth}" Height="{StaticResource FoliumCoverImportDraftHeight}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Heading}" Classes="folium-label" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Edition.Title}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Edition.Publisher}" Classes="folium-caption folium-muted" TextWrapping="Wrap" IsVisible="{Binding Edition.Publisher, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
+                                            <TextBlock Text="{Binding PagesLabel}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center" Grid.Column="2" IsVisible="{Binding IsCurrent}"><Path Data="{StaticResource FoliumCheckIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
                 <StackPanel IsVisible="{Binding Editions.HasNone, FallbackValue=False}" Spacing="{StaticResource FoliumSpacingMd}">
                     <TextBlock Text="No editions in Open Library" Classes="folium-muted" TextWrapping="Wrap" />
                     <Button Content="Add by hand" Command="{Binding AddByHandCommand}" />

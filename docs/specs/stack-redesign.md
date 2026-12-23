@@ -2,15 +2,15 @@
 
 - Related area/domain: whole app UI, search, library storage, backup
 - Complexity: High (new look on every screen and a new storage version)
-- Specification version: 1.2
+- Specification version: 1.3
 - Status: APPROVED
 - Author: Claude (Opus 5.6) for Daniel Kindl
 - Revision date: 2026-12-23
-- Approval reference: Daniel Kindl, 2026-12-22, in the design conversation, for commit 806ae8c. The R-020 change in 1.1 and R-062 in 1.2: Daniel Kindl, 2026-12-23
+- Approval reference: Daniel Kindl, 2026-12-22, in the design conversation, for commit 806ae8c. The R-020 change in 1.1, R-062 in 1.2 and the changes in 1.3: Daniel Kindl, 2026-12-23
 - Independent review: Antigravity (Gemini 4 Neon) on 0.2, commit 50e3584: READY FOR OWNER APPROVAL
-- Approved snapshot: 806ae8c. This version differs in the approval metadata, R-020 and R-062
+- Approved snapshot: 806ae8c. This version differs in the approval metadata, R-001, R-003, R-004, R-010, R-014, R-015, R-020 and R-062
 - Supersedes: none. When approved, it replaces the Open Leaf visual decisions in `docs/design/README.md`.
-- Revision reason: the owner asked for a message after Check now when there is no update
+- Revision reason: the owner asked for a clear hierarchy on every screen
 
 ## 1. Problem statement
 
@@ -82,19 +82,20 @@ counts and dates in the screens are samples.
 
 ### Look and layout
 
-- R-001: The app uses the Stack visual system from the screens in light and dark: seven spine colours, a cool neutral ground, ink actions, corners of 4 to 6 units. AC-001: `docs/design/tokens.json` holds each value, the app resources equal it in a test, and the contrast check passes. Text on a spine has at least 4.5:1 on the filled and on the unfilled part. Trace: R-001 -> AC-001 -> token tests.
+- R-001: The app uses the Stack visual system from the screens in light and dark: seven spine colours, a cool neutral ground, ink actions, corners of 4 to 12 units. AC-001: `docs/design/tokens.json` holds each value, the app resources equal it in a test, and the contrast check passes. Text on a spine has at least 4.5:1 on the filled and on the unfilled part. Trace: R-001 -> AC-001 -> token tests.
 - R-002: A saved book has the same spine colour after a restart, an edit, and a backup and restore. AC-002: a test compares the colour of one book before and after each of these. Trace: R-002 -> AC-002 -> unit tests.
-- R-003: A spine shows the status. To read is outlined with a colour edge. Reading is filled in proportion to progress. Finished is filled. Each, also a large Reading spine, has the status icon and an accessible name with title, author, status and, for Reading, the progress. AC-003: a headless view test reads the names for the three statuses. Trace: R-003 -> AC-003 -> view tests.
-- R-004: A large Reading spine is always full width. For other spines the width is 74% of the row at 100 pages or fewer and 100% at 800 or more, linear between them. A book without a page count uses 85%. At a text scale of 150% or more, each spine is full width. AC-004: tests cover 100, 450 (87%), 800, no count, a Reading book and text scale 150%. Trace: R-004 -> AC-004 -> unit and view tests.
+- R-003: A spine shows the status. To read is outlined with a colour edge. Reading is filled in proportion to progress. The large card and the list below it show the progress as a bar or a percentage in place of the fill. Finished is filled. Each, also the large card of the current book, has the status icon and an accessible name with title, author, status and, for Reading, the progress. AC-003: a headless view test reads the names for the three statuses. Trace: R-003 -> AC-003 -> view tests.
+- R-004: Every spine has the full width of the row. AC-004: a view test compares the widths of books with different page counts. Trace: R-004 -> AC-004 -> view tests.
 - R-005: Every screen works at text scale 200% on a 360-unit wide phone. No text is cut except a spine title at scales below 150%, which can end in an ellipsis. AC-005: layout tests at 100%, 150% and 200%, and A14 captures at 200%. Trace: R-005 -> AC-005 -> view tests, device captures.
 
 ### Library
 
-- R-010: With no filter, books with the status Reading are at the top as large spines under "Reading", in the chosen sort order. All other books are below under "Library". A Reading book is not repeated below. With no Reading book, the screen starts with "Library". AC-010: view model tests for zero, one and three Reading books. Trace: R-010 -> AC-010 -> unit tests.
+- R-010: With no filter, the Reading book that was started last is at the top as a large card with its progress and a button to update it. Without a start date, the first one in the chosen sort order takes that place. The other Reading books are in a list below it, in the chosen sort order. All other books are below under "Library". A Reading book is not repeated below. With no Reading book, the screen starts with "Library". AC-010: view model tests for zero, one and three Reading books, with and without start dates. Trace: R-010 -> AC-010 -> unit tests.
 - R-011: One control opens status, shelf and sort. The control shows the active filter, or the sort when no filter is active. With a filter active, all matches are in one list. Filters reset on restart, as today. AC-011: tests combine a status, a shelf and a sort, and check the count on the confirm button. Trace: R-011 -> AC-011 -> unit and view tests.
 - R-012: The status icon on every spine opens the three statuses, with the same results as R-033, R-034 and R-035. AC-012: view tests change the status from a large and from a normal spine, and reach the finish question and Undo. Trace: R-012 -> AC-012 -> view tests.
 - R-013: An empty library offers Find a book, Add by hand and Restore a backup. A filter without matches says so and offers to clear it. AC-013: view tests for both states. Trace: R-013 -> AC-013 -> view tests.
-- R-014: The bottom bar has Library, "Find or add" and Stats. AC-014: each target is at least 48 x 48 units, has an accessible name, and works at text scale 200%. Trace: R-014 -> AC-014 -> view tests.
+- R-014: The bottom bar has Library, "Find or add" and Stats, with the same width and shape. AC-014: the widths are equal, each target is at least 48 x 48 units, has an accessible name, and works at text scale 200%. Trace: R-014 -> AC-014 -> view tests.
+- R-015: Each screen has one main thing. Related values and actions share a card, and cards on a screen have the same width and spacing. On Stats, two small cards share that width. A screen or an open sheet has at most one filled button. A selected choice and an update offer do not count. AC-015: a view test counts the filled buttons on each screen. Trace: R-015 -> AC-015 -> view tests.
 
 ### Search and add
 
@@ -230,3 +231,4 @@ Limits: a small sample on one day. The response shape is not a documented promis
 | 1.0 | APPROVED | Claude, 2026-12-22 | Approval metadata only | 806ae8c | Antigravity on 0.2 (50e3584): READY FOR OWNER APPROVAL | Daniel Kindl, 2026-12-22 |
 | 1.1 | APPROVED | Claude, 2026-12-23 | R-020, AC-020: each word matches the title or the author | none | with the pull request | Daniel Kindl, 2026-12-23 |
 | 1.2 | APPROVED | Claude, 2026-12-23 | R-062, AC-062: Check now says what it found | none | with the pull request | Daniel Kindl, 2026-12-23 |
+| 1.3 | APPROVED | Claude, 2026-12-23 | R-001, R-003, R-004, R-010, R-014, R-015 and their criteria: equal tabs, one main thing on each screen, cards, full width spines | none | with the pull request | Daniel Kindl, 2026-12-23, from mockups |

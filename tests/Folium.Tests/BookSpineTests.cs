@@ -2,7 +2,6 @@ using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
-using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Folium.Books;
@@ -17,23 +16,17 @@ public sealed class BookSpineTests
     private static readonly (string Part, string Suffix)[] Parts = [("fill", ""), ("unread", "Unread"), ("ink", "Ink")];
 
     [Theory]
-    [InlineData(ReadingStatus.Finished, 100, 1, 296)]
-    [InlineData(ReadingStatus.Finished, 450, 1, 348)]
-    [InlineData(ReadingStatus.ToRead, 800, 1, 400)]
-    [InlineData(ReadingStatus.ToRead, null, 1, 340)]
-    [InlineData(ReadingStatus.Reading, 100, 1, 400)]
-    [InlineData(ReadingStatus.Finished, 100, 1.5, 400)]
-    public async Task TheWidthFollowsThePageCountAndTheTextSize(ReadingStatus status, int? pageCount, double textScale, double expected)
+    [InlineData(ReadingStatus.Finished, 100)]
+    [InlineData(ReadingStatus.ToRead, null)]
+    [InlineData(ReadingStatus.Reading, 800)]
+    public async Task EachSpineHasTheFullWidth(ReadingStatus status, int? pageCount)
     {
         await using HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
         await session.Dispatch(() =>
         {
-            App app = Assert.IsType<App>(Application.Current);
-            app.ApplySystemFontScale(textScale);
             BookSpine spine = Show(Row(status, pageCount), ThemeVariant.Light);
 
-            Assert.Equal(expected, spine.Bounds.Width, tolerance: 1);
-            app.ApplySystemFontScale(1);
+            Assert.Equal(400, spine.Bounds.Width);
         }, TestContext.Current.CancellationToken);
     }
 
@@ -97,7 +90,7 @@ public sealed class BookSpineTests
 
     private static BookSpine Show(BookRow row, ThemeVariant theme)
     {
-        BookSpine spine = new() { Book = row, HorizontalAlignment = HorizontalAlignment.Left, Child = new Border { Height = 50 } };
+        BookSpine spine = new() { Book = row, Child = new Border { Height = 50 } };
         Window window = new() { Content = spine, Width = 400, Height = 200, RequestedThemeVariant = theme };
         window.Show();
         window.UpdateLayout();

@@ -47,7 +47,7 @@ public sealed class SystemBarFillTests
             screen.Update();
             string[] places = [.. fills.Select(fill => fill.FindLogicalAncestorOfType<UserControl>()!.GetType().Name).Order(StringComparer.Ordinal)];
             Assert.Equal(
-                ["AddBookScreen", "BottomBar", "CoverQuestion", "DatesScreen", "FilterSheet", "GoalQuestion", "MainView", "ReadingSheets", "RestoreScreen", "ShelfNameQuestion"],
+                ["AddBookScreen", "BottomBar", "CoverQuestion", "DatesScreen", "FilterSheet", "GoalQuestion", "MainView", "MainView", "ReadingSheets", "RestoreScreen", "ShelfNameQuestion"],
                 places);
 
             Window window = Assert.IsType<Window>(TopLevel.GetTopLevel(screen.View));

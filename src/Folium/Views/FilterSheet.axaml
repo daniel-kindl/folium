@@ -53,7 +53,7 @@
                                 Command="{Binding FilterCommand}"
                                 CommandParameter="finished" />
                     </WrapPanel>
-                    <TextBlock Text="Shelf" Classes="folium-label" />
+                    <TextBlock Text="Shelf" Classes="folium-section" />
                     <StackPanel>
                         <views:ChoiceButton x:Name="AllShelvesFilter"
                                 ContentTemplate="{StaticResource FilterSegmentContent}"
@@ -82,7 +82,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
-                    <TextBlock Text="Sort by" Classes="folium-label" />
+                    <TextBlock Text="Sort by" Classes="folium-section" />
                     <WrapPanel x:Name="SortGrid">
                         <views:ChoiceButton x:Name="TitleAscendingSort"
                                 ContentTemplate="{StaticResource FilterSegmentContent}"

@@ -5,63 +5,71 @@
                   xmlns:views="using:Folium.Views"
                   x:Class="Folium.Views.SettingsScreen"
                   x:DataType="vm:LibraryViewModel">
-    <UserControl.Styles>
-        <Style Selector="UniformGrid">
-            <Setter Property="Columns" Value="2" />
-        </Style>
-        <Style Selector="UserControl:large UniformGrid">
-            <Setter Property="Columns" Value="1" />
-        </Style>
-    </UserControl.Styles>
     <ScrollViewer x:Name="SettingsScroll">
         <StackPanel Margin="16,0,16,32">
-            <TextBlock Text="Library" Classes="folium-section" Margin="0,20,0,8" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
-            <Button Classes="folium-detail" Command="{Binding Stats.OpenGoalCommand}" AutomationProperties.Name="{Binding Stats.GoalSetting, StringFormat='Goal, {0}'}">
-                <Grid ColumnDefinitions="98,*,Auto" RowDefinitions="Auto,Auto">
-                    <TextBlock Text="Goal" Classes="folium-muted folium-detail-name" />
-                    <TextBlock Text="{Binding Stats.GoalSetting}" Classes="folium-detail-value" TextWrapping="Wrap" />
-                    <Viewbox Grid.Column="2" Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumExpandIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-                </Grid>
-            </Button>
-            <Button Classes="folium-detail" Command="{Binding ShowShelvesCommand}" AutomationProperties.Name="{Binding ShelfState.CountText, StringFormat='Shelves, {0}'}">
-                <Grid ColumnDefinitions="98,*,Auto" RowDefinitions="Auto,Auto">
-                    <TextBlock Text="Shelves" Classes="folium-muted folium-detail-name" />
-                    <TextBlock Text="{Binding ShelfState.CountText}" Classes="folium-detail-value" TextWrapping="Wrap" />
-                    <Viewbox Grid.Column="2" Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumExpandIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-                </Grid>
-            </Button>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}" MinHeight="56">
-                <TextBlock Text="Keep covers on this device" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
-                <ToggleSwitch x:Name="KeepCoversSetting" Grid.Column="1" IsChecked="{Binding Covers.KeepsCovers, Mode=TwoWay}" OnContent="" OffContent="" AutomationProperties.Name="Keep covers on this device" />
-            </Grid>
-            <TextBlock Text="Backup" Classes="folium-section" Margin="0,20,0,8" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
-            <UniformGrid ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
-                <Button Click="ExportBackupClick" AutomationProperties.Name="Export backup">
-                    <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
-                        <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumExportBackupIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-                        <TextBlock Text="Export" Classes="folium-label" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    </DockPanel>
-                </Button>
-                <Button Click="RestoreBackupClick" AutomationProperties.Name="Restore backup">
-                    <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
-                        <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumRestoreBackupIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-                        <TextBlock Text="Restore" Classes="folium-label" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    </DockPanel>
-                </Button>
-            </UniformGrid>
+            <TextBlock Text="Library" Classes="folium-group-name" AutomationProperties.HeadingLevel="2" />
+            <Border Classes="folium-card folium-rows">
+                <StackPanel>
+                    <Button Classes="folium-detail" Command="{Binding Stats.OpenGoalCommand}" AutomationProperties.Name="{Binding Stats.GoalSetting, StringFormat='Goal, {0}'}">
+                        <Grid ColumnDefinitions="98,*,Auto" RowDefinitions="Auto,Auto">
+                            <TextBlock Text="Goal" Classes="folium-muted folium-detail-name" />
+                            <TextBlock Text="{Binding Stats.GoalSetting}" Classes="folium-detail-value" TextWrapping="Wrap" />
+                            <Viewbox Grid.Column="2" Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumExpandIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                        </Grid>
+                    </Button>
+                    <Button Classes="folium-detail" Command="{Binding ShowShelvesCommand}" AutomationProperties.Name="{Binding ShelfState.CountText, StringFormat='Shelves, {0}'}">
+                        <Grid ColumnDefinitions="98,*,Auto" RowDefinitions="Auto,Auto">
+                            <TextBlock Text="Shelves" Classes="folium-muted folium-detail-name" />
+                            <TextBlock Text="{Binding ShelfState.CountText}" Classes="folium-detail-value" TextWrapping="Wrap" />
+                            <Viewbox Grid.Column="2" Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumExpandIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                        </Grid>
+                    </Button>
+                    <Border Classes="folium-row-line folium-last">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}">
+                            <TextBlock Text="Keep covers on this device" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                            <ToggleSwitch x:Name="KeepCoversSetting" Grid.Column="1" IsChecked="{Binding Covers.KeepsCovers, Mode=TwoWay}" OnContent="" OffContent="" AutomationProperties.Name="Keep covers on this device" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+            <TextBlock Text="Backup" Classes="folium-group-name" AutomationProperties.HeadingLevel="2" />
+            <Border Classes="folium-card folium-rows">
+                <StackPanel>
+                    <Button Classes="folium-detail" Click="ExportBackupClick" AutomationProperties.Name="Export backup">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}">
+                            <TextBlock Text="Export" TextWrapping="Wrap" />
+                            <Viewbox Grid.Column="1" Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumExportBackupIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                        </Grid>
+                    </Button>
+                    <Button Classes="folium-detail folium-last" Click="RestoreBackupClick" AutomationProperties.Name="Restore backup">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}">
+                            <TextBlock Text="Restore" TextWrapping="Wrap" />
+                            <Viewbox Grid.Column="1" Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumRestoreBackupIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                        </Grid>
+                    </Button>
+                </StackPanel>
+            </Border>
             <TextBlock Text="{Binding SaveError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.Name="{Binding SaveError}" AutomationProperties.LiveSetting="Assertive" />
             <StackPanel IsVisible="{Binding HasUpdateSettings}">
-            <TextBlock Text="Updates" Classes="folium-section" Margin="0,20,0,8" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}" MinHeight="56">
-                <TextBlock Text="Check for updates daily" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
-                <ToggleSwitch x:Name="UpdateChecksSetting" Grid.Column="1" IsChecked="{Binding Updates.ChecksEnabled, Mode=TwoWay}" OnContent="" OffContent="" AutomationProperties.Name="Check for updates daily" />
-            </Grid>
-                <WrapPanel ItemSpacing="{StaticResource FoliumSpacingMd}" LineSpacing="{StaticResource FoliumSpacingSm}" Margin="0,8,0,16">
-                    <TextBlock Text="{Binding Updates.VersionText}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                    <Button Content="Check now" Command="{Binding Updates.CheckNowCommand}" />
-                </WrapPanel>
-                <TextBlock Text="{Binding Updates.CheckMessage}" Margin="0,0,0,16" TextWrapping="Wrap" IsVisible="{Binding Updates.CheckMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.Name="{Binding Updates.CheckMessage}" AutomationProperties.LiveSetting="Polite" />
-                <views:UpdateCards DataContext="{Binding Updates}" />
+                <TextBlock Text="Updates" Classes="folium-group-name" AutomationProperties.HeadingLevel="2" />
+                <Border Classes="folium-card folium-rows">
+                    <StackPanel>
+                        <Border Classes="folium-row-line">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}">
+                                <TextBlock Text="Check for updates daily" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                                <ToggleSwitch x:Name="UpdateChecksSetting" Grid.Column="1" IsChecked="{Binding Updates.ChecksEnabled, Mode=TwoWay}" OnContent="" OffContent="" AutomationProperties.Name="Check for updates daily" />
+                            </Grid>
+                        </Border>
+                        <Button Classes="folium-detail folium-last" Command="{Binding Updates.CheckNowCommand}" AutomationProperties.Name="Check now">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}">
+                                <TextBlock Text="Check now" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Updates.VersionText}" Classes="folium-muted folium-detail-value" TextWrapping="Wrap" />
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="{Binding Updates.CheckMessage}" Margin="0,8,0,0" TextWrapping="Wrap" IsVisible="{Binding Updates.CheckMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.Name="{Binding Updates.CheckMessage}" AutomationProperties.LiveSetting="Polite" />
+                <views:UpdateCards Margin="0,8,0,0" DataContext="{Binding Updates}" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>
