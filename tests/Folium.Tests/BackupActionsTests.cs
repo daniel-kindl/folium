@@ -1,4 +1,5 @@
 using System.Text;
+using System.Xml.Linq;
 using Folium.Books;
 using Folium.Storage;
 using Folium.ViewModels;
@@ -186,7 +187,7 @@ public sealed class BackupActionsTests : IDisposable
     }
 
     [Fact]
-    public void ManifestUsesTheOpenLeafLauncherIcon()
+    public void ManifestUsesTheLeafBookLauncherIcon()
     {
         string root = FindRepositoryRoot();
         string manifest = File.ReadAllText(Path.Combine(root, "src", "Folium.Android", "Properties", "AndroidManifest.xml"));
@@ -196,14 +197,17 @@ public sealed class BackupActionsTests : IDisposable
         string adaptive = File.ReadAllText(Path.Combine(root, "src", "Folium.Android", "Resources", "mipmap-anydpi-v26", "ic_launcher.xml"));
 
         Assert.Contains("android:icon=\"@mipmap/ic_launcher\"", manifest, StringComparison.Ordinal);
-        Assert.Contains("android:scaleX=\"0.6\"", foreground, StringComparison.Ordinal);
-        Assert.Contains("#FAF8F3", foreground, StringComparison.Ordinal);
-        Assert.Contains("#AED4B3", foreground, StringComparison.Ordinal);
-        Assert.Contains("#315C43", foreground, StringComparison.Ordinal);
-        Assert.Contains("#315C43", background, StringComparison.Ordinal);
-        Assert.Contains("#202922", monochrome, StringComparison.Ordinal);
+        Assert.Contains("#12584F", background, StringComparison.Ordinal);
+        Assert.Contains("#F4F7F2", foreground, StringComparison.Ordinal);
+        Assert.Contains("#8FDCC8", foreground, StringComparison.Ordinal);
+        Assert.Equal(PathData(foreground), PathData(monochrome));
         Assert.Contains("@drawable/ic_launcher_foreground", adaptive, StringComparison.Ordinal);
         Assert.Contains("@drawable/ic_launcher_monochrome", adaptive, StringComparison.Ordinal);
+    }
+
+    private static string[] PathData(string vector)
+    {
+        return [.. XDocument.Parse(vector).Descendants("path").Select(path => path.Attribute(XName.Get("pathData", "http://schemas.android.com/apk/res/android"))!.Value)];
     }
 
     private (LibraryViewModel ViewModel, string Path) OpenWithBook()
