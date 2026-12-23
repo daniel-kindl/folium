@@ -1,5 +1,7 @@
 # Folium visual identity proposal
 
+Superseded by the [Stack specification](../specs/stack-redesign.md), which sets the colors, the fonts and the screens. The rest of this page is the earlier research.
+
 Status: owner-approved direction, subject to refinement during development. Research for [issue #10](https://github.com/daniel-kindl/folium/issues/10), checked 2026-11-03.
 
 ## Recommended direction

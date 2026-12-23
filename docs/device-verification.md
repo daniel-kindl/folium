@@ -18,5 +18,11 @@ adb -s DEVICE_SERIAL install -r src/Folium.Android/bin/Debug/net10.0-android/dev
 adb -s DEVICE_SERIAL shell monkey -p dev.danielkindl.folium -c android.intent.category.LAUNCHER 1
 ```
 
+To test beside an installed release, build with another identity:
+`-p:ApplicationId=dev.danielkindl.folium.test`. Delete `src/Folium.Android/obj/Debug`
+and `src/Folium.Android/bin/Debug` when the identity changes. The build keeps the old
+manifest, so the APK has the new file name with the old identity, and `adb` updates the
+wrong app without an error. Check the identity with `aapt2 dump packagename APK`.
+
 Replace `DEVICE_SERIAL` with the serial from `adb devices`. Check the placeholder,
 press Home, and open Folium again to check resume.

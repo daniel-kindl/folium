@@ -1,5 +1,7 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
@@ -48,6 +50,27 @@ internal static class ViewSearch
                 && ReferenceEquals(first.Button.FindAncestorOfType<ScrollViewer>(), second.Button.FindAncestorOfType<ScrollViewer>())
                 && first.Bounds.Inflate(7.5).Intersects(second.Bounds))
             .Select(second => $"{Name(first.Button)} {first.Bounds} - {Name(second.Button)} {second.Bounds}"))];
+    }
+
+    /// <summary>The tabs and choices that do not tell a screen reader whether they are selected.</summary>
+    /// <param name="root">The view to search.</param>
+    public static string[] SilentChoices(this Control root)
+    {
+        return [.. root.GetVisualDescendants().OfType<Button>()
+            .Where(button => button.IsEffectivelyVisible && (button.Classes.Contains("folium-chip") || button.Classes.Contains("folium-tab"))
+                && ControlAutomationPeer.CreatePeerForElement(button).GetProvider<ISelectionItemProvider>()?.IsSelected
+                    != (button.Classes.Contains("folium-primary") || button.Classes.Contains("folium-selected")))
+            .Select(button => $"{Name(button)}")];
+    }
+
+    /// <summary>The controls whose help text does not repeat the name. Android reads the help text in place of the name.</summary>
+    /// <param name="root">The view to search.</param>
+    public static string[] HiddenNames(this Control root)
+    {
+        return [.. root.GetVisualDescendants().OfType<Control>().Where(control => control.IsEffectivelyVisible)
+            .Select(control => (Name: AutomationProperties.GetName(control), Help: AutomationProperties.GetHelpText(control)))
+            .Where(text => text.Help?.StartsWith($"{text.Name}, ", StringComparison.Ordinal) == false)
+            .Select(text => $"{text.Name} - {text.Help}")];
     }
 
     /// <summary>The buttons that are smaller than 48 x 48 units.</summary>

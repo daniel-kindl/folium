@@ -23,28 +23,28 @@
                 <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
                     <TextBlock Text="Show" Classes="folium-section" />
                     <WrapPanel x:Name="FilterGrid">
-                        <Button x:Name="AllFilter"
+                        <views:ChoiceButton x:Name="AllFilter"
                                 ContentTemplate="{StaticResource FilterSegmentContent}"
                                 Content="All"
                                 Classes="folium-segment folium-chip"
                                 Classes.folium-primary="{Binding IsAllSelected}"
                                 Command="{Binding FilterCommand}"
                                 CommandParameter="all" />
-                        <Button x:Name="ToReadFilter"
+                        <views:ChoiceButton x:Name="ToReadFilter"
                                 ContentTemplate="{StaticResource FilterSegmentContent}"
                                 Content="To read"
                                 Classes="folium-segment folium-chip"
                                 Classes.folium-primary="{Binding IsToReadSelected}"
                                 Command="{Binding FilterCommand}"
                                 CommandParameter="to-read" />
-                        <Button x:Name="ReadingFilter"
+                        <views:ChoiceButton x:Name="ReadingFilter"
                                 ContentTemplate="{StaticResource FilterSegmentContent}"
                                 Content="Reading"
                                 Classes="folium-segment folium-chip"
                                 Classes.folium-primary="{Binding IsReadingSelected}"
                                 Command="{Binding FilterCommand}"
                                 CommandParameter="reading" />
-                        <Button x:Name="FinishedFilter"
+                        <views:ChoiceButton x:Name="FinishedFilter"
                                 ContentTemplate="{StaticResource FilterSegmentContent}"
                                 Content="Finished"
                                 Classes="folium-segment folium-chip"
@@ -54,7 +54,7 @@
                     </WrapPanel>
                     <TextBlock Text="Shelf" Classes="folium-label" />
                     <StackPanel>
-                        <Button x:Name="AllShelvesFilter"
+                        <views:ChoiceButton x:Name="AllShelvesFilter"
                                 ContentTemplate="{StaticResource FilterSegmentContent}"
                                 Content="All shelves"
                                 Classes="folium-segment folium-chip"
@@ -70,7 +70,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ShelfChoice">
-                                    <Button Content="{Binding Name}"
+                                    <views:ChoiceButton Content="{Binding Name}"
                                             ContentTemplate="{StaticResource FilterSegmentContent}"
                                             Classes="folium-segment folium-chip"
                                             Classes.folium-primary="{Binding IsSelected}"
@@ -83,28 +83,28 @@
                     </StackPanel>
                     <TextBlock Text="Sort by" Classes="folium-label" />
                     <WrapPanel x:Name="SortGrid">
-                        <Button x:Name="TitleAscendingSort"
+                        <views:ChoiceButton x:Name="TitleAscendingSort"
                                 ContentTemplate="{StaticResource FilterSegmentContent}"
                                 Content="Title A–Z"
                                 Classes="folium-segment folium-chip"
                                 Classes.folium-primary="{Binding IsTitleAscending}"
                                 Command="{Binding SortCommand}"
                                 CommandParameter="title-asc" />
-                        <Button x:Name="TitleDescendingSort"
+                        <views:ChoiceButton x:Name="TitleDescendingSort"
                                 ContentTemplate="{StaticResource FilterSegmentContent}"
                                 Content="Title Z–A"
                                 Classes="folium-segment folium-chip"
                                 Classes.folium-primary="{Binding IsTitleDescending}"
                                 Command="{Binding SortCommand}"
                                 CommandParameter="title-desc" />
-                        <Button x:Name="AuthorAscendingSort"
+                        <views:ChoiceButton x:Name="AuthorAscendingSort"
                                 ContentTemplate="{StaticResource FilterSegmentContent}"
                                 Content="Author A–Z"
                                 Classes="folium-segment folium-chip"
                                 Classes.folium-primary="{Binding IsAuthorAscending}"
                                 Command="{Binding SortCommand}"
                                 CommandParameter="author-asc" />
-                        <Button x:Name="AuthorDescendingSort"
+                        <views:ChoiceButton x:Name="AuthorDescendingSort"
                                 ContentTemplate="{StaticResource FilterSegmentContent}"
                                 Content="Author Z–A"
                                 Classes="folium-segment folium-chip"

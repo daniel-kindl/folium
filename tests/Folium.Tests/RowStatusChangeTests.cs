@@ -72,7 +72,7 @@ public sealed class RowStatusChangeTests
             window.UpdateLayout();
 
             Button status = view.Named<ItemsControl>("LibraryReadingList").GetVisualDescendants().OfType<Button>()
-                .Single(button => string.Equals(AutomationProperties.GetHelpText(button), "Change reading status", StringComparison.Ordinal));
+                .Single(button => AutomationProperties.GetHelpText(button)?.EndsWith(", change reading status", StringComparison.Ordinal) == true);
 
             Assert.Equal("Reading", AutomationProperties.GetName(status));
             Assert.True(status.Bounds.Height >= 48);
@@ -116,7 +116,7 @@ public sealed class RowStatusChangeTests
             window.Show();
             window.UpdateLayout();
             Button status = view.Named<ItemsControl>("LibraryBooksList").GetVisualDescendants().OfType<Button>()
-                .Single(button => string.Equals(AutomationProperties.GetHelpText(button), "Change reading status", StringComparison.Ordinal));
+                .Single(button => AutomationProperties.GetHelpText(button)?.EndsWith(", change reading status", StringComparison.Ordinal) == true);
 
             status.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 

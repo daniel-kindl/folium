@@ -272,4 +272,4 @@ Folium is licensed under the [MIT License](LICENSE).
 
 Copyright © 2026 Daniel Kindl.
 
-Bundled Noto Sans fonts use the [SIL Open Font License 1.1](src/Folium/Assets/Fonts/OFL.txt). Lucide icons use the ISC license, plus the MIT license for inherited Feather icons. See [src/Folium/Assets/Lucide/LICENSE](src/Folium/Assets/Lucide/LICENSE).
+The bundled fonts use the SIL Open Font License 1.1: [Atkinson Hyperlegible Next](src/Folium/Assets/Fonts/OFL-AtkinsonHyperlegibleNext.txt), [Bricolage Grotesque](src/Folium/Assets/Fonts/OFL-BricolageGrotesque.txt) and [Noto Sans](src/Folium/Assets/Fonts/OFL.txt). Lucide icons use the ISC license, plus the MIT license for inherited Feather icons. See [src/Folium/Assets/Lucide/LICENSE](src/Folium/Assets/Lucide/LICENSE).
