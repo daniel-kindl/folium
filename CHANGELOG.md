@@ -9,6 +9,7 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 - Edit the page count, dates, and shelves from the book page.
 - Add a Stats tab with the books finished in a year: the number, a chart by month, the pages, the longest book and a yearly goal. A list adds missing finish dates.
 - Group each screen in cards of one width, with at most one filled button.
+- Give the three items of the bottom bar the same width and shape. The area behind Android's navigation buttons keeps the color of the bar when the phone changes between light and dark.
 - Combine the status filter, shelf filter, and sort in one sheet.
 - Find saved books and search Open Library by title, author or ISBN in one field. The search sends the phone's language. Text search inside a status or shelf filter is removed.
 - Add a suggested edition in two taps, or change its edition, page count, status, shelves, and details first.
