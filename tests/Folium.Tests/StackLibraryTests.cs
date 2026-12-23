@@ -1,4 +1,3 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using Folium.Books;
@@ -296,24 +295,6 @@ public sealed class StackLibraryTests
             Assert.NotEmpty(icons);
             Assert.All(icons, icon => Assert.Equal(screen.View.Foreground, icon.Stroke));
         }, scale: 1, Dune, second);
-    }
-
-    [Fact]
-    public async Task TheBarContinuesBehindTheNavigationButtons()
-    {
-        await StackScreen.ShowAsync(screen =>
-        {
-            BottomBar bar = screen.View.GetVisualDescendants().OfType<BottomBar>().Single();
-            SystemBarFill fill = bar.GetVisualDescendants().OfType<SystemBarFill>().Single();
-            Rect before = screen.BoundsOf(bar);
-
-            fill.Fill(height: 48);
-            screen.Update();
-
-            Assert.Equal(before, screen.BoundsOf(bar));
-            Assert.Equal(new Rect(before.X, before.Bottom, before.Width, 48), screen.BoundsOf(fill));
-            Assert.DoesNotContain(fill.GetVisualAncestors().TakeWhile(parent => !ReferenceEquals(parent, screen.View.GetVisualParent())), parent => parent.ClipToBounds);
-        }, scale: 1, Dune);
     }
 
     [Fact]

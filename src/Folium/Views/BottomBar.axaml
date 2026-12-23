@@ -13,7 +13,7 @@
     <Panel>
         <views:SystemBarFill Classes="folium-nav-fill" VerticalAlignment="Bottom" />
         <Border Classes="folium-nav-bar" Padding="8,6,8,8">
-            <UniformGrid Rows="1" ColumnSpacing="8" AutomationProperties.Name="Main">
+            <UniformGrid Rows="1" ColumnSpacing="{StaticResource FoliumSpacingSm}" AutomationProperties.Name="Main">
                 <views:ChoiceButton
                         Command="{Binding SelectLibraryCommand}"
                         Classes="folium-tab"

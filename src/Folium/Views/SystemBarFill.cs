@@ -33,6 +33,8 @@ public sealed class SystemBarFill : Border
             return;
         }
 
+        // Android 15 always draws the app behind its bars. Older versions do it only on request.
+        _insets.DisplayEdgeToEdgePreference = true;
         if (_insets.DisplaysEdgeToEdge && topLevel is not null)
         {
             // The theme of the window sets an opaque color again on each change between light and dark. A local value wins over it.

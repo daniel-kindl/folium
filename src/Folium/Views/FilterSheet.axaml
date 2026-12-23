@@ -17,6 +17,7 @@
         <Border Classes="folium-scrim">
             <Button Command="{Binding ToggleFilterSheetCommand}" Background="Transparent" BorderThickness="0" VerticalAlignment="Stretch" AutomationProperties.Name="Close filter and sort" />
         </Border>
+        <views:SystemBarFill Classes="folium-sheet-fill" VerticalAlignment="Bottom" />
         <Border Classes="folium-sheet">
             <Grid RowDefinitions="*,Auto" RowSpacing="{StaticResource FoliumSpacingSm}">
                 <ScrollViewer HorizontalScrollBarVisibility="Disabled">

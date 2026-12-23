@@ -430,13 +430,15 @@
     </Style>
     <!-- The shadow continues the sheet behind the navigation buttons of Android. -->
     <Style Selector="Border.folium-sheet">
-        <Setter Property="BoxShadow" Value="{DynamicResource FoliumSheetShadow}" />
         <Setter Property="Background" Value="{DynamicResource FoliumSurfaceBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource FoliumDialogBorderBrush}" />
         <Setter Property="BorderThickness" Value="0,1,0,0" />
         <Setter Property="CornerRadius" Value="{StaticResource FoliumSheetCornerRadius}" />
         <Setter Property="Padding" Value="{StaticResource FoliumSheetPadding}" />
         <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector="Border.folium-sheet-fill">
+        <Setter Property="Background" Value="{DynamicResource FoliumSurfaceBrush}" />
     </Style>
     <Style Selector="Border.folium-sheet-handle">
         <Setter Property="Background" Value="{DynamicResource FoliumBorderBrush}" />

@@ -4,7 +4,6 @@
         <ResourceDictionary x:Key="Light">
             <SolidColorBrush x:Key="FoliumBackgroundBrush" Color="#ECEFF2" />
             <SolidColorBrush x:Key="FoliumSurfaceBrush" Color="#FFFFFF" />
-            <BoxShadows x:Key="FoliumSheetShadow">0 64 0 0 #FFFFFF</BoxShadows>
             <SolidColorBrush x:Key="FoliumRaisedBrush" Color="#E1E6EB" />
             <SolidColorBrush x:Key="FoliumTextBrush" Color="#141A25" />
             <SolidColorBrush x:Key="FoliumMutedBrush" Color="#4C5665" />
@@ -75,7 +74,6 @@
         <ResourceDictionary x:Key="Dark">
             <SolidColorBrush x:Key="FoliumBackgroundBrush" Color="#11151C" />
             <SolidColorBrush x:Key="FoliumSurfaceBrush" Color="#1B212B" />
-            <BoxShadows x:Key="FoliumSheetShadow">0 64 0 0 #1B212B</BoxShadows>
             <SolidColorBrush x:Key="FoliumRaisedBrush" Color="#252D39" />
             <SolidColorBrush x:Key="FoliumTextBrush" Color="#EEF2F6" />
             <SolidColorBrush x:Key="FoliumMutedBrush" Color="#A9B4C2" />

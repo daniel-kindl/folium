@@ -8,7 +8,7 @@
 - Revision date: 2026-12-23
 - Approval reference: Daniel Kindl, 2026-12-22, in the design conversation, for commit 806ae8c. The R-020 change in 1.1, R-062 in 1.2 and the changes in 1.3: Daniel Kindl, 2026-12-23
 - Independent review: Antigravity (Gemini 4 Neon) on 0.2, commit 50e3584: READY FOR OWNER APPROVAL
-- Approved snapshot: 806ae8c. This version differs in the approval metadata, R-001, R-003, R-004, R-010, R-015, R-020 and R-062
+- Approved snapshot: 806ae8c. This version differs in the approval metadata, R-001, R-003, R-004, R-010, R-014, R-015, R-020 and R-062
 - Supersedes: none. When approved, it replaces the Open Leaf visual decisions in `docs/design/README.md`.
 - Revision reason: the owner asked for a clear hierarchy on every screen
 
@@ -94,7 +94,7 @@ counts and dates in the screens are samples.
 - R-011: One control opens status, shelf and sort. The control shows the active filter, or the sort when no filter is active. With a filter active, all matches are in one list. Filters reset on restart, as today. AC-011: tests combine a status, a shelf and a sort, and check the count on the confirm button. Trace: R-011 -> AC-011 -> unit and view tests.
 - R-012: The status icon on every spine opens the three statuses, with the same results as R-033, R-034 and R-035. AC-012: view tests change the status from a large and from a normal spine, and reach the finish question and Undo. Trace: R-012 -> AC-012 -> view tests.
 - R-013: An empty library offers Find a book, Add by hand and Restore a backup. A filter without matches says so and offers to clear it. AC-013: view tests for both states. Trace: R-013 -> AC-013 -> view tests.
-- R-014: The bottom bar has Library, "Find or add" and Stats. AC-014: each target is at least 48 x 48 units, has an accessible name, and works at text scale 200%. Trace: R-014 -> AC-014 -> view tests.
+- R-014: The bottom bar has Library, "Find or add" and Stats, with the same width and shape. AC-014: the widths are equal, each target is at least 48 x 48 units, has an accessible name, and works at text scale 200%. Trace: R-014 -> AC-014 -> view tests.
 - R-015: Each screen has one main thing. Related values and actions share a card, and cards on a screen have the same width and spacing. A screen or an open sheet has at most one filled button. A selected choice and an update offer do not count. AC-015: a view test counts the filled buttons on each screen. Trace: R-015 -> AC-015 -> view tests.
 
 ### Search and add
@@ -231,4 +231,4 @@ Limits: a small sample on one day. The response shape is not a documented promis
 | 1.0 | APPROVED | Claude, 2026-12-22 | Approval metadata only | 806ae8c | Antigravity on 0.2 (50e3584): READY FOR OWNER APPROVAL | Daniel Kindl, 2026-12-22 |
 | 1.1 | APPROVED | Claude, 2026-12-23 | R-020, AC-020: each word matches the title or the author | none | with the pull request | Daniel Kindl, 2026-12-23 |
 | 1.2 | APPROVED | Claude, 2026-12-23 | R-062, AC-062: Check now says what it found | none | with the pull request | Daniel Kindl, 2026-12-23 |
-| 1.3 | APPROVED | Claude, 2026-12-23 | R-001, R-003, R-004, R-010, R-015 and their criteria: one main thing on each screen, cards, full width spines | none | with the pull request | Daniel Kindl, 2026-12-23, from mockups |
+| 1.3 | APPROVED | Claude, 2026-12-23 | R-001, R-003, R-004, R-010, R-014, R-015 and their criteria: equal tabs, one main thing on each screen, cards, full width spines | none | with the pull request | Daniel Kindl, 2026-12-23, from mockups |
