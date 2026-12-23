@@ -171,6 +171,7 @@
             <Border Classes="folium-scrim" IsVisible="{Binding ShelfState.ShowChecklist}">
                 <Button Background="Transparent" BorderThickness="0" Command="{Binding ShelfState.CloseChecklistCommand}" AutomationProperties.Name="Close shelf checklist" />
             </Border>
+            <views:SystemBarFill Classes="folium-sheet-fill" VerticalAlignment="Bottom" IsVisible="{Binding ShelfState.ShowChecklist}" />
             <Border Classes="folium-sheet"
                     MaxHeight="{Binding $parent[views:MainView].Bounds.Height}"
                     IsVisible="{Binding ShelfState.ShowChecklist}">

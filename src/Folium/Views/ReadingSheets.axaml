@@ -20,6 +20,7 @@
         <Border Classes="folium-scrim">
             <Button Command="{Binding CloseSheetCommand}" Background="Transparent" BorderThickness="0" VerticalAlignment="Stretch" AutomationProperties.Name="Close question" />
         </Border>
+        <views:SystemBarFill Classes="folium-sheet-fill" VerticalAlignment="Bottom" />
         <Border Classes="folium-sheet" IsVisible="{Binding Date, Converter={x:Static ObjectConverters.IsNotNull}}">
             <Grid RowDefinitions="*,Auto" RowSpacing="{StaticResource FoliumSpacingLg}">
                 <ScrollViewer HorizontalScrollBarVisibility="Disabled">

@@ -22,6 +22,8 @@ public class MainActivity : AvaloniaMainActivity
     {
         base.OnCreate(savedInstanceState);
         ApplySystemFontScale(Resources?.Configuration?.FontScale ?? 1);
+        // Android can draw a gray veil behind the buttons of a transparent bar. The app fills that area itself.
+        Window?.NavigationBarContrastEnforced = false;
         _libraryBackCallback = new LibraryBackCallback(this);
         OnBackPressedDispatcher.AddCallback(this, _libraryBackCallback);
         Avalonia.Application.Current?.ActualThemeVariantChanged += ThemeChanged;

@@ -27,7 +27,7 @@ All colors are opaque sRGB `#RRGGBB` values.
 | `border` | Relevant boundaries and focus indicators |
 | `success`, `warning`, `error`, `info` | Feedback foregrounds on neutral surfaces |
 | `statusToRead`, `statusReading`, `statusFinished` | Aliases of `accent`, `info`, and `success` for reading status |
-| `selectedContainer` | Fill behind a selected tab |
+| `selectedContainer` | Fill of a selected choice |
 | `focus` | Alias of `primary` for the focus ring |
 | `divider` | Row lines. A divider is not a control boundary |
 | `disabledText` | Text on a disabled control. Use it with the `raised` fill |
