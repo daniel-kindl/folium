@@ -27,6 +27,7 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 - Fix **Later** and **Skip this version**, which did nothing when an offer appeared on an open screen.
 - Store page counts, progress, start and finish dates, and yearly goals in live storage version 4 and version 3 backups. The first save after the update keeps an exact copy of a version 3 library at `library.json.v3.bak`.
 - Build with .NET 11 and Avalonia 12.2. The app now targets Android 17 and still runs on Android 12 or later.
+- New app icon: an open book whose pages are two leaves.
 
 ## 0.3.0
 
