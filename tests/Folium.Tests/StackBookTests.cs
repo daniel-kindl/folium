@@ -20,6 +20,25 @@ public sealed class StackBookTests
     };
 
     [Fact]
+    public async Task DeleteBookInTheMenuAsksBeforeItDeletes()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.OpenCommand.Execute(screen.Library.Books[0].Id);
+            screen.Update();
+            screen.Press("More options");
+            screen.PressInMenu("Delete book");
+
+            Assert.True(screen.Library.ShowConfirm);
+            _ = Assert.Single(screen.Library.Books);
+
+            screen.PressInMenu("Delete book");
+
+            Assert.Empty(screen.Library.Books);
+        }, scale: 1, new Book(Guid.NewGuid(), "Emma", "Jane Austen", ReadingStatus.Reading));
+    }
+
+    [Fact]
     public async Task ThePageIsUpdatedFromTheBookScreen()
     {
         await StackScreen.ShowAsync(screen =>
