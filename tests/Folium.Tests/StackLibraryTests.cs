@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using Folium.Books;
@@ -11,7 +12,6 @@ public sealed class StackLibraryTests
 {
     private const string LONG_SHELF = "Books about the sea and everything in it";
     private static readonly string[] MarkedTabs = ["Library", "Stats"];
-    private static readonly string[] AllTabs = ["Library", "Find or add", "Stats"];
     private static readonly string[] Tabs = ["Library", "Find or add", "Stats"];
     private static readonly Book Dune = new(Guid.NewGuid(), "Dune", "Frank Herbert", ReadingStatus.Reading) { PageCount = 600, Progress = 150 };
     private static readonly Book Emma = new(Guid.NewGuid(), "Emma", "Jane Austen", ReadingStatus.Finished) { PageCount = 450 };
@@ -276,12 +276,26 @@ public sealed class StackLibraryTests
     {
         await StackScreen.ShowAsync(screen =>
         {
-            double[] widths = [.. AllTabs.Select(tab => screen.View.VisibleButton(tab).Bounds.Width)];
+            double[] widths = [.. Tabs.Select(tab => screen.View.VisibleButton(tab).Bounds.Width)];
 
             Assert.All(widths, width => Assert.Equal(widths[0], width, tolerance: 1));
             Assert.True(widths.Sum() > 0.9 * screen.View.Bounds.Width);
             screen.AssertFits();
         }, scale, Dune);
+    }
+
+    [Fact]
+    public async Task TheIconsOfTheOtherReadingBooksHaveTheTextColor()
+    {
+        Book second = Dune with { Id = Guid.NewGuid(), Title = "Kindred" };
+
+        await StackScreen.ShowAsync(screen =>
+        {
+            Avalonia.Controls.Shapes.Path[] icons = [.. screen.View.Named<ItemsControl>("LibraryAlsoReadingList").GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>()];
+
+            Assert.NotEmpty(icons);
+            Assert.All(icons, icon => Assert.Equal(screen.View.Foreground, icon.Stroke));
+        }, scale: 1, Dune, second);
     }
 
     [Fact]
@@ -298,6 +312,7 @@ public sealed class StackLibraryTests
 
             Assert.Equal(before, screen.BoundsOf(bar));
             Assert.Equal(new Rect(before.X, before.Bottom, before.Width, 48), screen.BoundsOf(fill));
+            Assert.DoesNotContain(fill.GetVisualAncestors().TakeWhile(parent => !ReferenceEquals(parent, screen.View.GetVisualParent())), parent => parent.ClipToBounds);
         }, scale: 1, Dune);
     }
 

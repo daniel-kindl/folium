@@ -134,14 +134,14 @@ public sealed class LibraryViewTests
             library.AddByHandCommand.Execute(parameter: null);
             window.UpdateLayout();
 
-            TextBox query = view.GetVisualDescendants().OfType<TextBox>().First(box => box.IsEffectivelyVisible);
+            Border fields = view.GetVisualDescendants().OfType<Border>().First(border => border.IsEffectivelyVisible && border.Classes.Contains("folium-card"));
             Button search = view.GetVisualDescendants().OfType<Button>().Single(button =>
                 Equals(button.Content, "Add to library") && button.IsEffectivelyVisible);
             Assert.DoesNotContain(view.GetVisualDescendants().OfType<Button>(), button =>
                 Equals(button.Content, "Back") && button.IsEffectivelyVisible);
-            Assert.Equal(16, BoundsIn(view, query).Left, tolerance: 0.001);
+            Assert.Equal(16, BoundsIn(view, fields).Left, tolerance: 0.001);
             Assert.Equal(16, BoundsIn(view, search).Left, tolerance: 0.001);
-            Assert.Equal(view.Bounds.Width - 16, BoundsIn(view, query).Right, tolerance: 0.001);
+            Assert.Equal(view.Bounds.Width - 16, BoundsIn(view, fields).Right, tolerance: 0.001);
             window.Close();
         }, TestContext.Current.CancellationToken);
     }

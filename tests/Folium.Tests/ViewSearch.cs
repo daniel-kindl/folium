@@ -82,6 +82,17 @@ internal static class ViewSearch
             .Select(button => $"{Name(button)} {button.Bounds}")];
     }
 
+    /// <summary>The filled buttons after the first one, in the open sheet or on the screen. A selected choice and an update offer do not count.</summary>
+    /// <param name="root">The view to search.</param>
+    public static string[] ExtraFilledButtons(this Control root)
+    {
+        Border? sheet = root.GetVisualDescendants().OfType<Border>()
+            .LastOrDefault(border => border.IsEffectivelyVisible && (border.Classes.Contains("folium-sheet") || border.Classes.Contains("folium-dialog")));
+        return [.. (sheet ?? root).GetVisualDescendants().OfType<Button>()
+            .Where(button => button.IsEffectivelyVisible && button is not ChoiceButton && button.Classes.Contains("folium-primary") && button.FindAncestorOfType<UpdateCards>() is null)
+            .Skip(1).Select(button => $"{Name(button)}")];
+    }
+
     /// <summary>The texts that end in an ellipsis.</summary>
     /// <param name="root">The view to search.</param>
     public static string[] CutText(this Control root)

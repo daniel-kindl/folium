@@ -43,110 +43,114 @@
         <views:RestoreScreen Grid.Row="1" IsVisible="{Binding ShowRestore}" />
         <views:LoadErrorScreen Grid.Row="1" IsVisible="{Binding ShowLoadError}" />
 
-        <!-- Screens -->
-        <Grid Grid.Row="1" Margin="16,8,16,0">
-            <!-- Edit -->
-            <Grid IsVisible="{Binding ShowEditor}" RowDefinitions="*,Auto">
-                <ScrollViewer>
-                    <StackPanel Spacing="{StaticResource FoliumSpacingLg}" Margin="0,8,0,16">
-                        <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                            <TextBlock Text="Title" Classes="folium-eyebrow" />
-                            <TextBox x:Name="TitleField"
-                                     Text="{Binding TitleInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     PlaceholderText="Required"
-                                     AutomationProperties.Name="Title" />
-                        </StackPanel>
-                        <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                            <TextBlock Text="Author" Classes="folium-eyebrow" />
-                            <TextBox Text="{Binding AuthorInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     PlaceholderText="Required"
-                                     AutomationProperties.Name="Author" />
-                        </StackPanel>
-                        <Border Classes="folium-card">
-                            <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
-                                <TextBlock Text="Shelves (optional)" Classes="folium-section" />
-                                <TextBlock Text="A book can be on more than one shelf." Classes="folium-caption folium-muted" TextWrapping="Wrap" />
-                                <ItemsControl ItemsSource="{Binding ShelfState.MembershipChoices}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:ShelfChoice">
-                                            <CheckBox IsChecked="{Binding IsSelected, Mode=OneWay}"
-                                                      Command="{Binding $parent[views:MainView].DataContext.ShelfState.ToggleMembershipCommand}"
-                                                      CommandParameter="{Binding Id}"
-                                                      AutomationProperties.Name="{Binding Name}">
-                                                <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
-                                            </CheckBox>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingSm}">
-                                    <TextBox Text="{Binding ShelfState.ShelfNameInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                             MaxLength="40"
-                                             PlaceholderText="New shelf name"
-                                             AutomationProperties.Name="New shelf name" />
-                                    <Button Grid.Column="1" Content="New shelf" Command="{Binding ShelfState.CreateShelfCommand}" />
-                                </Grid>
-                                <TextBlock Text="{Binding ShelfState.ShelfNameError}"
-                                           Classes="folium-error"
-                                           TextWrapping="Wrap"
-                                           IsVisible="{Binding ShelfState.ShelfNameError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}"
-                                           AutomationProperties.LiveSetting="Assertive" />
+        <!-- Edit -->
+        <Grid Grid.Row="1" IsVisible="{Binding ShowEditor}" RowDefinitions="*,Auto">
+            <ScrollViewer>
+                <StackPanel Spacing="{StaticResource FoliumSpacingMd}" Margin="16,8,16,16">
+                    <Border Classes="folium-card">
+                        <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
+                            <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                <TextBlock Text="Title" Classes="folium-eyebrow" />
+                                <TextBox x:Name="TitleField"
+                                         Text="{Binding TitleInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         PlaceholderText="Required"
+                                         AutomationProperties.Name="Title" />
                             </StackPanel>
-                        </Border>
-                        <Border Classes="folium-card" IsVisible="{Binding MetadataEditor, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
-                            <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
-                                <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                                    <TextBlock Text="Open Library details" Classes="folium-section" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding MetadataEditor.EditionKey}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />
-                                </StackPanel>
-                                <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                                    <TextBlock Text="Publisher" Classes="folium-eyebrow" />
-                                    <TextBox Name="PublisherInput" Text="{Binding MetadataEditor.Publisher, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Publisher" />
-                                </StackPanel>
-                                <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                                    <TextBlock Text="Publication date" Classes="folium-eyebrow" />
-                                    <TextBox Name="PublicationDateInput" Text="{Binding MetadataEditor.PublicationDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Publication date" />
-                                </StackPanel>
-                                <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                                    <TextBlock Text="ISBN" Classes="folium-eyebrow" />
-                                    <TextBox Name="IsbnInput" Text="{Binding MetadataEditor.Isbn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="ISBN" />
-                                </StackPanel>
-                                <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                                    <TextBlock Text="Edition" Classes="folium-eyebrow" />
-                                    <TextBox Name="EditionInput" Text="{Binding MetadataEditor.Edition, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Edition" />
-                                </StackPanel>
-                                <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                                    <TextBlock Text="Language" Classes="folium-eyebrow" />
-                                    <TextBox Name="LanguageInput" Text="{Binding MetadataEditor.Language, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Language" />
-                                </StackPanel>
-                                <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
-                                    <TextBlock Text="Description" Classes="folium-eyebrow" />
-                                    <TextBox Name="DescriptionInput"
-                                             AcceptsReturn="True"
-                                             TextWrapping="Wrap"
-                                             MinHeight="96"
-                                             MaxHeight="160"
-                                             Text="{Binding MetadataEditor.Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                             AutomationProperties.Name="Description" />
-                                </StackPanel>
-                                <CheckBox Name="KeepCoverInput" IsChecked="{Binding MetadataEditor.KeepCover, Mode=TwoWay}" IsVisible="{Binding MetadataEditor.HasCover}">
-                                    <TextBlock Text="I have permission to save this cover on my device" TextWrapping="Wrap" />
-                                </CheckBox>
-                                <TextBlock Text="Cover images can have separate copyright restrictions. Leave the box unchecked to save without a cover."
-                                           Classes="folium-caption folium-muted"
-                                           TextWrapping="Wrap"
-                                           IsVisible="{Binding MetadataEditor.HasCover}" />
+                            <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                <TextBlock Text="Author" Classes="folium-eyebrow" />
+                                <TextBox Text="{Binding AuthorInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         PlaceholderText="Required"
+                                         AutomationProperties.Name="Author" />
                             </StackPanel>
-                        </Border>
-                        <TextBlock Text="{Binding InputError}" Classes="folium-error" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding SaveError}"
-                                   Classes="folium-error"
-                                   TextWrapping="Wrap"
-                                   IsVisible="{Binding SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}"
-                                   AutomationProperties.Name="{Binding SaveError}"
-                                   AutomationProperties.LiveSetting="Assertive" />
-                    </StackPanel>
-                </ScrollViewer>
-                <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource FoliumSpacingSm}" Margin="0,8,0,16">
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="folium-card">
+                        <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
+                            <TextBlock Text="Shelves (optional)" Classes="folium-section" />
+                            <TextBlock Text="A book can be on more than one shelf." Classes="folium-caption folium-muted" TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{Binding ShelfState.MembershipChoices}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ShelfChoice">
+                                        <CheckBox IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                                  Command="{Binding $parent[views:MainView].DataContext.ShelfState.ToggleMembershipCommand}"
+                                                  CommandParameter="{Binding Id}"
+                                                  AutomationProperties.Name="{Binding Name}">
+                                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                        </CheckBox>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingSm}">
+                                <TextBox Text="{Binding ShelfState.ShelfNameInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         MaxLength="40"
+                                         PlaceholderText="New shelf name"
+                                         AutomationProperties.Name="New shelf name" />
+                                <Button Grid.Column="1" Content="New shelf" Command="{Binding ShelfState.CreateShelfCommand}" />
+                            </Grid>
+                            <TextBlock Text="{Binding ShelfState.ShelfNameError}"
+                                       Classes="folium-error"
+                                       TextWrapping="Wrap"
+                                       IsVisible="{Binding ShelfState.ShelfNameError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}"
+                                       AutomationProperties.LiveSetting="Assertive" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="folium-card" IsVisible="{Binding MetadataEditor, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
+                        <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
+                            <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                <TextBlock Text="Open Library details" Classes="folium-section" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding MetadataEditor.EditionKey}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                <TextBlock Text="Publisher" Classes="folium-eyebrow" />
+                                <TextBox Name="PublisherInput" Text="{Binding MetadataEditor.Publisher, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Publisher" />
+                            </StackPanel>
+                            <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                <TextBlock Text="Publication date" Classes="folium-eyebrow" />
+                                <TextBox Name="PublicationDateInput" Text="{Binding MetadataEditor.PublicationDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Publication date" />
+                            </StackPanel>
+                            <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                <TextBlock Text="ISBN" Classes="folium-eyebrow" />
+                                <TextBox Name="IsbnInput" Text="{Binding MetadataEditor.Isbn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="ISBN" />
+                            </StackPanel>
+                            <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                <TextBlock Text="Edition" Classes="folium-eyebrow" />
+                                <TextBox Name="EditionInput" Text="{Binding MetadataEditor.Edition, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Edition" />
+                            </StackPanel>
+                            <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                <TextBlock Text="Language" Classes="folium-eyebrow" />
+                                <TextBox Name="LanguageInput" Text="{Binding MetadataEditor.Language, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Language" />
+                            </StackPanel>
+                            <StackPanel Spacing="{StaticResource FoliumSpacingXs}">
+                                <TextBlock Text="Description" Classes="folium-eyebrow" />
+                                <TextBox Name="DescriptionInput"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         MinHeight="96"
+                                         MaxHeight="160"
+                                         Text="{Binding MetadataEditor.Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Description" />
+                            </StackPanel>
+                            <CheckBox Name="KeepCoverInput" IsChecked="{Binding MetadataEditor.KeepCover, Mode=TwoWay}" IsVisible="{Binding MetadataEditor.HasCover}">
+                                <TextBlock Text="I have permission to save this cover on my device" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock Text="Cover images can have separate copyright restrictions. Leave the box unchecked to save without a cover."
+                                       Classes="folium-caption folium-muted"
+                                       TextWrapping="Wrap"
+                                       IsVisible="{Binding MetadataEditor.HasCover}" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{Binding InputError}" Classes="folium-error" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding SaveError}"
+                               Classes="folium-error"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}"
+                               AutomationProperties.Name="{Binding SaveError}"
+                               AutomationProperties.LiveSetting="Assertive" />
+                </StackPanel>
+            </ScrollViewer>
+            <views:SystemBarFill Grid.Row="1" Classes="folium-nav-fill" VerticalAlignment="Bottom" />
+            <Border Grid.Row="1" Classes="folium-nav-bar" Padding="16,12,16,16">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource FoliumSpacingSm}">
                     <Button Content="Cancel"
                             Command="{Binding CancelCommand}"
                             HorizontalAlignment="Stretch" Classes="folium-text" />
@@ -156,8 +160,7 @@
                             Classes="folium-primary"
                             HorizontalAlignment="Stretch" />
                 </Grid>
-            </Grid>
-
+            </Border>
         </Grid>
 
         <views:MessageBar Grid.Row="1" IsVisible="{Binding HasLibrary}" VerticalAlignment="Bottom" Margin="16,0,16,16" />

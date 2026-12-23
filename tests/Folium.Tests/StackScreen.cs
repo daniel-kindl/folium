@@ -166,6 +166,7 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
         Assert.Empty(View.CutText());
         Assert.Empty(View.OverlappingText());
         Assert.Empty(OutsideTheScreen());
+        Assert.Empty(View.ExtraFilledButtons());
     }
 
     /// <summary>The texts that are partly left or right of the screen.</summary>

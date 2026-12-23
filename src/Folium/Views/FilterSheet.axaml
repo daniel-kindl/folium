@@ -52,7 +52,7 @@
                                 Command="{Binding FilterCommand}"
                                 CommandParameter="finished" />
                     </WrapPanel>
-                    <TextBlock Text="Shelf" Classes="folium-label" />
+                    <TextBlock Text="Shelf" Classes="folium-section" />
                     <StackPanel>
                         <views:ChoiceButton x:Name="AllShelvesFilter"
                                 ContentTemplate="{StaticResource FilterSegmentContent}"

@@ -31,6 +31,9 @@ public sealed class ThemeResourceTests
                     SolidColorBrush brush = Assert.IsType<SolidColorBrush>(value);
                     Assert.Equal(TokenColor(theme, role), brush.Color.ToString());
                 }
+
+                Assert.True(Application.Current!.Resources.TryGetResource("FoliumSheetShadow", variant, out object? shadow));
+                AssertBrushColor(TokenColor(theme, "surface"), new SolidColorBrush(Assert.IsType<BoxShadows>(shadow)[0].Color));
             }
         }, TestContext.Current.CancellationToken);
     }

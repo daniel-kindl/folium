@@ -77,7 +77,7 @@ public class MainActivity : AvaloniaMainActivity
     private void ApplyNavigationButtonColor()
     {
         const int LIGHT_BAR = (int)WindowInsetsControllerAppearance.LightNavigationBars;
-        bool isDark = (Resources?.Configuration?.UiMode & UiMode.NightMask) == UiMode.NightYes;
+        bool isDark = ((int?)Resources?.Configuration?.UiMode & (int)UiMode.NightMask) == (int)UiMode.NightYes;
         Window?.InsetsController?.SetSystemBarsAppearance(isDark ? 0 : LIGHT_BAR, LIGHT_BAR);
     }
 

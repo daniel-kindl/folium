@@ -17,10 +17,14 @@
         <ScrollViewer x:Name="RestoreScroll">
             <StackPanel Margin="16,8,16,16">
                 <TextBlock Text="{Binding Restore.Message}" TextWrapping="Wrap" />
-                <TextBlock Text="In the backup" Classes="folium-section" Margin="0,20,0,8" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
-                <TextBlock Text="{Binding Restore.CountText}" Classes="folium-display" TextWrapping="Wrap" />
-                <TextBlock Text="{Binding Restore.DetailText}" Classes="folium-muted" TextWrapping="Wrap" Margin="0,4,0,0" />
-                <TextBlock Text="{Binding Restore.FileName}" Classes="folium-muted" TextWrapping="Wrap" Margin="0,0,0,16" />
+                <TextBlock Text="In the backup" Classes="folium-group-name" AutomationProperties.HeadingLevel="2" />
+                <Border Classes="folium-card" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Restore.CountText}" Classes="folium-display" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Restore.DetailText}" Classes="folium-muted" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding Restore.FileName}" Classes="folium-muted" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
                 <ItemsControl x:Name="RestoreBooks" ItemsSource="{Binding Restore.Books}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -29,7 +33,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:BookRow">
-                            <views:BookSpine Book="{Binding}" MinHeight="50" HorizontalAlignment="Left">
+                            <views:BookSpine Book="{Binding}" MinHeight="50">
                                 <TextBlock Text="{Binding Title}" Foreground="{Binding $parent[views:BookSpine].Ink}" Classes="folium-label" TextWrapping="Wrap" VerticalAlignment="Center" Margin="14,8" />
                             </views:BookSpine>
                         </DataTemplate>

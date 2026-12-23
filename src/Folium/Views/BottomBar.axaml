@@ -13,7 +13,7 @@
     <Panel>
         <views:SystemBarFill Classes="folium-nav-fill" VerticalAlignment="Bottom" />
         <Border Classes="folium-nav-bar" Padding="8,6,8,8">
-            <UniformGrid Rows="1" AutomationProperties.Name="Main">
+            <UniformGrid Rows="1" ColumnSpacing="8" AutomationProperties.Name="Main">
                 <views:ChoiceButton
                         Command="{Binding SelectLibraryCommand}"
                         Classes="folium-tab"
@@ -27,7 +27,7 @@
                         <TextBlock Text="Library" Classes="folium-label-small folium-when-normal" HorizontalAlignment="Center" />
                     </StackPanel>
                 </views:ChoiceButton>
-                <Button x:Name="FindOrAddButton"
+                <views:ChoiceButton x:Name="FindOrAddButton"
                         Command="{Binding FindOrAddCommand}"
                         Classes="folium-tab"
                         AutomationProperties.Name="Find or add">
@@ -38,7 +38,7 @@
                         </Panel>
                         <TextBlock Text="Find or add" Classes="folium-label-small folium-when-normal" HorizontalAlignment="Center" />
                     </StackPanel>
-                </Button>
+                </views:ChoiceButton>
                 <views:ChoiceButton
                         Command="{Binding ShowStatsCommand}"
                         Classes="folium-tab"

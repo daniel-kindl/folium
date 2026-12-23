@@ -66,6 +66,9 @@ public sealed record BookDetails(BookRow Row)
     /// <summary>Where the details come from.</summary>
     public string SourceText { get; private init; } = "";
 
+    /// <summary>True for a book with a description, an edition or an ISBN.</summary>
+    public bool HasAbout => Description.Length + EditionText.Length + IsbnText.Length > 0;
+
     /// <summary>True for a book that has a start date to show.</summary>
     public bool HasDates => !Row.IsToRead;
 

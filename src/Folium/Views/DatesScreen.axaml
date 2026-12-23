@@ -10,7 +10,7 @@
             <ItemsControl x:Name="DateRows" ItemsSource="{Binding Rows}" Margin="16,8,16,16">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:FinishDateRow">
-                        <Border BorderBrush="{DynamicResource FoliumDividerBrush}" BorderThickness="0,0,0,1" Padding="0,12">
+                        <Border Classes="folium-card" Margin="0,0,0,12">
                             <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
                                 <TextBlock Text="{Binding Title}" Classes="folium-label" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
                                 <TextBlock Text="{Binding Author}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />

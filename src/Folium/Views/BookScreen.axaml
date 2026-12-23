@@ -87,7 +87,7 @@
                             <TextBlock Text="Start reading" Classes="folium-label" TextWrapping="Wrap" VerticalAlignment="Center" />
                         </DockPanel>
                 </Button>
-                <Border Classes="folium-card" IsVisible="{Binding SelectedBook.Row.IsReading}">
+                <Border Classes="folium-card" Padding="16,16,16,8" IsVisible="{Binding SelectedBook.Row.IsReading}">
                     <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
                         <WrapPanel ItemSpacing="{StaticResource FoliumSpacingMd}">
                             <TextBlock Text="{Binding SelectedBook.Row.PercentText}" Classes="folium-display" />
@@ -148,16 +148,16 @@
                         </Button>
                     </StackPanel>
                 </Border>
-                <Border Classes="folium-card" Margin="0,8,0,0">
+                <Border Classes="folium-card" Margin="0,8,0,0" IsVisible="{Binding SelectedBook.HasAbout}">
                     <StackPanel Spacing="{StaticResource FoliumSpacingMd}">
                         <TextBlock Text="{Binding SelectedBook.Description}" TextWrapping="Wrap" IsVisible="{Binding SelectedBook.Description, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
                         <StackPanel>
                             <TextBlock Text="{Binding SelectedBook.EditionText}" Classes="folium-caption folium-muted" TextWrapping="Wrap" IsVisible="{Binding SelectedBook.EditionText, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
                             <TextBlock Text="{Binding SelectedBook.IsbnText}" Classes="folium-caption folium-muted" TextWrapping="Wrap" IsVisible="{Binding SelectedBook.IsbnText, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
-                            <TextBlock Text="{Binding SelectedBook.SourceText}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
+                <TextBlock Text="{Binding SelectedBook.SourceText}" Classes="folium-caption folium-muted" TextWrapping="Wrap" Margin="4,8,4,0" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>
