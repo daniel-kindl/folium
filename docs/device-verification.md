@@ -23,12 +23,13 @@ python3 tools/android/verify.py --serial SERIAL
 | Flow | What it proves | Time on a Galaxy A14 |
 | --- | --- | --- |
 | `add` | Find a book, add it with its cover, start it, update the page | 65 s |
+| `no_cover` | Back from the form, change the publisher, add a book without its cover, edit it offline | 1 min |
 | `finish` | Finish with a date, refuse a date before the start, stats, goal | 1 min |
 | `offline` | Library and saved search without a connection, then Try again | 30 s |
 | `settings` | The cover setting stays after a restart | 35 s |
 | `backup` | Export and restore through the Android document picker | 1 min |
 | `by_hand` | Add by hand, edit, discard a draft | 80 s |
-| `delete` | Keep book, Back, Delete book. Fails since it was added on 2026-12-23: Delete book in the menu opens no question | 50 s |
+| `delete` | Keep book, Back, Delete book | 50 s |
 | `editions` | More results, more editions, an edition without an author | 2 min 15 s |
 | `damaged_cover` | A cover that is not a picture | 45 s |
 | `lifecycle` | Resume from the Home screen, landscape, portrait | 35 s |

@@ -15,11 +15,6 @@ internal sealed class VerificationHttpHandler() : HttpMessageHandler
             throw new HttpRequestException("The verification provider is offline.");
         }
 
-        if (string.Equals(mode.Trim(), "slow", StringComparison.Ordinal))
-        {
-            await Task.Delay(TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
-        }
-
         string path = request.RequestUri!.AbsolutePath;
         if (string.Equals(path, "/repos/daniel-kindl/folium/releases/latest", StringComparison.Ordinal))
         {

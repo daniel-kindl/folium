@@ -17,11 +17,19 @@ internal static class ScreenReport
         {
             test();
         }
-        catch
+        catch when (Write(root, output))
         {
-            output?.WriteLine(Describe(root));
             throw;
         }
+    }
+
+    /// <summary>Writes the report. It runs in an exception filter, so an error in it does not hide the failure of the test.</summary>
+    /// <param name="root">The view to describe.</param>
+    /// <param name="output">The output of the test.</param>
+    private static bool Write(Control root, ITestOutputHelper? output)
+    {
+        output?.WriteLine(Describe(root));
+        return false;
     }
 
     /// <summary>The visible text and the names of the visible buttons.</summary>

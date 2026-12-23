@@ -97,7 +97,10 @@ class Phone:
         text = self.adb('exec-out', 'uiautomator dump /dev/tty 2>&1', check=False)
         end = text.rfind('</hierarchy>')
         if end >= 0:
-            return ET.fromstring(text[text.index('<?xml'):end + len('</hierarchy>')])
+            try:
+                return ET.fromstring(text[text.index('<?xml'):end + len('</hierarchy>')])
+            except (ET.ParseError, ValueError):
+                return None
         if 'Killed' in text and 'already registered' in self.shell('logcat', '-d', '-t', '300', 'AndroidRuntime:E', '*:S'):
             holders = re.findall(r'ActiveInstrumentation\{\S+ \{([^/}]+)', self.shell('dumpsys', 'activity', 'processes'))
             raise PhoneNotReady('Another UI automation client holds the phone: '
@@ -151,6 +154,15 @@ class Phone:
             self.require_alive()
             if time.monotonic() > end:
                 raise CheckFailed(f'The screen does not show {name!r} ({kind or "any control"}) after {timeout} s.')
+
+    def wait_without(self, name, beside, timeout=20):
+        """Waits for a screen that shows one control. The same screen must not show the other one."""
+        end = time.monotonic() + timeout
+        while not self.match(tree := self.dump(), beside):
+            self.require_alive()
+            if time.monotonic() > end:
+                raise CheckFailed(f'The screen does not show {beside!r} after {timeout} s.')
+        expect(len(self.match(tree, name)), 0, f'Controls with the name {name!r}')
 
     def reach(self, name, kind=None, patience=6):
         """Waits until the middle of a control is on the screen. Then scrolls down and up to find it."""
@@ -231,23 +243,28 @@ class Phone:
     def documents(self, name):
         return self.shell('find', '/sdcard/', '-name', name, '-not', '-path', '*/Android/*', check=False).splitlines()
 
-    def look(self, theme, text_scale):
-        """Sets the theme and the text size of the phone. Returns a function that restores both."""
+    def remember_look(self):
+        """Returns a function that restores the theme and the text size of the phone."""
         night = self.shell('cmd', 'uimode', 'night').split()[-1]
         scale = self.shell('settings', 'get', 'system', 'font_scale')
 
         def restore():
-            self.shell('cmd', 'uimode', 'night', night)
-            if scale == 'null':
-                self.shell('settings', 'delete', 'system', 'font_scale')
-            else:
-                self.shell('settings', 'put', 'system', 'font_scale', scale)
+            try:
+                self.shell('cmd', 'uimode', 'night', night)
+            finally:
+                if scale == 'null':
+                    self.shell('settings', 'delete', 'system', 'font_scale')
+                else:
+                    self.shell('settings', 'put', 'system', 'font_scale', scale)
 
+        return restore
+
+    def look(self, theme, text_scale):
+        """Sets the theme and the text size of the phone."""
         if theme:
             self.shell('cmd', 'uimode', 'night', 'yes' if theme == 'dark' else 'no')
         if text_scale:
             self.shell('settings', 'put', 'system', 'font_scale', str(text_scale))
-        return restore
 
     # App data
 
@@ -404,6 +421,39 @@ def add(phone):
     phone.wait('25%')
     phone.expect_book('Dune', progress=103)
     phone.done('Update the page')
+
+
+def no_cover(phone):
+    """Go back from the form, change the publisher, add a book without its cover, edit it offline."""
+    phone.start()
+    phone.tap(ui.FIND_OR_ADD)
+    phone.type(ui.FIND_FIELD, 'dune', enter=True)
+    phone.tap('Dune, Frank Herbert*')
+    phone.wait(ui.EDITION)
+    phone.back()
+    phone.wait(ui.ONLINE_RESULTS)
+    expect(phone.has(Path(LIBRARY).name), False, 'A saved library after Back')
+    phone.done('Go back from the form to the results')
+    phone.tap('Dune, Frank Herbert*')
+    phone.tap(ui.EDIT_DETAILS)
+    phone.type(ui.PUBLISHER, 'Device publisher')
+    phone.tap(ui.ADD)
+    phone.tap(ui.KEEP_NO_COVERS)
+    phone.wait_saved('Dune')
+    book = phone.expect_book('Dune', coverFile=None)
+    expect(book['metadata']['publisher'], 'Device publisher', 'The saved publisher')
+    phone.done('Change the publisher and add the book without its cover')
+
+    phone.provider('offline')
+    phone.start()
+    phone.tap('Dune, Frank Herbert, To read')
+    phone.wait_without(ui.SAVED_COVER, beside=ui.START_READING)
+    phone.tap(ui.EDIT_BOOK)
+    phone.type(ui.AUTHOR, 'Offline author')
+    phone.tap(ui.SAVE_BOOK)
+    phone.wait(ui.START_READING)
+    phone.expect_book('Dune', author='Offline author', readingStatus='to-read', pageCount=412, coverFile=None)
+    phone.done('Edit the book offline')
 
 
 def finish(phone):
@@ -653,6 +703,7 @@ def storage(phone):
     saved = phone.expect_book('Storage fixture', readingStatus='reading', id=book['id'])
     expect(saved['metadata'].get('cover') or '', '', 'The cover bytes in the library file')
     expect(phone.saved_cover(saved), COVER, 'The saved cover')
+    expect(phone.library()['version'], 4, 'The version of the upgraded library')
     expect(phone.read(LIBRARY + '.v1.bak').decode(), legacy, 'The rollback copy')
     phone.done('Upgrade a version 1 library and keep the old file')
 
@@ -706,7 +757,7 @@ def start(phone):
     phone.done('Open the app with sample books')
 
 
-FLOWS = {flow.__name__: flow for flow in (add, finish, offline, settings, backup, by_hand, delete, editions, damaged_cover, lifecycle, storage)}
+FLOWS = {flow.__name__: flow for flow in (add, no_cover, finish, offline, settings, backup, by_hand, delete, editions, damaged_cover, lifecycle, storage)}
 
 
 def package_of(apk):
@@ -765,11 +816,14 @@ def main():
                       if name != 'flow' and value not in (None, APK)]
     failed = []
     restore = None
+    # A time limit of the caller ends the script with SIGTERM. The phone must get its settings back.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
     try:
         require_verification_apk(args.apk)
         phone.require_ready()
         phone.adb('install', '-r', str(args.apk))
-        restore = phone.look(args.theme, args.text_scale)
+        restore = phone.remember_look()
+        phone.look(args.theme, args.text_scale)
         for name, flow in flows.items():
             try:
                 run(phone, name, flow)
@@ -780,12 +834,16 @@ def main():
                 phone.report_failure(name, error, ' '.join(['python3 tools/android/verify.py', *settings_given, '--flow', name]))
     except (RuntimeError, subprocess.SubprocessError) as error:
         print(f'NOT RUN: {error}', file=sys.stderr)
-        return NOT_RUN
+        if failed:
+            print(f'Failed before that: {", ".join(failed)}', file=sys.stderr)
+        return 1 if failed else NOT_RUN
     finally:
         if restore:
-            restore()
-            if 'start' not in flows:
-                phone.adb('uninstall', PACKAGE, check=False)
+            try:
+                restore()
+            finally:
+                if 'start' not in flows:
+                    phone.adb('uninstall', PACKAGE, check=False)
     if phone.unnamed:
         print(f'NOTE: Android gives no accessible name for these fields, found by the text before them: {", ".join(sorted(phone.unnamed))}')
     print(f'{len(flows) - len(failed)} of {len(flows)} flows passed.' + (f' Failed: {", ".join(failed)}' if failed else ''))

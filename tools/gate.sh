@@ -21,7 +21,7 @@ step() {
     echo "FAIL: $name, exit code $status"
     # The test runner prints each failure before its summary. Other tools print the errors last.
     grep -E -A 14 '^failed ' "$logs/$name.log" | head -n 80 || tail -n 30 "$logs/$name.log"
-    echo "Reproduce: $*"
+    echo "Reproduce: ${*@Q}"
     echo "Full output: $logs/$name.log"
     exit 1
 }
