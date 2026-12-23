@@ -4,6 +4,9 @@ Run `dotnet run --project tools/StorageBenchmark -c Release` from the repository
 The command uses a temporary directory and removes it after the run.
 It does not open the user's library or make network requests.
 
+This page records the change from storage version 1 to version 2. See [Storage and compatibility](../../README.md#storage-and-compatibility)
+for the current versions and rollback files.
+
 ## Baseline
 
 The baseline uses the version 1 FileBookStore from commit 728a87b.
@@ -53,6 +56,7 @@ The implementation must document its recovery retention and rollback procedure.
 
 The portable backup remains version 1 with embedded covers and a 32 MiB limit.
 Large benchmark fixtures can exceed that limit. They do not imply larger backup support.
+
 ## Version 2 results
 
 See [the version 2 CSV](cover-storage-after.csv).

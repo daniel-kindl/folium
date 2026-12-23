@@ -32,6 +32,7 @@ Download the [latest GitHub release](https://github.com/daniel-kindl/folium/rele
 | Add a book | Add a suggested edition, choose another edition, or enter a book by hand. |
 | Covers | See covers while you search. Folium asks one time whether to keep the covers of the books you add. |
 | Backup | Export and restore a personal library backup on the device. Folium does not upload the backup. |
+| Updates | See when a new version is on GitHub, then download and install it in the app. |
 | Appearance | Light and dark themes, bundled Atkinson Hyperlegible Next, Bricolage Grotesque and Noto Sans fonts, Lucide icons, and system text scaling on Android. |
 
 ---
@@ -59,7 +60,7 @@ A book has a title, an author, and a reading status. Folium stores the personal 
 
 A shelf is a named group of books. A shelf can be empty, and a book can be on more than one shelf. Add, rename, or delete a shelf in **Shelves**, which opens from Settings and from the filter sheet. Assign shelves when you add or edit a book, or from its details. Deleting a shelf keeps its books and removes that shelf from them.
 
-The Library shows each book as a spine. The book you started last is on a large card at the top, with its progress and a button to update it. Your other current books are in a list below it. Select the status icon on a spine to change its status. When you finish a book, Folium asks for the finish date, which can be a day, a year, or unknown. When a status change removes a date or progress, **Undo** restores it until you leave the screen or change the library again. A book page shows the page count and both dates, and you can change each one there.
+The Library shows each book as a spine. The book you started last is on a large card at the top, with its progress and a button to update it. Your other current books are in a list below it. Select the status icon on a spine to change its status. When you finish a book, Folium asks for the finish date, which can be a day, a year, or unknown. When a status change removes a date or progress, **Undo** restores it until you dismiss it, leave the screen or change the library again. A book page shows the page count and both dates, and you can change each one there.
 
 **Stats** shows one calendar year: the current year, or another year with a finished book or a goal. A book counts in the year of its finish date. The chart shows the books with a full date by month. A line names the books with only a year. Folium uses the date of the phone.
 
@@ -95,6 +96,8 @@ search, the waiting covers are canceled. A cover that is missing or does not loa
 ### Updates
 
 Folium checks GitHub for stable releases once per day by default. Turn off update checks in Settings. Folium uses HTTPS for update checks and APK downloads. It sends no account details or device identifiers. Folium does not use update telemetry. When update checks are off, Folium makes no request unless you choose **Check now**. **Check now** also says when Folium is up to date, when you skipped the newest version, and when the check fails.
+
+When a newer version exists, Folium shows an offer with the release notes. **Update** downloads the APK and starts the installation. The first time, Android asks you to allow Folium to install apps. **Later** closes the offer until a later check. **Skip this version** hides that version. Before the installation, Folium checks that the APK is a newer Folium with the signature of the installed app. If an update fails, choose **Retry** or **Open release page**.
 
 ### Add a book
 
@@ -221,8 +224,8 @@ Store the file in a place that stays private.
 
 ### Prerequisites
 
-- [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0), as specified by `global.json`.
-- Android SDK and a supported JDK. Install Android Studio and its SDK components, or follow the [.NET for Android setup instructions](https://learn.microsoft.com/dotnet/android/getting-started/installation/). The Android SDK command-line tools and `adb` should be available on your path. Set `ANDROID_HOME` and `JAVA_HOME` if the tooling cannot locate them.
+- [.NET SDK 11](https://dotnet.microsoft.com/download/dotnet/11.0), in the exact version of `global.json`.
+- Android SDK and a supported JDK. CI uses JDK 21. Install Android Studio and its SDK components, or follow the [.NET for Android setup instructions](https://learn.microsoft.com/dotnet/android/getting-started/installation/). The Android SDK command-line tools and `adb` should be available on your path. Set `ANDROID_HOME` and `JAVA_HOME` if the tooling cannot locate them.
 - An Android 12 (API 31) or later emulator or device with USB debugging enabled for deployment.
 
 From the repository root, install the required .NET workload and restore dependencies:
@@ -240,7 +243,7 @@ dotnet build Folium.slnx --configuration Release --no-restore
 dotnet test Folium.slnx --configuration Release --no-build --no-restore
 ```
 
-The solution build includes the Android application. CI also checks the complete dependency graph for high and critical NuGet advisories.
+The solution build includes the Android application. `tools/gate.sh` runs these checks and the others that CI needs, except mutation testing. They include a check of all NuGet dependencies for high and critical advisories. See [docs/quality-gates.md](docs/quality-gates.md).
 
 ### Deploy to Android
 
@@ -250,19 +253,21 @@ Start an emulator, or connect a device and authorize USB debugging. Confirm that
 dotnet run --project src/Folium.Android
 ```
 
-The development build uses a debug signing key. See [Avalonia Android deployment](https://docs.avaloniaui.net/docs/deployment/android) for device setup. See [docs/releasing.md](docs/releasing.md) for release signing, version numbers, and GitHub releases. See [docs/device-verification.md](docs/device-verification.md) for the early physical device check and the commands to repeat it.
+The development build uses a debug signing key. See [Avalonia Android deployment](https://docs.avaloniaui.net/docs/deployment/android) for device setup. See [docs/releasing.md](docs/releasing.md) for release signing, version numbers, and GitHub releases. See [docs/device-verification.md](docs/device-verification.md) for the automated check of the app on a phone.
 
 ### Structure
 
 - `src/Folium`: shared Avalonia UI, book rules, and the private library file.
 - `src/Folium.Android`: Android application host.
 - `tests/Folium.Tests`: automated tests.
+- `tools`: the merge checks, the phone check, and the release tools.
+- `docs`: the specification, the design tokens, and the guides for quality gates and releases.
 
 ---
 
 ## Contributing
 
-See [AGENTS.md](AGENTS.md) for development instructions. Use [Conventional Commits and short-lived branches](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/version-control/index.md). Versions follow [Semantic Versioning](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/versioning/index.md). Changes require independent pull-request review.
+See [AGENTS.md](AGENTS.md) for development instructions. Use [Conventional Commits and short-lived branches](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/version-control/index.md). Versions follow [Semantic Versioning](https://raw.githubusercontent.com/daniel-kindl/dkstack/v1/versioning/index.md). A change in behavior requires an independent pull-request review.
 
 ---
 

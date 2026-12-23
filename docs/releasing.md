@@ -15,7 +15,7 @@ Minor and patch must be below 100. Major must be at most 209999, so the version 
 Daniel starts the `Release` workflow on `main` and does nothing else to the repository. Only Daniel starts a release, and only from `main`. A tag push does not start a release.
 
 1. On `main`, start the `Release` workflow. Leave the `bump` input at `auto`, or set it to `patch`, `minor`, or `major` to override the computed bump.
-2. The `prepare` job checks that the run is on `main`. It finds the latest `vX.Y.Z` tag, reads the commits on `main` since that tag, and fails if there are no such commits. It works out the next version, writes `FoliumVersion` and a new `## X.Y.Z` CHANGELOG section, and leaves `## Unreleased` empty. It then runs the same restore, format, build, and test commands as CI, and checks that the version code is higher than earlier release tags.
+2. The `prepare` job checks that the run is on `main`. It finds the latest `vX.Y.Z` tag, reads the commits on `main` since that tag, and fails if there are no such commits. It works out the next version, writes `FoliumVersion` and a new `## X.Y.Z` CHANGELOG section, and leaves `## Unreleased` empty. It then runs the restore, format, build, and test commands. It does not run the design, coverage threshold, mutation, or CRAP checks of CI. It also checks that the version code is higher than earlier release tags.
 3. Approve the deployment to the `release` environment. The `sign` job builds the signed APK from the same prepared tree.
 4. Only after signing succeeds, the `release` job pushes one commit `chore(release): X.Y.Z` to `main`, tags that exact commit `vX.Y.Z`, and creates a normal GitHub release (not a draft and not a prerelease). The release has exactly one asset named `folium-X.Y.Z.apk`. The notes come from the new CHANGELOG section.
 5. Check the asset on a device before you tell users to install it.
@@ -38,7 +38,7 @@ gh release create vX.Y.Z \
 
 `--verify-tag` requires the tag to exist already.
 
-A push made with `GITHUB_TOKEN` does not start CI, so the `chore(release): X.Y.Z` commit on `main` gets no CI run of its own. The same tree was already built and tested in the `prepare` job. If `main` moves during the run, the workflow fails and it does not force-push.
+A push made with `GITHUB_TOKEN` does not start CI, so the `chore(release): X.Y.Z` commit on `main` gets no CI run of its own. The `prepare` job already built and tested the same tree. If `main` moves during the run, the workflow fails and it does not force-push.
 
 The APK is built from the same files that the release commit contains.
 
@@ -82,7 +82,7 @@ The four signing secrets stay on that environment, not as repository secrets:
 
 The `sign` job still waits for Daniel's approval of the `release` environment. That gate protects the signing key. Removing the required reviewer is a settings change only Daniel makes.
 
-`main` is not protected today, so `GITHUB_TOKEN` can push the release commit and the tag. A push by `GITHUB_TOKEN` does not start CI. That is fine, because the same restore, format, build, and test gates already ran inside the release. If `main` later gets a ruleset or branch protection, Daniel must allow the `Release` workflow to push to `main` and to create tags. Agents must not create or change that setting.
+`main` is not protected today, so `GITHUB_TOKEN` can push the release commit and the tag. A push by `GITHUB_TOKEN` does not start CI. That is fine, because the restore, format, build, and test commands already ran inside the release. If `main` later gets a ruleset or branch protection, Daniel must allow the `Release` workflow to push to `main` and to create tags. Agents must not create or change that setting.
 
 Keep a private backup of the keystore and the passwords. The workflow decodes the keystore to a temporary file, signs the APK, and deletes the file. Secret values must not appear in logs. The key alias is passed as the signing property value. The key and store passwords are passed with the `env:` prefix, which the .NET Android documentation allows only for those two password properties.
 

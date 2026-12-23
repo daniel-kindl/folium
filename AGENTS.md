@@ -6,7 +6,7 @@ the installed dkstack skills. This file holds only what is true of Folium.
 ## Project facts
 
 - Folium is an offline-first Android book library in .NET 11 and Avalonia. The [README](README.md) describes its behavior and [CONTEXT.md](CONTEXT.md) its terms.
-- Current specification: [Stack redesign](docs/specs/stack-redesign.md). Its [screens](docs/specs/stack-redesign/screens.html) are the approved design.
+- Current specification: [Stack redesign](docs/specs/stack-redesign.md). Its [screens](docs/specs/stack-redesign/screens.html) are the approved design of version 1.0. Where they differ from the specification, such as in the spine widths, the reading card and the bottom bar, the specification applies.
 - Design tokens: [docs/design/tokens.json](docs/design/tokens.json), described in [docs/design/README.md](docs/design/README.md).
 - `src/Folium` has no Android type. Android code is in `src/Folium.Android`.
 - The SDK and the workload set are pinned in [global.json](global.json) with no roll-forward.

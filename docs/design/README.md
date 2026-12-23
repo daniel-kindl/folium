@@ -36,13 +36,14 @@ All colors are opaque sRGB `#RRGGBB` values.
 
 Use text or a symbol with feedback colors. Secondary, accent, and feedback
 colors do not define filled controls. The contrast checker checks text roles
-against all three neutral surfaces, `onPrimary` against `primary`, and borders.
+and borders against all three neutral surfaces. It also checks `onPrimary` on
+`primary`, text on `selectedContainer` and `inverseSurface`, and the ink of each spine.
 It does not prove rendered contrast or accessibility for complete controls.
 
 ## Typography and dimensions
 
 `typography.styles` defines font size, line height, and weight for caption,
-body, label, section, title, and display. The display style is for one large
+body, label, small label, section, title, and display. The display style is for one large
 figure on a screen, such as the progress of a book. Noto Sans is the fallback family.
 See [bundled design assets](assets.md) for the font versions and licenses.
 
@@ -55,7 +56,7 @@ gutters, minimum touch bounds, and minimum separation between interactive items.
 The wide-layout breakpoint remains unspecified. Check physical touch sizes on Android.
 
 `radius.control` applies to fields and buttons. `radius.group` applies to grouped
-surfaces and to the Add book button. `radius.cover` applies to cover frames.
+surfaces. `radius.cover` applies to cover frames.
 `border.focusWidth` defines the two-unit focus ring. `border.focusGap` defines
 the two-unit gap between the control and that ring.
 
@@ -93,7 +94,7 @@ the screens and the behavior at large text. It replaces the Open Leaf direction.
 See [bundled design assets](assets.md) for font and icon licenses, versions, hashes
 and regeneration steps.
 
-Use a `Folium` prefix for future resource keys, such as `FoliumPrimaryBrush`,
+Use a `Folium` prefix for resource keys, such as `FoliumPrimaryBrush`,
 `FoliumSpacingLg`, and `FoliumBodyFontSize`. Keep color values in the token file
 and check generated resources against it if generation is introduced.
 Do not add a theme service or a runtime JSON loader for these tokens.
@@ -108,6 +109,7 @@ Run these commands from the repository root:
 
 ```sh
 python3 -m unittest discover -s docs/design -p 'test_*.py'
+python3 tools/design/build_lucide.py --check
 python3 docs/research/check_contrast.py
 ```
 

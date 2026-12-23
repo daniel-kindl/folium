@@ -1,9 +1,9 @@
 # Visual quality gates
 
-This document defines verification for the approved Folium visual direction in
-[visual-identity.md](visual-identity.md). Issue #10 and PR #12 cover research and
-decision-making, not implementation. Do not report a gate as passed until the
-corresponding UI/assets exist and have been tested.
+This document defines verification for the look of Folium. The
+[Stack specification](../specs/stack-redesign.md) sets the approved direction.
+The gates come from the earlier research in [visual-identity.md](visual-identity.md).
+Do not report a gate as passed until it has been tested.
 
 ## Active now: required CI
 
@@ -20,12 +20,22 @@ corresponding UI/assets exist and have been tested.
 - Existing CI continues to restore, audit, format, build, and test the app.
 
 These checks do **not** prove rendered contrast, screen-reader accessibility,
-or that the app currently uses the proposed tokens.
+or how a screen looks. `ThemeResourceTests` checks that the app uses the tokens.
 
 ## Required with the theme implementation
 
-Implement these as failing automated tests or checks alongside the first
-production theme/assets PR, not as a speculative validator over unstyled AXAML:
+The theme is in the app. The tests in `tests/Folium.Tests` cover these gates in part:
+
+| Gate | Covered | Not covered |
+| --- | --- | --- |
+| 1. Semantic resources | `ThemeResourceTests`: token values in both themes, no color literal in four views | Color literals in the other views |
+| 2. Controls and interaction | The screen tests and `ScreenReaderTests`: navigation, focus, roles and names | A check of every control in both themes |
+| 3. Accessibility contrast | Token pairs, and the line around a book in the stats chart | The effective colors of every control state |
+| 4. Fonts and icons | `DesignAssetTests`: hashes, licenses, Czech glyphs, font fallback | APK size |
+| 5. Layout | The screen tests: 360 units wide, text at 100%, 150% and 200%, touch targets, and the library actions in landscape | The other screens in landscape. The `lifecycle` flow of the [device check](../device-verification.md) rotates the phone |
+| 6. Visual regressions | Nothing | Golden screenshots |
+
+The full requirements:
 
 1. **Semantic resources.** Resolve every required light/dark theme resource;
    assert expected semantic brush values. Require `DynamicResource` for
@@ -70,6 +80,5 @@ cover rendering, performance while scrolling, and APK-size change. Validate
 color contrast where Android rendering differs from headless screenshots.
 
 These manual gates are blocking for the first visual-system implementation
-release, not for this research-only PR. Each gate needs an owner, recorded
-result and a link to evidence; failures become issues rather than unverified
+release. Each gate needs an owner, recorded result and a link to evidence; failures become issues rather than unverified
 claims.

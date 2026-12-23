@@ -46,17 +46,17 @@ explain why the mutation is equivalent. Do not bypass the gate.
 
 ## CRAP
 
-Run it on this machine with `tools/crap.sh`. The script pins the commit of the tool. The `crap` CI job runs the same script.
+Run it on this machine with `tools/crap.sh`. The `crap` CI job runs the same script.
 
-The `crap` CI job checks out a pinned commit of
+The script checks out a pinned commit of
 [microsoft/crap4csharp](https://github.com/microsoft/crap4csharp).
-The job passes each `.cs` file under `src/Folium` to the tool.
-A directory argument reads `<directory>/src`. Folium has no such folder. An empty file list exits 0.
+It passes each `.cs` file under `src/Folium` to the tool.
+A directory argument reads `<directory>/src`. Folium has no such folder. The script fails when it finds no file.
 The tool's method CRAP threshold is 8. Exit code 2 means a method exceeds that threshold.
 The tool collects coverage with `dotnet test --collect`.
 That command targets the VSTest collector. Folium runs tests on the Microsoft Testing Platform.
-The CRAP job places `tools/crap-coverage-dotnet` first on `PATH` under the name `dotnet`.
-That command runs Coverlet and copies the report to `coverage.cobertura.xml`.
+The script places `tools/crap-coverage-dotnet` first on `PATH` under the name `dotnet`.
+That wrapper runs Coverlet and copies the report to `coverage.cobertura.xml`.
 The tool reads only that file name.
 
 The CRAP tool excludes constructors and reports unmeasured members separately.
