@@ -2,15 +2,15 @@
 
 - Related area/domain: whole app UI, search, library storage, backup
 - Complexity: High (new look on every screen and a new storage version)
-- Specification version: 1.0
+- Specification version: 1.1
 - Status: APPROVED
 - Author: Claude (Opus 5.6) for Daniel Kindl
-- Revision date: 2026-12-22
-- Approval reference: Daniel Kindl, 2026-12-22, in the design conversation, for commit 806ae8c
+- Revision date: 2026-12-23
+- Approval reference: Daniel Kindl, 2026-12-22, in the design conversation, for commit 806ae8c. The R-020 change in 1.1: Daniel Kindl, 2026-12-23
 - Independent review: Antigravity (Gemini 4 Neon) on 0.2, commit 50e3584: READY FOR OWNER APPROVAL
-- Approved snapshot: 806ae8c. This version differs only in the approval metadata
+- Approved snapshot: 806ae8c. This version differs in the approval metadata and R-020
 - Supersedes: none. When approved, it replaces the Open Leaf visual decisions in `docs/design/README.md`.
-- Revision reason: fixes from the independent review of 0.1
+- Revision reason: the owner asked for a search by words from the title and the author together
 
 ## 1. Problem statement
 
@@ -98,7 +98,7 @@ counts and dates in the screens are samples.
 
 ### Search and add
 
-- R-020: Typing in "Find or add" searches all saved books by title and author with the current folding rules, without a network request. It ignores the status and shelf filter of the library screen. This drops one 0.3.0 function: text search inside a status or shelf filter. AC-020: a fake client records zero requests while the person types, and a match outside the active filter shows. Trace: R-020 -> AC-020 -> view model tests.
+- R-020: Typing in "Find or add" searches all saved books by title and author with the current folding rules, without a network request. Each word of the text must be in the title or the author. It ignores the status and shelf filter of the library screen. This drops one 0.3.0 function: text search inside a status or shelf filter. AC-020: a fake client records zero requests while the person types, and a match outside the active filter shows. "piranesi clarke" finds Piranesi by Susanna Clarke, and "piranesi le guin" does not. Trace: R-020 -> AC-020 -> view model and query tests.
 - R-021: An Open Library request starts only when the person submits the field or chooses the search action. It is `search.json` with the text in `q` and the phone's language in `lang`. An ISBN uses the same request. AC-021: tests check one request for each submit, and the encoded text and language. Trace: R-021 -> AC-021 -> client tests.
 - R-022: Each result shows title, author, year, language when known, and the suggested edition's cover. Show more adds the next page under the current results. AC-022: tests parse a stored response with and without a suggested edition, cover and author. Trace: R-022 -> AC-022 -> parser tests.
 - R-023: Covers load for visible results only, after the results. A request that the person starts goes before waiting covers. Leaving the search cancels waiting covers. A missing or failed cover shows the placeholder and no error. AC-023: tests with a fake clock and client check the order, the cancel and the one request per second limit. Trace: R-023 -> AC-023 -> client tests.
@@ -227,3 +227,4 @@ Limits: a small sample on one day. The response shape is not a documented promis
 | 0.1 | DRAFT | Claude, 2026-12-22 | First draft | none | none | none |
 | 0.2 | REVIEWED - AWAITING OWNER APPROVAL | Claude, 2026-12-22 | R-003, R-004, R-012, R-020, R-021, R-024, R-027, R-033 to R-037, R-040, R-042, R-050, R-053, R-054 | none | Antigravity on 0.1 (3e3a721): REQUEST CHANGES. On 0.2 (50e3584): READY FOR OWNER APPROVAL. After it, only list layout and status text changed | none |
 | 1.0 | APPROVED | Claude, 2026-12-22 | Approval metadata only | 806ae8c | Antigravity on 0.2 (50e3584): READY FOR OWNER APPROVAL | Daniel Kindl, 2026-12-22 |
+| 1.1 | APPROVED | Claude, 2026-12-23 | R-020, AC-020: each word matches the title or the author | none | with the pull request | Daniel Kindl, 2026-12-23 |
