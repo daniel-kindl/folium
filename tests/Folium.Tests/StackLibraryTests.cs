@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using Folium.Books;
@@ -11,7 +12,6 @@ public sealed class StackLibraryTests
 {
     private const string LONG_SHELF = "Books about the sea and everything in it";
     private static readonly string[] MarkedTabs = ["Library", "Stats"];
-    private static readonly string[] AllTabs = ["Library", "Find or add", "Stats"];
     private static readonly string[] Tabs = ["Library", "Find or add", "Stats"];
     private static readonly Book Dune = new(Guid.NewGuid(), "Dune", "Frank Herbert", ReadingStatus.Reading) { PageCount = 600, Progress = 150 };
     private static readonly Book Emma = new(Guid.NewGuid(), "Emma", "Jane Austen", ReadingStatus.Finished) { PageCount = 450 };
@@ -242,7 +242,7 @@ public sealed class StackLibraryTests
     {
         await StackScreen.ShowAsync(screen =>
         {
-            double[] widths = [.. AllTabs.Select(tab => screen.View.VisibleButton(tab).Bounds.Width)];
+            double[] widths = [.. Tabs.Select(tab => screen.View.VisibleButton(tab).Bounds.Width)];
 
             Assert.All(widths, width => Assert.Equal(widths[0], width, tolerance: 1));
             Assert.True(widths.Sum() > 0.9 * screen.View.Bounds.Width);
