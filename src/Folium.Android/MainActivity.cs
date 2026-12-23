@@ -1,8 +1,12 @@
 using Android.Content.PM;
 using Android.Content.Res;
+using Android.Graphics;
 using Android.Views;
 using AndroidX.Activity;
+using Avalonia;
 using Avalonia.Android;
+using Avalonia.Controls;
+using Avalonia.Styling;
 
 namespace Folium.Android;
 
@@ -20,8 +24,10 @@ public class MainActivity : AvaloniaMainActivity
     {
         base.OnCreate(savedInstanceState);
         ApplySystemFontScale(Resources?.Configuration?.FontScale ?? 1);
+        DrawBehindSystemBars();
         _libraryBackCallback = new LibraryBackCallback(this);
         OnBackPressedDispatcher.AddCallback(this, _libraryBackCallback);
+        Avalonia.Application.Current?.ActualThemeVariantChanged += ThemeChanged;
     }
 
     /// <summary>Checks for a due app update when the activity resumes.</summary>
@@ -49,6 +55,7 @@ public class MainActivity : AvaloniaMainActivity
         ArgumentNullException.ThrowIfNull(newConfig);
         base.OnConfigurationChanged(newConfig);
         ApplySystemFontScale(newConfig.FontScale);
+        _ = Window?.DecorView.Post(RefreshNavigationButtons);
     }
 
     /// <summary>Releases the back callback before the activity stops.</summary>
@@ -56,6 +63,7 @@ public class MainActivity : AvaloniaMainActivity
     {
         _libraryBackCallback?.Dispose();
         _libraryBackCallback = null;
+        Avalonia.Application.Current?.ActualThemeVariantChanged -= ThemeChanged;
         base.OnDestroy();
     }
 
@@ -70,6 +78,43 @@ public class MainActivity : AvaloniaMainActivity
         }
 
         base.Dispose(disposing);
+    }
+
+    private void ThemeChanged(object? sender, EventArgs e)
+    {
+        _ = Window?.DecorView.Post(RefreshNavigationButtons);
+    }
+
+    /// <summary>Lets the app fill the area behind the system bars. Android 15 always does this, older versions only on request.</summary>
+    private void DrawBehindSystemBars()
+    {
+        if (Window is null || TopLevel.GetTopLevel(Content as Visual)?.InsetsManager is not { } insets)
+        {
+            return;
+        }
+
+        // Android can draw a gray veil behind the buttons of a transparent bar.
+        Window.NavigationBarContrastEnforced = false;
+        insets.DisplayEdgeToEdgePreference = true;
+        if (!OperatingSystem.IsAndroidVersionAtLeast(35))
+        {
+            // The request adds these two flags. With them, Android draws a dark veil over both bars and ignores their colors.
+            Window.ClearFlags(WindowManagerFlags.TranslucentStatus | WindowManagerFlags.TranslucentNavigation);
+            Window.AddFlags(WindowManagerFlags.DrawsSystemBarBackgrounds);
+            Window.StatusBarContrastEnforced = false;
+            Window.SetStatusBarColor(Color.Transparent);
+            Window.SetNavigationBarColor(Color.Transparent);
+        }
+    }
+
+    /// <summary>Makes the phone select the color of its navigation buttons again. After a change to dark, Samsung keeps the dark buttons and draws a light strip.</summary>
+    private void RefreshNavigationButtons()
+    {
+        bool isDark = Avalonia.Application.Current?.ActualThemeVariant == ThemeVariant.Dark;
+        Color color = isDark ? Color.Argb(0, 0, 0, 0) : Color.Argb(0, 255, 255, 255);
+#pragma warning disable CA1422 // Android 15 shows no bar color, but this call is the only one that updates the buttons.
+        Window?.SetNavigationBarColor(color);
+#pragma warning restore CA1422
     }
 
     private static bool LeaveScreen()

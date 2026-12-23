@@ -16,6 +16,7 @@
         <Border Classes="folium-scrim">
             <Button Command="{Binding Cover.CancelCommand}" Background="Transparent" BorderThickness="0" VerticalAlignment="Stretch" AutomationProperties.Name="Close question" />
         </Border>
+        <views:SystemBarFill Classes="folium-sheet-fill" VerticalAlignment="Bottom" />
         <Border Classes="folium-sheet">
             <Grid RowDefinitions="*,Auto" RowSpacing="{StaticResource FoliumSpacingLg}">
                 <ScrollViewer HorizontalScrollBarVisibility="Disabled">

@@ -9,54 +9,50 @@
         <Style Selector="UserControl:large :is(Control).folium-when-normal">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector=":is(Control).folium-when-large">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="UserControl:large :is(Control).folium-when-large">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
-        <Style Selector="Button.folium-tab">
-            <Setter Property="MinWidth" Value="64" />
-        </Style>
-        <Style Selector="Button.folium-find">
-            <Setter Property="Background" Value="{DynamicResource FoliumSurfaceBrush}" />
-            <Setter Property="HorizontalContentAlignment" Value="Left" />
-            <Setter Property="Padding" Value="12,0" />
-        </Style>
-        <Style Selector="UserControl:large Button.folium-find">
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-        </Style>
     </UserControl.Styles>
-    <Border Classes="folium-nav-bar" Padding="8,10,8,14">
-        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource FoliumSpacingSm}" AutomationProperties.Name="Main">
-            <views:ChoiceButton
-                    Command="{Binding SelectLibraryCommand}"
-                    Classes="folium-tab"
-                    Classes.folium-selected="{Binding ShowLibrary}"
-                    AutomationProperties.Name="Library">
-                <StackPanel Spacing="2" HorizontalAlignment="Center">
-                    <Path Data="{StaticResource FoliumLibraryIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
-                    <TextBlock Text="Library" Classes="folium-label-small folium-when-normal" HorizontalAlignment="Center" />
-                    <Border Classes="folium-tab-marker" />
-                </StackPanel>
-            </views:ChoiceButton>
-            <Button x:Name="FindOrAddButton" Grid.Column="1" Command="{Binding FindOrAddCommand}" Classes="folium-find" AutomationProperties.Name="Find or add">
-                <StackPanel Orientation="Horizontal" Spacing="{StaticResource FoliumSpacingSm}">
-                    <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumSearchIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-                    <TextBlock Text="Find or add" Classes="folium-label folium-when-normal" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-            <views:ChoiceButton Grid.Column="2"
-                    Command="{Binding ShowStatsCommand}"
-                    Classes="folium-tab"
-                    Classes.folium-selected="{Binding ShowStats}"
-                    AutomationProperties.Name="Stats">
-                <StackPanel Spacing="2" HorizontalAlignment="Center">
-                    <Path Data="{StaticResource FoliumStatsIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
-                    <TextBlock Text="Stats" Classes="folium-label-small folium-when-normal" HorizontalAlignment="Center" />
-                    <Border Classes="folium-tab-marker" />
-                </StackPanel>
-            </views:ChoiceButton>
-        </Grid>
-    </Border>
+    <Panel>
+        <views:SystemBarFill Classes="folium-nav-fill" VerticalAlignment="Bottom" />
+        <Border Classes="folium-nav-bar" Padding="8,6,8,8">
+            <UniformGrid Rows="1" ColumnSpacing="{StaticResource FoliumSpacingSm}" AutomationProperties.Name="Main">
+                <views:ChoiceButton
+                        Command="{Binding SelectLibraryCommand}"
+                        Classes="folium-tab"
+                        Classes.folium-selected="{Binding ShowLibrary}"
+                        AutomationProperties.Name="Library">
+                    <StackPanel Spacing="4" HorizontalAlignment="Center">
+                        <Panel HorizontalAlignment="Center">
+                            <Border Classes="folium-tab-marker" />
+                            <Path Data="{StaticResource FoliumLibraryIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
+                        </Panel>
+                        <TextBlock Text="Library" Classes="folium-label-small folium-when-normal" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </views:ChoiceButton>
+                <views:ChoiceButton x:Name="FindOrAddButton"
+                        Command="{Binding FindOrAddCommand}"
+                        Classes="folium-tab"
+                        AutomationProperties.Name="Find or add">
+                    <StackPanel Spacing="4" HorizontalAlignment="Center">
+                        <Panel HorizontalAlignment="Center">
+                            <Border Classes="folium-tab-marker" />
+                            <Path Data="{StaticResource FoliumSearchIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
+                        </Panel>
+                        <TextBlock Text="Find or add" Classes="folium-label-small folium-when-normal" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </views:ChoiceButton>
+                <views:ChoiceButton
+                        Command="{Binding ShowStatsCommand}"
+                        Classes="folium-tab"
+                        Classes.folium-selected="{Binding ShowStats}"
+                        AutomationProperties.Name="Stats">
+                    <StackPanel Spacing="4" HorizontalAlignment="Center">
+                        <Panel HorizontalAlignment="Center">
+                            <Border Classes="folium-tab-marker" />
+                            <Path Data="{StaticResource FoliumStatsIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
+                        </Panel>
+                        <TextBlock Text="Stats" Classes="folium-label-small folium-when-normal" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </views:ChoiceButton>
+            </UniformGrid>
+        </Border>
+    </Panel>
 </views:ScaledView>

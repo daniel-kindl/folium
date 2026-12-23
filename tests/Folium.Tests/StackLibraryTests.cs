@@ -233,6 +233,22 @@ public sealed class StackLibraryTests
         }, scale, Dune);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.5)]
+    [InlineData(2)]
+    public async Task TheThreeTabsHaveTheSameWidth(double scale)
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            double[] widths = [.. Tabs.Select(tab => screen.View.VisibleButton(tab).Bounds.Width)];
+
+            Assert.All(widths, width => Assert.Equal(widths[0], width, tolerance: 1));
+            Assert.True(widths.Sum() > 0.9 * screen.View.Bounds.Width);
+            screen.AssertFits();
+        }, scale, Dune);
+    }
+
     [Fact]
     public async Task FindOrAddOpensFromTheStatsTab()
     {

@@ -27,6 +27,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </ScrollViewer>
+        <views:SystemBarFill Grid.Row="1" Classes="folium-nav-fill" VerticalAlignment="Bottom" />
         <Border Grid.Row="1" Classes="folium-nav-bar" Padding="16,12,16,16">
             <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
                 <TextBlock Text="{Binding $parent[views:MainView].((vm:LibraryViewModel)DataContext).SaveError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding $parent[views:MainView].((vm:LibraryViewModel)DataContext).SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
