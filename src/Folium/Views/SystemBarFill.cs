@@ -25,16 +25,18 @@ public sealed class SystemBarFill : Border
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        _insets = TopLevel.GetTopLevel(this)?.InsetsManager;
+        TopLevel? topLevel = TopLevel.GetTopLevel(this);
+        _insets = topLevel?.InsetsManager;
         if (_insets is null)
         {
             Fill(height: 0);
             return;
         }
 
-        if (_insets.DisplaysEdgeToEdge)
+        if (_insets.DisplaysEdgeToEdge && topLevel is not null)
         {
-            _insets.SystemBarColor = Colors.Transparent;
+            // The theme of the window sets an opaque color again on each change between light and dark. A local value wins over it.
+            TopLevel.SetSystemBarColor(topLevel, new SolidColorBrush(Colors.Transparent));
         }
 
         _insets.SafeAreaChanged += SafeAreaChanged;

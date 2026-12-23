@@ -1,8 +1,10 @@
 using Android.Content.PM;
 using Android.Content.Res;
+using Android.Graphics;
 using Android.Views;
 using AndroidX.Activity;
 using Avalonia.Android;
+using Avalonia.Styling;
 
 namespace Folium.Android;
 
@@ -22,6 +24,7 @@ public class MainActivity : AvaloniaMainActivity
         ApplySystemFontScale(Resources?.Configuration?.FontScale ?? 1);
         _libraryBackCallback = new LibraryBackCallback(this);
         OnBackPressedDispatcher.AddCallback(this, _libraryBackCallback);
+        Avalonia.Application.Current?.ActualThemeVariantChanged += ThemeChanged;
     }
 
     /// <summary>Checks for a due app update when the activity resumes.</summary>
@@ -49,7 +52,7 @@ public class MainActivity : AvaloniaMainActivity
         ArgumentNullException.ThrowIfNull(newConfig);
         base.OnConfigurationChanged(newConfig);
         ApplySystemFontScale(newConfig.FontScale);
-        _ = Window?.DecorView.Post(ApplyNavigationButtonColor);
+        _ = Window?.DecorView.Post(RefreshNavigationButtons);
     }
 
     /// <summary>Releases the back callback before the activity stops.</summary>
@@ -57,6 +60,7 @@ public class MainActivity : AvaloniaMainActivity
     {
         _libraryBackCallback?.Dispose();
         _libraryBackCallback = null;
+        Avalonia.Application.Current?.ActualThemeVariantChanged -= ThemeChanged;
         base.OnDestroy();
     }
 
@@ -73,12 +77,19 @@ public class MainActivity : AvaloniaMainActivity
         base.Dispose(disposing);
     }
 
-    /// <summary>Makes the navigation buttons light on a dark theme. After a change to dark, Android keeps the dark buttons of the light theme.</summary>
-    private void ApplyNavigationButtonColor()
+    private void ThemeChanged(object? sender, EventArgs e)
     {
-        const int LIGHT_BAR = (int)WindowInsetsControllerAppearance.LightNavigationBars;
-        bool isDark = ((int?)Resources?.Configuration?.UiMode & (int)UiMode.NightMask) == (int)UiMode.NightYes;
-        Window?.InsetsController?.SetSystemBarsAppearance(isDark ? 0 : LIGHT_BAR, LIGHT_BAR);
+        _ = Window?.DecorView.Post(RefreshNavigationButtons);
+    }
+
+    /// <summary>Makes the phone select the color of its navigation buttons again. After a change to dark, Samsung keeps the dark buttons and draws a light strip.</summary>
+    private void RefreshNavigationButtons()
+    {
+        bool isDark = Avalonia.Application.Current?.ActualThemeVariant == ThemeVariant.Dark;
+        Color color = isDark ? Color.Argb(0, 0, 0, 0) : Color.Argb(0, 255, 255, 255);
+#pragma warning disable CA1422 // Android 15 shows no bar color, but this call is the only one that updates the buttons.
+        Window?.SetNavigationBarColor(color);
+#pragma warning restore CA1422
     }
 
     private static bool LeaveScreen()
