@@ -13,6 +13,19 @@ public sealed class ReleaseWorkflowTests
             StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(".github/workflows/release.yml")]
+    [InlineData("tools/android/verify.py")]
+    public void TheBuiltAppIsReadFromTheFolderOfItsFramework(string file)
+    {
+        string project = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Folium.Android", "Folium.Android.csproj"));
+        string framework = project.Split("<TargetFramework>")[1].Split("</TargetFramework>")[0];
+        string text = File.ReadAllText(Path.Combine(RepositoryRoot(), file));
+
+        Assert.EndsWith("-android", framework, StringComparison.Ordinal);
+        Assert.Contains($"/{framework}/", text, StringComparison.Ordinal);
+    }
+
     private static string RepositoryRoot()
     {
         DirectoryInfo? directory = new(AppContext.BaseDirectory);

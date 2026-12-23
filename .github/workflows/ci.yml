@@ -27,7 +27,7 @@ jobs:
       - name: Install Android workload
         run: dotnet workload restore
       - name: Restore and audit dependencies
-        run: dotnet restore --locked-mode -p:NuGetAuditLevel=high -p:NuGetAuditMode=all -warnaserror:NU1903,NU1904
+        run: dotnet restore --locked-mode -p:Configuration=Release -p:NuGetAuditLevel=high -p:NuGetAuditMode=all -warnaserror:NU1903,NU1904
       - name: Verify formatting and code style
         run: dotnet format --verify-no-changes --no-restore
       - name: Verify design token contract

@@ -229,7 +229,7 @@ From the repository root, install the required .NET workload and restore depende
 
 ```sh
 dotnet workload restore
-dotnet restore --locked-mode
+dotnet restore --locked-mode -p:Configuration=Release
 ```
 
 ### Build and test

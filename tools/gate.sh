@@ -26,7 +26,7 @@ step() {
     exit 1
 }
 
-step restore dotnet restore --locked-mode -p:NuGetAuditLevel=high -p:NuGetAuditMode=all -warnaserror:NU1903,NU1904
+step restore dotnet restore --locked-mode -p:Configuration=Release -p:NuGetAuditLevel=high -p:NuGetAuditMode=all -warnaserror:NU1903,NU1904
 step format dotnet format --verify-no-changes --no-restore
 step design-tokens python3 -B -m unittest discover -s docs/design -p 'test_*.py'
 step lucide python3 tools/design/build_lucide.py --check

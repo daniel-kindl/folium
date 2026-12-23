@@ -15,7 +15,7 @@ the installed dkstack skills. This file holds only what is true of Folium.
 
 ## Verification
 
-Run these commands from the repository root, after `dotnet restore --locked-mode`. A new machine first needs the SDK of `global.json` and `dotnet workload restore`, as in `ci.yml`.
+Run these commands from the repository root, after `dotnet restore --locked-mode -p:Configuration=Release`. A new machine first needs the SDK of `global.json` and `dotnet workload restore`, as in `ci.yml`.
 The times are from a 2026 desktop, without the wait for another build.
 
 - Fast check: `dotnet test --project tests/Folium.Tests/Folium.Tests.csproj --configuration Release --no-restore -- --filter-class Folium.Tests.<Class>` (about 12 s with the build of a change). `--filter-method "*<Name>"` runs one test.

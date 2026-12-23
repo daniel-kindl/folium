@@ -27,7 +27,7 @@ import screen_names as ui  # noqa: E402
 PACKAGE = 'dev.danielkindl.folium.verify'
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-APK = ROOT / f'src/Folium.Android/bin/Verification/net10.0-android/{PACKAGE}-Signed.apk'
+APK = ROOT / f'src/Folium.Android/bin/Verification/net11.0-android/{PACKAGE}-Signed.apk'
 LIBRARY = 'files/verification-library.json'
 DUNE = 'Dune, Frank Herbert, Reading, 25%*'
 ROLES = {'button': 'Button', 'field': 'EditText', 'switch': 'Switch'}
