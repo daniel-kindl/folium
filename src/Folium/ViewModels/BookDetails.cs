@@ -37,7 +37,7 @@ public sealed record BookDetails(BookRow Row)
     public string ProgressText { get; private init; } = "";
 
     /// <summary>The label of the action that changes the progress.</summary>
-    public string UpdateLabel => Row.Page is null ? "Update progress" : "Update page";
+    public string UpdateLabel => Row.UpdateLabel;
 
     /// <summary>The start date.</summary>
     public string StartedText { get; private init; } = "";

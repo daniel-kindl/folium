@@ -7,10 +7,11 @@
                   x:DataType="vm:ShelvesViewModel">
     <ScrollViewer x:Name="ShelvesScroll">
         <StackPanel Margin="16,8,16,32" Spacing="{StaticResource FoliumSpacingLg}">
+            <Border Classes="folium-card" Padding="0" ClipToBounds="True" IsVisible="{Binding Rows.Count}">
             <ItemsControl x:Name="ShelfRows" ItemsSource="{Binding Rows}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:ShelfRow">
-                        <Border BorderBrush="{DynamicResource FoliumDividerBrush}" BorderThickness="0,0,0,1" Padding="0,8">
+                        <Border BorderBrush="{DynamicResource FoliumDividerBrush}" BorderThickness="0,0,0,1" Padding="16,8,8,8">
                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource FoliumSpacingSm}">
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Name}" Classes="folium-label" TextWrapping="Wrap" />
@@ -27,6 +28,7 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+            </Border>
             <Button Command="{Binding NewShelfCommand}" AutomationProperties.Name="New shelf">
                 <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
                     <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumAddIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>

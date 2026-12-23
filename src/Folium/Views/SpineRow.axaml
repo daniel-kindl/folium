@@ -14,7 +14,7 @@
             <Setter Property="MaxLines" Value="0" />
         </Style>
     </UserControl.Styles>
-    <views:BookSpine Book="{Binding}" MinHeight="50" HorizontalAlignment="Left">
+    <views:BookSpine Book="{Binding}" MinHeight="52">
         <Grid ColumnDefinitions="*,Auto">
             <Button Classes="folium-spine"
                     Classes.folium-outlined="{Binding IsToRead}"

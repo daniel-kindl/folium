@@ -149,7 +149,7 @@
                 <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource FoliumSpacingSm}" Margin="0,8,0,16">
                     <Button Content="Cancel"
                             Command="{Binding CancelCommand}"
-                            HorizontalAlignment="Stretch" />
+                            HorizontalAlignment="Stretch" Classes="folium-text" />
                     <Button Grid.Column="1"
                             Content="Save book"
                             Command="{Binding SaveCommand}"
@@ -207,7 +207,7 @@
                         </StackPanel>
                     </ScrollViewer>
                     <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource FoliumSpacingSm}" Margin="{StaticResource FoliumTopSpacingSm}">
-                        <Button Content="Cancel" Command="{Binding ShelfState.CloseChecklistCommand}" />
+                        <Button Content="Cancel" Command="{Binding ShelfState.CloseChecklistCommand}" Classes="folium-text" />
                         <Button Grid.Column="1" Content="Save shelves" Command="{Binding ShelfState.SaveMembershipCommand}" Classes="folium-primary" />
                     </Grid>
                 </Grid>

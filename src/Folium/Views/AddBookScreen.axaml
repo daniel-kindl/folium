@@ -163,24 +163,26 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <ItemsControl x:Name="EditionsList" ItemsSource="{Binding Editions.Shown}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:EditionChoice">
-                            <Button Classes="folium-detail" Command="{Binding $parent[views:AddBookScreen].((vm:AddBookViewModel)DataContext).Editions.ChooseCommand}" CommandParameter="{Binding Edition}" AutomationProperties.Name="{Binding AccessibleName}">
-                                <Grid ColumnDefinitions="Auto,*,Auto">
-                                    <views:CoverTile DataContext="{Binding Cover}" LoadsOnScreen="True" Width="{StaticResource FoliumCoverImportDraftWidth}" Height="{StaticResource FoliumCoverImportDraftHeight}" />
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Heading}" Classes="folium-label" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding Edition.Title}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding Edition.Publisher}" Classes="folium-caption folium-muted" TextWrapping="Wrap" IsVisible="{Binding Edition.Publisher, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
-                                        <TextBlock Text="{Binding PagesLabel}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                    <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center" Grid.Column="2" IsVisible="{Binding IsCurrent}"><Path Data="{StaticResource FoliumCheckIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-                                </Grid>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <Border Classes="folium-card folium-rows" IsVisible="{Binding Editions.Shown.Count, FallbackValue=False}">
+                    <ItemsControl x:Name="EditionsList" ItemsSource="{Binding Editions.Shown}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:EditionChoice">
+                                <Button Classes="folium-detail" Command="{Binding $parent[views:AddBookScreen].((vm:AddBookViewModel)DataContext).Editions.ChooseCommand}" CommandParameter="{Binding Edition}" AutomationProperties.Name="{Binding AccessibleName}">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <views:CoverTile DataContext="{Binding Cover}" LoadsOnScreen="True" Width="{StaticResource FoliumCoverImportDraftWidth}" Height="{StaticResource FoliumCoverImportDraftHeight}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Heading}" Classes="folium-label" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Edition.Title}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Edition.Publisher}" Classes="folium-caption folium-muted" TextWrapping="Wrap" IsVisible="{Binding Edition.Publisher, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
+                                            <TextBlock Text="{Binding PagesLabel}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center" Grid.Column="2" IsVisible="{Binding IsCurrent}"><Path Data="{StaticResource FoliumCheckIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
                 <StackPanel IsVisible="{Binding Editions.HasNone, FallbackValue=False}" Spacing="{StaticResource FoliumSpacingMd}">
                     <TextBlock Text="No editions in Open Library" Classes="folium-muted" TextWrapping="Wrap" />
                     <Button Content="Add by hand" Command="{Binding AddByHandCommand}" />

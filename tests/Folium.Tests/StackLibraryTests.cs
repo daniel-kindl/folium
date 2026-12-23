@@ -33,6 +33,39 @@ public sealed class StackLibraryTests
         }, scale: 1, Dune, Emma, Ulysses);
     }
 
+    [Fact]
+    public async Task ThePageIsUpdatedFromTheLibrary()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Press("Update page");
+            screen.View.Named<TextBox>("PageInput").Text = "300";
+            screen.Press("Save page");
+
+            Assert.True(screen.Library.ShowLibrary);
+            Assert.Contains("50%", screen.View.VisibleText(), StringComparer.Ordinal);
+        }, scale: 1, Dune, Emma);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.5)]
+    [InlineData(2)]
+    public async Task ASecondBookThatIsBeingReadFitsBelowTheFirst(double scale)
+    {
+        Book second = new(Guid.NewGuid(), "The Unbearable Lightness of Being", "Milan Kundera", ReadingStatus.Reading) { Progress = 12 };
+
+        await StackScreen.ShowAsync(screen =>
+        {
+            ItemsControl first = screen.View.Named<ItemsControl>("LibraryReadingList");
+            ItemsControl others = screen.View.Named<ItemsControl>("LibraryAlsoReadingList");
+
+            Assert.True(screen.BoundsOf(first).Bottom <= screen.BoundsOf(others).Top);
+            Assert.Equal(["The Unbearable Lightness of Being, Milan Kundera, Reading, 12%"], Spines(others), StringComparer.Ordinal);
+            screen.AssertFits();
+        }, scale, Dune, second);
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(1.5)]
@@ -64,7 +97,8 @@ public sealed class StackLibraryTests
             TextBlock title = screen.View.Named<ItemsControl>("LibraryBooksList").GetVisualDescendants().OfType<TextBlock>().Single();
             Assert.True(title.TextLayout.TextLines.Count > 1);
             Assert.DoesNotContain(title.TextLayout.TextLines, line => line.HasCollapsed);
-            Assert.Contains("25%, page 150", screen.View.VisibleText(), StringComparer.Ordinal);
+            Assert.Contains("25%", screen.View.VisibleText(), StringComparer.Ordinal);
+            Assert.Contains("page 150", screen.View.VisibleText(), StringComparer.Ordinal);
         }, scale, Dune, longTitle);
     }
 

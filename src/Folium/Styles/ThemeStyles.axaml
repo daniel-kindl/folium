@@ -72,9 +72,9 @@
         <Setter Property="FontSize" Value="{DynamicResource FoliumBodyFontSize}" />
         <Setter Property="MinHeight" Value="{StaticResource FoliumTouchTargetMin}" />
         <Setter Property="CornerRadius" Value="{StaticResource FoliumControlCornerRadius}" />
-        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Background" Value="{DynamicResource FoliumSelectedContainerBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource FoliumTextBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource FoliumBorderBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="16,11" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -116,7 +116,7 @@
         <Setter Property="TextElement.Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
     </Style>
     <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource FoliumSelectedContainerBrush}" />
+        <Setter Property="Background" Value="{DynamicResource FoliumRaisedBrush}" />
         <Setter Property="BorderBrush" Value="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=Button}}" />
         <Setter Property="TextElement.Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
     </Style>
@@ -141,9 +141,6 @@
     </Style>
     <Style Selector="Button.folium-segment">
         <Setter Property="FontSize" Value="{DynamicResource FoliumLabelSmallFontSize}" />
-        <Setter Property="Background" Value="{DynamicResource FoliumSurfaceBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource FoliumBorderBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="{StaticResource FoliumSpacingXsThickness}" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -396,10 +393,30 @@
     </Style>
     <Style Selector="Border.folium-card">
         <Setter Property="Background" Value="{DynamicResource FoliumSurfaceBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource FoliumDividerBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{StaticResource FoliumGroupCornerRadius}" />
         <Setter Property="Padding" Value="{StaticResource FoliumSpacingLgThickness}" />
+    </Style>
+    <!-- A card of rows. Each row brings its own padding and its line. -->
+    <Style Selector="Border.folium-card.folium-rows">
+        <Setter Property="Padding" Value="0,8,0,0" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="TextBlock.folium-group-name">
+        <Setter Property="FontSize" Value="{DynamicResource FoliumLabelSmallFontSize}" />
+        <Setter Property="LineHeight" Value="{DynamicResource FoliumLabelSmallLineHeight}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource FoliumMutedBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="4,24,4,8" />
+    </Style>
+    <Style Selector="ProgressBar.folium-progress">
+        <Setter Property="Height" Value="8" />
+        <Setter Property="MinHeight" Value="8" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="CornerRadius" Value="{StaticResource FoliumCoverCornerRadius}" />
+        <Setter Property="Background" Value="{DynamicResource FoliumSelectedContainerBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource FoliumPrimaryBrush}" />
+        <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
     </Style>
     <Style Selector="Border.folium-menu">
         <Setter Property="Background" Value="{DynamicResource FoliumRaisedBrush}" />
@@ -410,7 +427,7 @@
         <Setter Property="MinWidth" Value="220" />
     </Style>
     <Style Selector="Border.folium-sheet">
-        <Setter Property="Background" Value="{DynamicResource FoliumBackgroundBrush}" />
+        <Setter Property="Background" Value="{DynamicResource FoliumSurfaceBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource FoliumDialogBorderBrush}" />
         <Setter Property="BorderThickness" Value="0,1,0,0" />
         <Setter Property="CornerRadius" Value="{StaticResource FoliumSheetCornerRadius}" />
@@ -477,7 +494,6 @@
         <Setter Property="Foreground" Value="{DynamicResource FoliumMutedBrush}" />
     </Style>
     <Style Selector="Button.folium-chip">
-        <Setter Property="Background" Value="{DynamicResource FoliumSurfaceBrush}" />
         <Setter Property="CornerRadius" Value="{StaticResource FoliumControlCornerRadius}" />
         <Setter Property="MinHeight" Value="{StaticResource FoliumTouchTargetMin}" />
         <Setter Property="Padding" Value="16,0" />
@@ -555,10 +571,29 @@
         <Setter Property="BorderBrush" Value="{DynamicResource FoliumDividerBrush}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="CornerRadius" Value="0" />
-        <Setter Property="Padding" Value="0,8" />
+        <Setter Property="Padding" Value="16,4,16,12" />
         <Setter Property="Margin" Value="0,0,0,8" />
         <Setter Property="MinHeight" Value="48" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.folium-detail.folium-last">
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Margin" Value="0" />
+    </Style>
+    <Style Selector="Border.folium-row-line">
+        <Setter Property="BorderBrush" Value="{DynamicResource FoliumDividerBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="16,0,12,8" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="Border.folium-row-line.folium-last">
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Margin" Value="0" />
+    </Style>
+    <!-- The action on a surface in the color of a book. -->
+    <Style Selector="Button.folium-on-spine:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource AncestorType=Button}}" />
+        <Setter Property="Opacity" Value="0.86" />
     </Style>
     <Style Selector="TextBlock.folium-detail-value">
         <Setter Property="Grid.Column" Value="1" />

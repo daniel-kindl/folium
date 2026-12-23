@@ -44,7 +44,7 @@
                     </StackPanel>
                 </ScrollViewer>
                 <UniformGrid Grid.Row="1" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
-                    <Button Content="Cancel" Command="{Binding CloseSheetCommand}" />
+                    <Button Content="Cancel" Command="{Binding CloseSheetCommand}" Classes="folium-text" />
                     <Button Content="{Binding Date.ConfirmLabel}" Command="{Binding ConfirmDateCommand}" Classes="folium-primary" />
                 </UniformGrid>
             </Grid>
@@ -80,7 +80,7 @@
                     </StackPanel>
                 </ScrollViewer>
                 <UniformGrid Grid.Row="1" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
-                    <Button Content="Cancel" Command="{Binding CloseSheetCommand}" />
+                    <Button Content="Cancel" Command="{Binding CloseSheetCommand}" Classes="folium-text" />
                     <Button Content="{Binding Page.ConfirmLabel}" Command="{Binding SavePageCommand}" Classes="folium-primary" />
                 </UniformGrid>
             </Grid>
@@ -101,7 +101,7 @@
                     </StackPanel>
                 </ScrollViewer>
                 <UniformGrid Grid.Row="1" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
-                    <Button Content="Cancel" Command="{Binding CloseSheetCommand}" />
+                    <Button Content="Cancel" Command="{Binding CloseSheetCommand}" Classes="folium-text" />
                     <Button Content="Save pages" Command="{Binding SaveLengthCommand}" Classes="folium-primary" />
                 </UniformGrid>
             </Grid>

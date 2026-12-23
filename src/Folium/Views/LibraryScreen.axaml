@@ -6,29 +6,9 @@
                   x:Class="Folium.Views.LibraryScreen"
                   x:DataType="vm:LibraryViewModel">
     <UserControl.Styles>
-        <Style Selector="UserControl:large :is(Control).folium-when-normal">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector=":is(Control).folium-when-large">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="UserControl:large :is(Control).folium-when-large">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
-        <Style Selector="TextBlock.folium-spine-title">
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-        </Style>
-        <Style Selector="TextBlock.folium-reading-title">
-            <Setter Property="TextWrapping" Value="Wrap" />
-            <Setter Property="MaxLines" Value="2" />
-        </Style>
         <Style Selector="Button.folium-filter-control">
             <Setter Property="Grid.Column" Value="1" />
             <Setter Property="HorizontalAlignment" Value="Right" />
-        </Style>
-        <Style Selector="UserControl:large TextBlock.folium-spine-title">
-            <Setter Property="TextWrapping" Value="Wrap" />
-            <Setter Property="MaxLines" Value="0" />
         </Style>
         <Style Selector="UserControl:large TextBlock.folium-filter-heading">
             <Setter Property="Grid.ColumnSpan" Value="2" />
@@ -62,12 +42,12 @@
                 <ItemsControl ItemsSource="{x:Static vm:LibrarySections.EmptyStack}" AutomationProperties.AccessibilityView="Raw" Margin="0,24,0,12">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <StackPanel Spacing="3" />
+                            <StackPanel Spacing="4" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:BookRow">
-                            <views:BookSpine Book="{Binding}" Height="50" HorizontalAlignment="Left" />
+                            <views:BookSpine Book="{Binding}" Height="52" />
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -81,34 +61,24 @@
                 <Button Content="Add by hand" Command="{Binding AddByHandCommand}" AutomationProperties.Name="Add by hand" />
                 <Button Content="Restore a backup" Classes="folium-text" Click="RestoreBackupClick" AutomationProperties.Name="Restore a backup" />
             </StackPanel>
-            <ItemsControl x:Name="LibraryReadingList" ItemsSource="{Binding Sections.Reading}" IsVisible="{Binding Sections.ShowReading}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <StackPanel Spacing="3" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
+            <ItemsControl x:Name="LibraryReadingList" ItemsSource="{Binding Sections.Current}" IsVisible="{Binding Sections.ShowReading}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:BookRow">
-                        <views:BookSpine Book="{Binding}" MinHeight="112">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Button Classes="folium-spine"
-                                        Foreground="{Binding $parent[views:BookSpine].Ink}"
-                                        Command="{Binding $parent[views:LibraryScreen].DataContext.OpenCommand}"
-                                        CommandParameter="{Binding Id}"
-                                        AutomationProperties.Name="{Binding AccessibleName}">
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}" Margin="4,12,0,12">
-                                        <StackPanel Spacing="{StaticResource FoliumSpacingXs}" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Title}" Classes="folium-section folium-spine-title folium-reading-title" />
-                                            <TextBlock Text="{Binding Author}" Classes="folium-caption folium-when-normal" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding ProgressText}" Classes="folium-when-large" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="1" Classes="folium-when-normal" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding PercentText}" Classes="folium-title" TextAlignment="Right" />
-                                            <TextBlock Text="{Binding PageText}" Classes="folium-caption" TextAlignment="Right" IsVisible="{Binding PageText, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Button>
-                                <Button Grid.Column="1"
+                        <Border CornerRadius="{StaticResource FoliumGroupCornerRadius}" ClipToBounds="True">
+                            <views:BookSpine Book="{Binding}" IsSolid="True">
+                                <StackPanel Margin="4,8,4,16" Spacing="{StaticResource FoliumSpacingMd}">
+                                    <Grid ColumnDefinitions="*,Auto,Auto">
+                                        <Button Classes="folium-spine"
+                                                Foreground="{Binding $parent[views:BookSpine].Ink}"
+                                                Command="{Binding $parent[views:LibraryScreen].DataContext.OpenCommand}"
+                                                CommandParameter="{Binding Id}"
+                                                AutomationProperties.Name="{Binding AccessibleName}">
+                                            <StackPanel Spacing="{StaticResource FoliumSpacingXs}" Margin="0,8,0,0">
+                                                <TextBlock Text="{Binding Title}" Classes="folium-section" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Author}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Button>
+                                <Button Grid.Column="2"
                                         Classes="folium-spine-icon folium-status-button"
                                         Foreground="{Binding $parent[views:BookSpine].Ink}"
                                         Click="StatusClick"
@@ -120,12 +90,59 @@
 <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsFinished}"><Path Data="{StaticResource FoliumReadIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
                                     </Panel>
                                 </Button>
-                            </Grid>
-                        </views:BookSpine>
+                                    </Grid>
+                                    <StackPanel Margin="12,0" Spacing="{StaticResource FoliumSpacingXs}">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}">
+                                            <ProgressBar Classes="folium-progress" Maximum="100" Value="{Binding ProgressPercent}" VerticalAlignment="Center" Background="{Binding $parent[views:BookSpine].Unread}" Foreground="{Binding $parent[views:BookSpine].Ink}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding PercentText}" Classes="folium-section" Foreground="{Binding $parent[views:BookSpine].Ink}" />
+                                        </Grid>
+                                        <TextBlock Text="{Binding PageText}" Classes="folium-caption" Foreground="{Binding $parent[views:BookSpine].Ink}" TextWrapping="Wrap" IsVisible="{Binding PageText, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
+                                    </StackPanel>
+                                    <Button Content="{Binding UpdateLabel}" Margin="12,0" Classes="folium-on-spine" Background="{Binding $parent[views:BookSpine].Ink}" Foreground="{Binding $parent[views:BookSpine].Fill}" Command="{Binding $parent[views:LibraryScreen].((vm:LibraryViewModel)DataContext).Reading.OpenPageCommand}" CommandParameter="{Binding Id}" />
+                                </StackPanel>
+                            </views:BookSpine>
+                        </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource FoliumSpacingSm}" MinHeight="56" IsVisible="{Binding ShowSavedBookControls}">
+            <Border Classes="folium-card" Padding="0" ClipToBounds="True" IsVisible="{Binding Sections.ShowAlsoReading}">
+                <ItemsControl x:Name="LibraryAlsoReadingList" ItemsSource="{Binding Sections.AlsoReading}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BookRow">
+                            <Border BorderBrush="{DynamicResource FoliumDividerBrush}" BorderThickness="0,0,0,1">
+                                <Grid ColumnDefinitions="8,*,Auto">
+                                    <views:BookSpine Book="{Binding}" IsSolid="True" />
+                                    <Button Grid.Column="1" Classes="folium-spine"
+                                        Command="{Binding $parent[views:LibraryScreen].DataContext.OpenCommand}"
+                                        CommandParameter="{Binding Id}"
+                                        AutomationProperties.Name="{Binding AccessibleName}">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}" Margin="0,8">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" Classes="folium-label" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Author}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding PercentText}" Classes="folium-label" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Button>
+                                <Button Grid.Column="2"
+                                        Classes="folium-spine-icon folium-status-button"
+                                        Foreground="{DynamicResource FoliumTextBrush}"
+                                        Click="StatusClick"
+                                        AutomationProperties.Name="{Binding Status}"
+                                        AutomationProperties.HelpText="{Binding Status, StringFormat='{}{0}, change reading status'}">
+                                    <Panel Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}">
+                                        <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsToRead}"><Path Data="{StaticResource FoliumToReadIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+<Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsReading}"><Path Data="{StaticResource FoliumReadingIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+<Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsFinished}"><Path Data="{StaticResource FoliumReadIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                                    </Panel>
+                                </Button>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource FoliumSpacingSm}" MinHeight="56" Margin="0,8,0,0" IsVisible="{Binding ShowSavedBookControls}">
                 <TextBlock Text="Library" Classes="folium-section folium-filter-heading" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding Sections.ShowReading}" AutomationProperties.HeadingLevel="2" />
                 <TextBlock Text="{Binding CountLabel}" Classes="folium-caption folium-muted folium-filter-heading" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding ShowCount}" AutomationProperties.LiveSetting="Polite" />
                 <Button x:Name="FilterControl"
@@ -147,7 +164,7 @@
             <ItemsControl x:Name="LibraryBooksList" ItemsSource="{Binding Sections.Others}" IsVisible="{Binding ShowBooks}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <StackPanel Spacing="3" />
+                        <StackPanel Spacing="4" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
