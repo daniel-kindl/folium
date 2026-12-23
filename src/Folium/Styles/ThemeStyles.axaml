@@ -112,7 +112,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource FoliumDividerBrush}" />
     </Style>
     <!-- The Fluent theme paints its own hover, pressed and disabled fills on the presenter. These rules keep Folium colors. -->
-    <Style Selector="Button > :is(TextBlock)">
+    <Style Selector="Button > AccessText">
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="TextAlignment" Value="Center" />
     </Style>

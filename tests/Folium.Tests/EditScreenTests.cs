@@ -33,13 +33,14 @@ public sealed class EditScreenTests
         {
             Button plain = new() { Content = "Save" };
             TextBlock title = new() { Text = "Title" };
+            TextBlock spine = new() { Text = "Spine" };
             Button row = new() { Content = new Grid { Children = { title } } };
-            screen.View.Content = new StackPanel { Children = { plain, row } };
+            screen.View.Content = new StackPanel { Children = { plain, row, new Button { Content = spine } } };
             screen.Update();
 
             TextBlock text = Assert.IsType<TextBlock>(plain.Presenter!.Child, exactMatch: false);
             Assert.Equal((TextAlignment.Center, TextWrapping.Wrap), (text.TextAlignment, text.TextWrapping));
-            Assert.Equal((TextAlignment.Start, TextWrapping.NoWrap), (title.TextAlignment, title.TextWrapping));
+            Assert.All([title, spine], own => Assert.Equal((TextAlignment.Start, TextWrapping.NoWrap), (own.TextAlignment, own.TextWrapping)));
         }, scale: 1, Dune);
     }
 
