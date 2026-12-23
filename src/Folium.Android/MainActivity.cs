@@ -3,7 +3,9 @@ using Android.Content.Res;
 using Android.Graphics;
 using Android.Views;
 using AndroidX.Activity;
+using Avalonia;
 using Avalonia.Android;
+using Avalonia.Controls;
 using Avalonia.Styling;
 
 namespace Folium.Android;
@@ -22,8 +24,7 @@ public class MainActivity : AvaloniaMainActivity
     {
         base.OnCreate(savedInstanceState);
         ApplySystemFontScale(Resources?.Configuration?.FontScale ?? 1);
-        // Android can draw a gray veil behind the buttons of a transparent bar. The app fills that area itself.
-        Window?.NavigationBarContrastEnforced = false;
+        DrawBehindSystemBars();
         _libraryBackCallback = new LibraryBackCallback(this);
         OnBackPressedDispatcher.AddCallback(this, _libraryBackCallback);
         Avalonia.Application.Current?.ActualThemeVariantChanged += ThemeChanged;
@@ -82,6 +83,28 @@ public class MainActivity : AvaloniaMainActivity
     private void ThemeChanged(object? sender, EventArgs e)
     {
         _ = Window?.DecorView.Post(RefreshNavigationButtons);
+    }
+
+    /// <summary>Lets the app fill the area behind the system bars. Android 15 always does this, older versions only on request.</summary>
+    private void DrawBehindSystemBars()
+    {
+        if (Window is null || TopLevel.GetTopLevel(Content as Visual)?.InsetsManager is not { } insets)
+        {
+            return;
+        }
+
+        // Android can draw a gray veil behind the buttons of a transparent bar.
+        Window.NavigationBarContrastEnforced = false;
+        insets.DisplayEdgeToEdgePreference = true;
+        if (!OperatingSystem.IsAndroidVersionAtLeast(35))
+        {
+            // The request adds these two flags. With them, Android draws a dark veil over both bars and ignores their colors.
+            Window.ClearFlags(WindowManagerFlags.TranslucentStatus | WindowManagerFlags.TranslucentNavigation);
+            Window.AddFlags(WindowManagerFlags.DrawsSystemBarBackgrounds);
+            Window.StatusBarContrastEnforced = false;
+            Window.SetStatusBarColor(Color.Transparent);
+            Window.SetNavigationBarColor(Color.Transparent);
+        }
     }
 
     /// <summary>Makes the phone select the color of its navigation buttons again. After a change to dark, Samsung keeps the dark buttons and draws a light strip.</summary>
