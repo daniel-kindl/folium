@@ -24,4 +24,4 @@ Run `python3 tools/design/build_lucide.py` to generate `src/Folium/Styles/Icons.
 
 ## Launcher
 
-The Android launcher uses Open Leaf concept A. The adaptive background is `#315C43`. The foreground pages are `#FAF8F3`, the stem is `#AED4B3`, and the veins are `#315C43`. The mark is scaled to 0.6 around the 108 unit center so it stays in the safe zone. The monochrome layer uses `#202922`. The vector files are in `src/Folium.Android/Resources`.
+The launcher icon is an open book whose two pages are leaves. The veins grow out of the spine. The adaptive background is `#12584F`, the green of the spines. The left page is `#F4F7F2` and the right page is `#8FDCC8`. The veins are cut out of the pages, so the monochrome layer has the same paths in one color. The mark stays in the safe zone, a circle of 66 units. The vector files are in `src/Folium.Android/Resources`.
