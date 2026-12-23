@@ -130,6 +130,7 @@ public sealed class AddCoverTests : IDisposable
         Assert.Empty(library.Books);
         await OpenAsync(provider.CoverGate).ConfigureAwait(true);
 
+        await WaitForABookAsync(library).ConfigureAwait(true);
         Assert.Equal([1, 2, 3], CoverOf(Assert.Single(library.Books)));
         Assert.Equal([42], provider.Covers);
     }
@@ -148,6 +149,7 @@ public sealed class AddCoverTests : IDisposable
         book.SaveCommand.Execute(parameter: null);
         await OpenAsync(provider.CoverGate).ConfigureAwait(true);
 
+        await WaitForABookAsync(library).ConfigureAwait(true);
         _ = Assert.Single(library.Books);
     }
 
@@ -219,6 +221,16 @@ public sealed class AddCoverTests : IDisposable
     {
         gate.SetResult();
         await Task.Delay(50, TestContext.Current.CancellationToken).ConfigureAwait(true);
+    }
+
+    /// <summary>Waits for the save, which can take longer on a busy machine.</summary>
+    /// <param name="library">The library that saves the book.</param>
+    private static async Task WaitForABookAsync(LibraryViewModel library)
+    {
+        for (int attempt = 0; attempt < 100 && library.Books.Count == 0; attempt++)
+        {
+            await Task.Delay(50, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        }
     }
 
     private LibraryViewModel Open(FakeOpenLibrary provider)

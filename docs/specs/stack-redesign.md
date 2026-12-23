@@ -2,15 +2,15 @@
 
 - Related area/domain: whole app UI, search, library storage, backup
 - Complexity: High (new look on every screen and a new storage version)
-- Specification version: 1.1
+- Specification version: 1.2
 - Status: APPROVED
 - Author: Claude (Opus 5.6) for Daniel Kindl
 - Revision date: 2026-12-23
-- Approval reference: Daniel Kindl, 2026-12-22, in the design conversation, for commit 806ae8c. The R-020 change in 1.1: Daniel Kindl, 2026-12-23
+- Approval reference: Daniel Kindl, 2026-12-22, in the design conversation, for commit 806ae8c. The R-020 change in 1.1 and R-062 in 1.2: Daniel Kindl, 2026-12-23
 - Independent review: Antigravity (Gemini 4 Neon) on 0.2, commit 50e3584: READY FOR OWNER APPROVAL
-- Approved snapshot: 806ae8c. This version differs in the approval metadata and R-020
+- Approved snapshot: 806ae8c. This version differs in the approval metadata, R-020 and R-062
 - Supersedes: none. When approved, it replaces the Open Leaf visual decisions in `docs/design/README.md`.
-- Revision reason: the owner asked for a search by words from the title and the author together
+- Revision reason: the owner asked for a message after Check now when there is no update
 
 ## 1. Problem statement
 
@@ -163,6 +163,7 @@ counts and dates in the screens are samples.
 
 - R-060: Settings is one screen with the goal, shelves, covers, backup and updates. AC-060: view tests reach each one. Trace: R-060 -> AC-060 -> view tests.
 - R-061: Update checks, download, install, export, restore, shelves, edit, delete, cover removal and the damaged library recovery keep their 0.3.0 behavior unless a requirement here changes it. AC-061: the existing behavior tests pass. A test changes only where this specification changes what it asserts, and the pull request lists each one. Trace: R-061 -> AC-061 -> test suite.
+- R-062: When Check now finds no update to offer, the settings screen says whether Folium is up to date, the newest version was skipped, or the check failed. The daily check shows no such message. AC-062: view tests show each message, and a failed check never says that Folium is up to date. Trace: R-062 -> AC-062 -> view and view model tests.
 
 ### Constraints
 
@@ -228,3 +229,4 @@ Limits: a small sample on one day. The response shape is not a documented promis
 | 0.2 | REVIEWED - AWAITING OWNER APPROVAL | Claude, 2026-12-22 | R-003, R-004, R-012, R-020, R-021, R-024, R-027, R-033 to R-037, R-040, R-042, R-050, R-053, R-054 | none | Antigravity on 0.1 (3e3a721): REQUEST CHANGES. On 0.2 (50e3584): READY FOR OWNER APPROVAL. After it, only list layout and status text changed | none |
 | 1.0 | APPROVED | Claude, 2026-12-22 | Approval metadata only | 806ae8c | Antigravity on 0.2 (50e3584): READY FOR OWNER APPROVAL | Daniel Kindl, 2026-12-22 |
 | 1.1 | APPROVED | Claude, 2026-12-23 | R-020, AC-020: each word matches the title or the author | none | with the pull request | Daniel Kindl, 2026-12-23 |
+| 1.2 | APPROVED | Claude, 2026-12-23 | R-062, AC-062: Check now says what it found | none | with the pull request | Daniel Kindl, 2026-12-23 |
