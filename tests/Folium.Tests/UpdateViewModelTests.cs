@@ -93,6 +93,29 @@ public sealed class UpdateViewModelTests
 
         Assert.False(viewModel.HasRelease);
         Assert.False(viewModel.HasError);
+        Assert.Empty(viewModel.CheckMessage);
+
+        await viewModel.CheckNowAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal("Could not check for updates.", viewModel.CheckMessage);
+    }
+
+    [Fact]
+    public async Task AnOfferReplacesTheMessageOfAnEarlierCheck()
+    {
+        using SettingsPath settings = new();
+        ChangingSource source = new();
+        DateTimeOffset now = DateTimeOffset.UnixEpoch;
+        using UpdateViewModel viewModel = new(new UpdateCheckService(source, settings.File, () => now), new Installer(), "0.1.0");
+        await viewModel.CheckNowAsync(TestContext.Current.CancellationToken);
+        Assert.Equal("Could not check for updates.", viewModel.CheckMessage);
+        source.Release = Latest;
+        now = now.AddDays(1);
+
+        await viewModel.CheckAtStartAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(viewModel.HasRelease);
+        Assert.Empty(viewModel.CheckMessage);
     }
 
     [Fact]
@@ -264,6 +287,16 @@ public sealed class UpdateViewModelTests
         while (!predicate())
         {
             await Task.Delay(TimeSpan.FromMilliseconds(10), timeout.Token).ConfigureAwait(false);
+        }
+    }
+
+    private sealed class ChangingSource : IReleaseSource
+    {
+        public ReleaseInfo? Release { get; set; }
+
+        public Task<ReleaseInfo?> GetLatestAsync(CancellationToken cancellationToken)
+        {
+            return Task.FromResult(Release);
         }
     }
 

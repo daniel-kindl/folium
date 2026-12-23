@@ -94,7 +94,7 @@ search, the waiting covers are canceled. A cover that is missing or does not loa
 
 ### Updates
 
-Folium checks GitHub for stable releases once per day by default. Turn off update checks in Settings. Folium uses HTTPS for update checks and APK downloads. It sends no account details or device identifiers. Folium does not use update telemetry. When update checks are off, Folium makes no request unless you choose **Check now**.
+Folium checks GitHub for stable releases once per day by default. Turn off update checks in Settings. Folium uses HTTPS for update checks and APK downloads. It sends no account details or device identifiers. Folium does not use update telemetry. When update checks are off, Folium makes no request unless you choose **Check now**. **Check now** also says when Folium is up to date, when you skipped the newest version, and when the check fails.
 
 ### Add a book
 

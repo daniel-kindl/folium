@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 
@@ -46,9 +47,11 @@ public sealed class GitHubReleaseSource(HttpClient client) : IReleaseSource
         return secure && response.IsSuccessStatusCode;
     }
 
+    /// <summary>True for a failed request or an answer that is not JSON. Android gives a WebException when an open connection drops.</summary>
+    /// <param name="exception">The error of the request.</param>
     private static bool IsQuietFailure(Exception exception)
     {
-        return exception is HttpRequestException or OperationCanceledException or JsonException;
+        return exception is HttpRequestException or WebException or IOException or OperationCanceledException or JsonException;
     }
 
     internal static ReleaseInfo? Parse(JsonElement root)

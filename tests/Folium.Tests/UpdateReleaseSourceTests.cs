@@ -50,6 +50,18 @@ public sealed class UpdateReleaseSourceTests
         Assert.Null(await invalidSource.GetLatestAsync(TestContext.Current.CancellationToken));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ADroppedConnectionIsQuiet(bool isWebException)
+    {
+        using ThrowingHandler handler = new(isWebException ? new WebException("Software caused connection abort") : new IOException("Connection reset"));
+        using HttpClient client = new(handler);
+        GitHubReleaseSource source = new(client);
+
+        Assert.Null(await source.GetLatestAsync(TestContext.Current.CancellationToken));
+    }
+
     [Fact]
     public async Task CancellationFromTheHttpHandlerIsQuiet()
     {
@@ -224,17 +236,19 @@ public sealed class UpdateReleaseSourceTests
         CountingSource source = new(expected);
         UpdateCheckService service = new(source, file, () => now);
 
-        Assert.Null(await service.CheckAsync(currentVersion: "0.1.0", force: false, TestContext.Current.CancellationToken));
+        Assert.Equal(new UpdateCheck(UpdateCheckOutcome.NotDue), await service.CheckAsync(currentVersion: "0.1.0", force: false, TestContext.Current.CancellationToken));
         Assert.Equal(0, source.RequestCount);
-        Assert.Equal(expected, await service.CheckAsync(currentVersion: "0.1.0", force: true, TestContext.Current.CancellationToken));
+        Assert.Equal(new UpdateCheck(UpdateCheckOutcome.Available, expected), await service.CheckAsync(currentVersion: "0.1.0", force: true, TestContext.Current.CancellationToken));
         Assert.Equal(1, source.RequestCount);
         Assert.Equal(now, file.Read().LastCheck);
     }
 
     [Theory]
-    [InlineData("0.2.0", "0.1.0")]
-    [InlineData(null, "0.2.0")]
-    public async Task CheckReturnsOnlyReleasesThatPassTheOfferPolicy(string? skippedVersion, string currentVersion)
+    [InlineData("0.2.0", "0.1.0", UpdateCheckOutcome.Skipped)]
+    [InlineData(null, "0.2.0", UpdateCheckOutcome.UpToDate)]
+    [InlineData("0.2.0", "0.3.0", UpdateCheckOutcome.UpToDate)]
+    [InlineData("0.1.5", "0.1.0", UpdateCheckOutcome.Available)]
+    public async Task CheckSaysWhyThereIsNoOffer(string? skippedVersion, string currentVersion, UpdateCheckOutcome expected)
     {
         using TemporaryDirectory directory = new();
         DateTimeOffset now = DateTimeOffset.UnixEpoch;
@@ -243,9 +257,9 @@ public sealed class UpdateReleaseSourceTests
         ReleaseInfo release = new(SemVersion.Parse("0.2.0"), new Uri("https://example.test/app.apk"), 10, "notes", new Uri("https://example.test/release"));
         UpdateCheckService service = new(new CountingSource(release), file, () => now);
 
-        ReleaseInfo? result = await service.CheckAsync(currentVersion, force: true, TestContext.Current.CancellationToken);
+        UpdateCheck result = await service.CheckAsync(currentVersion, force: true, TestContext.Current.CancellationToken);
 
-        Assert.Null(result);
+        Assert.Equal(new UpdateCheck(expected, release), result);
     }
 
     [Fact]
@@ -256,9 +270,9 @@ public sealed class UpdateReleaseSourceTests
         Directory.CreateDirectory(settingsPath);
         UpdateCheckService service = new(new CountingSource(), new UpdateSettingsFile(settingsPath));
 
-        ReleaseInfo? release = await service.CheckAsync("0.1.0", force: true, TestContext.Current.CancellationToken);
+        UpdateCheck result = await service.CheckAsync("0.1.0", force: true, TestContext.Current.CancellationToken);
 
-        Assert.Null(release);
+        Assert.Equal(new UpdateCheck(UpdateCheckOutcome.Failed), result);
     }
 
     [Fact]
@@ -270,9 +284,9 @@ public sealed class UpdateReleaseSourceTests
         BlockingSource source = new();
         UpdateCheckService service = new(source, file, () => now);
 
-        Task<ReleaseInfo?> first = service.CheckAsync("0.1.0", force: false, TestContext.Current.CancellationToken);
+        Task<UpdateCheck> first = service.CheckAsync("0.1.0", force: false, TestContext.Current.CancellationToken);
         await source.Started.Task.WaitAsync(TestContext.Current.CancellationToken);
-        Task<ReleaseInfo?> second = service.CheckAsync("0.1.0", force: false, TestContext.Current.CancellationToken);
+        Task<UpdateCheck> second = service.CheckAsync("0.1.0", force: false, TestContext.Current.CancellationToken);
         _ = source.Complete.TrySetResult(null);
 
         _ = await Task.WhenAll(first, second);
@@ -312,11 +326,11 @@ public sealed class UpdateReleaseSourceTests
         }
     }
 
-    private sealed class ThrowingHandler : HttpMessageHandler
+    private sealed class ThrowingHandler(Exception? failure = null) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            return Task.FromException<HttpResponseMessage>(new HttpRequestException("request failed"));
+            return Task.FromException<HttpResponseMessage>(failure ?? new HttpRequestException("request failed"));
         }
     }
 
