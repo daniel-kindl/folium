@@ -28,10 +28,13 @@ ADD_BY_HAND = 'Add by hand'
 # Add book
 ADD = 'Add to library'
 EDITION = 'Edition, *'
+EDIT_DETAILS = 'Edit details'
+PUBLISHER = 'Publisher'
 TITLE = 'Title'
 AUTHOR = 'Author'
 PAGES_FIELD = 'Pages (optional)'
 KEEP_COVERS = 'Keep covers'
+KEEP_NO_COVERS = 'Don’t keep'
 NO_TITLE_OR_AUTHOR = 'Enter a title and an author.'
 NO_AUTHOR = 'Enter an author.'
 
