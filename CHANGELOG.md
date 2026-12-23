@@ -18,6 +18,7 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 - Ask one time whether to keep covers on the device, in place of a checkbox for each book. Settings has a switch for it.
 - Put the goal, shelves, covers, backup, and updates on one Settings screen. The library menu, the backup screen, and the shelf sheet are removed.
 - Before a restore, show what is replaced on the phone apart from what is in the backup, with the export day.
+- Fix **Delete book** on the book page, which closed the menu and did not ask or delete.
 - Fix the screen for a library that cannot be opened. In 0.3.0, empty shelf sheets cover its restore button.
 - Give Android's accessibility services the role of each control, the selected tab or choice, and the status or sort on the buttons that change them.
 - Show the language of a book by name on its page.

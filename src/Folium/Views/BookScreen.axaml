@@ -31,7 +31,6 @@
                                 <Button.Flyout>
                                     <Flyout Placement="BottomEdgeAlignedRight">
                                         <Button Content="Delete book"
-                                                Command="{Binding AskRemoveCommand}"
                                                 Click="DeleteMenuClick"
                                                 Classes="folium-menu-item folium-danger"
                                                 AutomationProperties.Name="Delete book">
