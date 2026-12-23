@@ -21,6 +21,8 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 - Give Android's accessibility services the role of each control, the selected tab or choice, and the status or sort on the buttons that change them.
 - Show the language of a book by name on its page.
 - Find a saved book by words from its title and its author together.
+- Show the result of **Check now** when there is no update to offer.
+- Fix **Later** and **Skip this version**, which did nothing when an offer appeared on an open screen.
 - Store page counts, progress, start and finish dates, and yearly goals in live storage version 4 and version 3 backups. The first save after the update keeps an exact copy of a version 3 library at `library.json.v3.bak`.
 
 ## 0.3.0

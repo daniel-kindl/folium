@@ -68,6 +68,7 @@
                     </Button>
                 </StackPanel>
             </Border>
+                <TextBlock Text="{Binding Updates.CheckMessage}" Margin="0,8,0,0" TextWrapping="Wrap" IsVisible="{Binding Updates.CheckMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.Name="{Binding Updates.CheckMessage}" AutomationProperties.LiveSetting="Polite" />
                 <views:UpdateCards Margin="0,8,0,0" DataContext="{Binding Updates}" />
             </StackPanel>
         </StackPanel>

@@ -10,18 +10,18 @@ public sealed class UpdatePolicyTests
         ReleaseInfo release = new(new SemVersion(0, 2, 0), new Uri("https://example.test/app.apk"), 10, "notes", new Uri("https://example.test/release"));
 
         Assert.True(UpdatePolicy.IsCheckDue(new UpdateSettings(), DateTimeOffset.UnixEpoch, force: false));
-        Assert.True(UpdatePolicy.ShouldOffer(release, "0.1.0", skippedVersion: null));
+        Assert.Equal(UpdateCheckOutcome.Available, UpdatePolicy.Outcome(release, "0.1.0", skippedVersion: null));
     }
 
     [Theory]
-    [InlineData("0.1.0", null)]
-    [InlineData("0.0.9", null)]
-    [InlineData("0.2.0", "0.2.0")]
-    public void DoesNotOfferEqualOlderOrSkippedRelease(string candidate, string? skipped)
+    [InlineData("0.1.0", null, UpdateCheckOutcome.UpToDate)]
+    [InlineData("0.0.9", null, UpdateCheckOutcome.UpToDate)]
+    [InlineData("0.2.0", "0.2.0", UpdateCheckOutcome.Skipped)]
+    public void DoesNotOfferEqualOlderOrSkippedRelease(string candidate, string? skipped, UpdateCheckOutcome expected)
     {
         ReleaseInfo release = new(SemVersion.Parse(candidate), new Uri("https://example.test/app.apk"), 10, "notes", new Uri("https://example.test/release"));
 
-        Assert.False(UpdatePolicy.ShouldOffer(release, "0.1.0", skipped));
+        Assert.Equal(expected, UpdatePolicy.Outcome(release, "0.1.0", skipped));
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class UpdatePolicyTests
     {
         _ = Assert.Throws<ArgumentNullException>(() => SemVersion.Parse(null!));
         _ = Assert.Throws<ArgumentNullException>(() => UpdatePolicy.IsCheckDue(null!, DateTimeOffset.UnixEpoch));
-        _ = Assert.Throws<ArgumentException>(() => UpdatePolicy.ShouldOffer(release: null, currentVersion: " ", skippedVersion: null));
+        _ = Assert.Throws<ArgumentException>(() => UpdatePolicy.Outcome(release: null, currentVersion: " ", skippedVersion: null));
     }
 
     [Fact]
@@ -77,7 +77,7 @@ public sealed class UpdatePolicyTests
     public void OffersVersionNewerThanTheSkippedVersion()
     {
         ReleaseInfo release = new(SemVersion.Parse("0.3.0"), new Uri("https://example.test/app.apk"), 10, "notes", new Uri("https://example.test/release"));
-        Assert.True(UpdatePolicy.ShouldOffer(release, "0.1.0", skippedVersion: "0.2.0"));
+        Assert.Equal(UpdateCheckOutcome.Available, UpdatePolicy.Outcome(release, "0.1.0", skippedVersion: "0.2.0"));
     }
 
     [Fact]
@@ -87,6 +87,6 @@ public sealed class UpdatePolicyTests
         ReleaseInfo release = new(SemVersion.Parse("0.2.0"), new Uri("https://example.test/app.apk"), 10, "notes", new Uri("https://example.test/release"));
 
         Assert.True(UpdatePolicy.IsCheckDue(new UpdateSettings(LastCheck: now.AddHours(-24)), now, force: false));
-        Assert.True(UpdatePolicy.ShouldOffer(release, "0.1.0", skippedVersion: null));
+        Assert.Equal(UpdateCheckOutcome.Available, UpdatePolicy.Outcome(release, "0.1.0", skippedVersion: null));
     }
 }
