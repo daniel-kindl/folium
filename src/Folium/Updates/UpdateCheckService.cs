@@ -9,11 +9,11 @@ public sealed class UpdateCheckService(IReleaseSource source, UpdateSettingsFile
     private static readonly SemaphoreSlim CheckGate = new(1, 1);
     private readonly Func<DateTimeOffset> _clock = clock ?? (() => DateTimeOffset.UtcNow);
 
-    /// <summary>Returns an eligible release, or null when checks are disabled, not due, or unavailable.</summary>
+    /// <summary>Reads the newest release when a check is due, and says whether to offer it.</summary>
     /// <param name="currentVersion">The installed app version.</param>
     /// <param name="force">Whether a user started the check manually.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    public async Task<ReleaseInfo?> CheckAsync(string currentVersion, bool force, CancellationToken cancellationToken)
+    public async Task<UpdateCheck> CheckAsync(string currentVersion, bool force, CancellationToken cancellationToken)
     {
         await CheckGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -22,7 +22,7 @@ public sealed class UpdateCheckService(IReleaseSource source, UpdateSettingsFile
             DateTimeOffset checkedAt = _clock();
             if (!UpdatePolicy.IsCheckDue(settings, checkedAt, force))
             {
-                return null;
+                return new UpdateCheck(UpdateCheckOutcome.NotDue);
             }
 
             ReleaseInfo? release = await source.GetLatestAsync(cancellationToken).ConfigureAwait(false);
@@ -32,10 +32,10 @@ public sealed class UpdateCheckService(IReleaseSource source, UpdateSettingsFile
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                return null;
+                return new UpdateCheck(UpdateCheckOutcome.Failed);
             }
 
-            return UpdatePolicy.ShouldOffer(release, currentVersion, settings.SkippedVersion) ? release : null;
+            return new UpdateCheck(UpdatePolicy.Outcome(release, currentVersion, settings.SkippedVersion), release);
         }
         finally
         {
