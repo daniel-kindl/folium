@@ -25,5 +25,7 @@ public partial class BookScreen : ScaledView
     private void DeleteMenuClick(object? sender, RoutedEventArgs e)
     {
         this.FindControl<Button>("DetailsMenuButton")?.Flyout?.Hide();
+        // A command on the menu button would not run, because the menu takes its data away when it closes.
+        (DataContext as LibraryViewModel)?.AskRemoveCommand.Execute(parameter: null);
     }
 }
