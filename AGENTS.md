@@ -15,12 +15,18 @@ the installed dkstack skills. This file holds only what is true of Folium.
 
 ## Verification
 
-Run these commands from the repository root, after `dotnet restore --locked-mode`:
+Run these commands from the repository root, after `dotnet restore --locked-mode`. A new machine first needs the SDK of `global.json` and `dotnet workload restore`, as in `ci.yml`.
+The times are from a 2026 desktop, without the wait for another build.
 
-- Format: `dotnet format --verify-no-changes --no-restore`
-- Build: `dotnet build --configuration Release --no-restore`
-- Test: `dotnet test --project tests/Folium.Tests/Folium.Tests.csproj --configuration Release --no-build --no-restore`
-- One test class: add `-- --filter-class Folium.Tests.<Class>` to the test command.
-- Complexity: CI fails a method in `src/Folium` with a CRAP score above 8, and full coverage does not lower a complexity of 9 or more. After you add branches to a method, let the `crap` CI job pass before you ask for a review: `gh workflow run ci.yml --ref <branch>`.
-- Design: `python3 -B -m unittest discover -s docs/design -p 'test_*.py'`, `python3 tools/design/build_lucide.py --check` and `python3 -B docs/research/check_contrast.py`
-- Device: see [docs/device-verification.md](docs/device-verification.md). Use a connected phone.
+- Fast check: `dotnet test --project tests/Folium.Tests/Folium.Tests.csproj --configuration Release --no-restore -- --filter-class Folium.Tests.<Class>` (about 12 s with the build of a change). `--filter-method "*<Name>"` runs one test.
+- All tests: the same command without `-- --filter-class` (about 45 s). It includes the headless view tests.
+- Format: `dotnet format --verify-no-changes --no-restore` (about 30 s). Without `--verify-no-changes` it fixes the layout.
+- Complexity: `tools/crap.sh` (about 60 s). It fails a method in `src/Folium` with a CRAP score above 8, and full coverage does not lower a complexity of 9 or more. Run it after you add branches to a method.
+- Design: `python3 -B -m unittest discover -s docs/design -p 'test_*.py'`, `python3 tools/design/build_lucide.py --check` and `python3 -B docs/research/check_contrast.py` (1 s together)
+- Full check: `tools/gate.sh` (about 3 min 20 s). It is the `build` and `crap` jobs of CI. Run it before each handoff. The `mutation` job runs only in CI: `gh workflow run ci.yml --ref <branch>`.
+- Build the app for a phone: `dotnet build src/Folium.Android --configuration Verification --no-restore -p:FoliumVerification=true -p:ApplicationId=dev.danielkindl.folium.verify -p:DebugSymbols=true` (about 90 s, then 40 s). It has its own application ID, library and fake Open Library.
+- Run: `python3 tools/android/verify.py --serial <serial> --flow start` (about 20 s). Ready when it prints `PASS: start`. Stop: `adb -s <serial> uninstall dev.danielkindl.folium.verify`.
+- Exercise: `python3 tools/android/verify.py --serial <serial>` drives the real app on a connected phone (about 11 min). Run only the flows of your change with `--flow add finish` (30 s to 2 min each). The flows are in [docs/device-verification.md](docs/device-verification.md).
+- Reproduce: a failed gate step and a failed device flow print their command. For a failed test, use `--filter-method`. A device flow starts with the same data each time.
+- Diagnose: a failed view test prints the visible text and the buttons under `Standard output`. The gate writes to `TestResults/gate/`, CRAP to `TestResults/crap.log`, and a device flow writes screenshots, the accessibility tree and the app log to `TestResults/android/<flow>/`.
+- Oracle: `tests/`, `tools/android/`, `tools/check-coverage.py`, `tools/crap-coverage-dotnet`, `tools/crap.sh`, `tools/gate.sh`, `docs/design/test_tokens.py`, `docs/research/check_contrast.py`, `.github/workflows/ci.yml`, `CodeMetricsConfig.txt`, `.editorconfig`, `Directory.Build.props`, `global.json`. Add new checks freely. Do not change or remove an existing expectation, skip or runner setting without the owner's decision. A new control name in `tools/android/screen_names.py` is not such a change.

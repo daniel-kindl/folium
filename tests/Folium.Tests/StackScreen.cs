@@ -66,7 +66,8 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
         HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
         await using (session.ConfigureAwait(false))
         {
-            await session.Dispatch(() => Show(test, scale, library), TestContext.Current.CancellationToken).ConfigureAwait(false);
+            ITestOutputHelper? output = TestContext.Current.TestOutputHelper;
+            await session.Dispatch(() => Show(test, scale, library, output), TestContext.Current.CancellationToken).ConfigureAwait(false);
         }
     }
 
@@ -74,7 +75,8 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
     /// <param name="test">The test.</param>
     /// <param name="scale">The text scale.</param>
     /// <param name="library">The library to show.</param>
-    public static void Show(Action<StackScreen> test, double scale, LibraryViewModel library)
+    /// <param name="output">The test output for a failure. Null uses the output of the current test.</param>
+    public static void Show(Action<StackScreen> test, double scale, LibraryViewModel library, ITestOutputHelper? output = null)
     {
         App app = Assert.IsType<App>(Application.Current);
         app.ApplySystemFontScale(scale);
@@ -84,7 +86,7 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
             Window window = new() { Content = view, Width = 360, Height = 800 };
             window.Show();
             window.UpdateLayout();
-            test(new StackScreen(view, window, library));
+            ScreenReport.OnFailure(window, output ?? TestContext.Current.TestOutputHelper, () => test(new StackScreen(view, window, library)));
             window.Close();
         }
         finally
