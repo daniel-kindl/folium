@@ -134,7 +134,7 @@ public sealed class FileBookStoreTests : IDisposable
         store.Replace(snapshot);
 
         Assert.Equal(Encoding.UTF8.GetBytes(legacy), File.ReadAllBytes(LibraryPath + ".v2.bak"));
-        Assert.Equal(4, JsonDocument.Parse(File.ReadAllText(LibraryPath)).RootElement.GetProperty("version").GetInt32());
+        Assert.Equal(4, JsonElement.Parse(File.ReadAllText(LibraryPath)).GetProperty("version").GetInt32());
         Assert.Equal(bookId, Assert.Single(store.Read().Books).Id);
     }
 

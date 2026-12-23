@@ -11,7 +11,7 @@ public partial class CoverTile : UserControl
 {
     private OnlineCover? _onScreen;
 
-    /// <summary>Loads the markup. The mutation compile does not run the Avalonia source generator.</summary>
+    /// <summary>Loads the markup.</summary>
     public CoverTile()
     {
         AvaloniaXamlLoader.Load(this);

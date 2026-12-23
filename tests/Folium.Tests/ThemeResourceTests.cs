@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Xml.Linq;
 using Avalonia;
@@ -29,7 +30,7 @@ public sealed class ThemeResourceTests
                     string key = "Folium" + char.ToUpperInvariant(role[0]) + role[1..] + "Brush";
                     Assert.True(Application.Current!.Resources.TryGetResource(key, variant, out object? value), key);
                     SolidColorBrush brush = Assert.IsType<SolidColorBrush>(value);
-                    Assert.Equal(TokenColor(theme, role), brush.Color.ToString());
+                    Assert.Equal(TokenColor(theme, role), brush.Color.ToString(format: null, CultureInfo.InvariantCulture));
                 }
             }
         }, TestContext.Current.CancellationToken);
@@ -137,7 +138,7 @@ public sealed class ThemeResourceTests
         foreach (string name in new[] { "MainView.axaml", "FindScreen.axaml", "AddBookScreen.axaml", "SpineRow.axaml" })
         {
             XDocument view = XDocument.Load(Path.Combine(views, name));
-            Assert.DoesNotContain(view.Descendants().Attributes(), attribute => attribute.Value.StartsWith('#'));
+            Assert.DoesNotContain(view.Descendants().Attributes(), attribute => attribute.Value.StartsWith('#', StringComparison.Ordinal));
         }
 
         string stylePath = Path.Combine(RepositoryRoot(), "src", "Folium", "Styles", "ThemeStyles.axaml");
@@ -179,7 +180,7 @@ public sealed class ThemeResourceTests
         string path = Path.Combine(RepositoryRoot(), "docs", "design", "tokens.json");
         using JsonDocument tokens = JsonDocument.Parse(File.ReadAllText(path));
         string color = tokens.RootElement.GetProperty("color").GetProperty(theme).GetProperty(role).GetString()!;
-        return Color.Parse(color).ToString();
+        return Color.Parse(color).ToString(format: null, CultureInfo.InvariantCulture);
     }
 
     private static double TokenNumber(string[] path)

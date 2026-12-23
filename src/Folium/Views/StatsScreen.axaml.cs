@@ -8,7 +8,7 @@ namespace Folium.Views;
 /// <summary>The finished books of one year, by month and against a goal.</summary>
 public partial class StatsScreen : ScaledView
 {
-    /// <summary>Loads the markup. The mutation compile does not run the Avalonia source generator.</summary>
+    /// <summary>Loads the markup.</summary>
     public StatsScreen()
     {
         AvaloniaXamlLoader.Load(this);

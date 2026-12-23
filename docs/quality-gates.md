@@ -35,11 +35,9 @@ These are minimum floors, not substitutes for meaningful assertions.
 
 ## Mutation testing
 
-The `mutation` CI job installs pinned Stryker.NET 5.0.0 and runs from
+The `mutation` CI job installs pinned Stryker.NET 5.2.0 and runs from
 `tests/Folium.Tests`. It uses the Microsoft Testing Platform runner.
 VSTest does not activate mutants in this xUnit project.
-`MainView` loads its XAML with `AvaloniaXamlLoader`.
-The mutation compile does not run the Avalonia source generator.
 Its config mutates `Books`, `Storage`, `Updates`, and `LibraryQuery.cs` source files.
 The mutation score must be at least 70%. An 85% score is the preferred target.
 

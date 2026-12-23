@@ -75,7 +75,7 @@ public sealed class CoverStorageTests : IDisposable
         Assert.Equal(legacy, File.ReadAllBytes(LibraryPath));
         store.Replace(new([original], []));
         Assert.Equal(legacy, File.ReadAllBytes(LibraryPath + ".v1.bak"));
-        Assert.Equal(4, JsonDocument.Parse(File.ReadAllText(LibraryPath)).RootElement.GetProperty("version").GetInt32());
+        Assert.Equal(4, JsonElement.Parse(File.ReadAllText(LibraryPath)).GetProperty("version").GetInt32());
         Book restored = Assert.Single(LibraryBackup.Read(LibraryBackup.ExportSnapshot(store.Read())));
         Assert.Equal(book with { Metadata = null }, restored with { Metadata = null });
         Assert.Equal(book.Metadata! with { Cover = default }, restored.Metadata! with { Cover = default });

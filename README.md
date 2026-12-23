@@ -2,15 +2,15 @@
 
 Folium is an offline-first Android app for a personal book library. A person can add, browse, edit, and remove books on the device, and can mark a book as to read, reading, or finished. A person can also search Open Library by title, author or ISBN and add an edition as a book.
 
-Built with .NET 10 and Avalonia.
+Built with .NET 11 and Avalonia.
 
 [![CI](https://github.com/daniel-kindl/folium/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/daniel-kindl/folium/actions/workflows/ci.yml)
 [![Release](https://github.com/daniel-kindl/folium/actions/workflows/release.yml/badge.svg)](https://github.com/daniel-kindl/folium/actions/workflows/release.yml)
 [![Latest release](https://img.shields.io/github/v/release/daniel-kindl/folium?label=latest)](https://github.com/daniel-kindl/folium/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![API 31+](https://img.shields.io/badge/API-31%2B-brightgreen)](https://developer.android.com/)
-[![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![Avalonia](https://img.shields.io/badge/Avalonia-12.1.6-8B44AC)](https://avaloniaui.net)
+[![.NET](https://img.shields.io/badge/.NET-11-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![Avalonia](https://img.shields.io/badge/Avalonia-12.2.2-8B44AC)](https://avaloniaui.net)
 
 Download the [latest GitHub release](https://github.com/daniel-kindl/folium/releases/latest) APK. Folium is not distributed on Google Play.
 
@@ -229,7 +229,7 @@ From the repository root, install the required .NET workload and restore depende
 
 ```sh
 dotnet workload restore
-dotnet restore --locked-mode
+dotnet restore --locked-mode -p:Configuration=Release
 ```
 
 ### Build and test

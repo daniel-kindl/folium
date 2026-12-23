@@ -7,7 +7,7 @@ namespace Folium.Views;
 /// <summary>The goal, the shelves, the covers, the backup and the updates.</summary>
 public partial class SettingsScreen : ScaledView
 {
-    /// <summary>Loads the markup. The mutation compile does not run the Avalonia source generator.</summary>
+    /// <summary>Loads the markup.</summary>
     public SettingsScreen()
     {
         AvaloniaXamlLoader.Load(this);

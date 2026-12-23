@@ -5,7 +5,7 @@ the installed dkstack skills. This file holds only what is true of Folium.
 
 ## Project facts
 
-- Folium is an offline-first Android book library in .NET 10 and Avalonia. The [README](README.md) describes its behavior and [CONTEXT.md](CONTEXT.md) its terms.
+- Folium is an offline-first Android book library in .NET 11 and Avalonia. The [README](README.md) describes its behavior and [CONTEXT.md](CONTEXT.md) its terms.
 - Current specification: [Stack redesign](docs/specs/stack-redesign.md). Its [screens](docs/specs/stack-redesign/screens.html) are the approved design.
 - Design tokens: [docs/design/tokens.json](docs/design/tokens.json), described in [docs/design/README.md](docs/design/README.md).
 - `src/Folium` has no Android type. Android code is in `src/Folium.Android`.
@@ -15,7 +15,7 @@ the installed dkstack skills. This file holds only what is true of Folium.
 
 ## Verification
 
-Run these commands from the repository root, after `dotnet restore --locked-mode`. A new machine first needs the SDK of `global.json` and `dotnet workload restore`, as in `ci.yml`.
+Run these commands from the repository root, after `dotnet restore --locked-mode -p:Configuration=Release`. A new machine first needs the SDK of `global.json` and `dotnet workload restore`, as in `ci.yml`.
 The times are from a 2026 desktop, without the wait for another build.
 
 - Fast check: `dotnet test --project tests/Folium.Tests/Folium.Tests.csproj --configuration Release --no-restore -- --filter-class Folium.Tests.<Class>` (about 12 s with the build of a change). `--filter-method "*<Name>"` runs one test.

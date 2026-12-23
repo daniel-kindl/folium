@@ -27,7 +27,7 @@ import screen_names as ui  # noqa: E402
 PACKAGE = 'dev.danielkindl.folium.verify'
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-APK = ROOT / f'src/Folium.Android/bin/Verification/net10.0-android/{PACKAGE}-Signed.apk'
+APK = ROOT / f'src/Folium.Android/bin/Verification/net11.0-android/{PACKAGE}-Signed.apk'
 LIBRARY = 'files/verification-library.json'
 DUNE = 'Dune, Frank Herbert, Reading, 25%*'
 ROLES = {'button': 'Button', 'field': 'EditText', 'switch': 'Switch'}
@@ -138,7 +138,7 @@ class Phone:
         parents = {child: parent for parent in tree.iter() for child in parent}
         left, top, right, bottom = bounds(node)
         while (node := parents.get(node)) is not None and node.tag == 'node':
-            if node.get('class').endswith('ScrollViewer'):
+            if node.get('class').endswith('ScrollView'):
                 x1, y1, x2, y2 = bounds(node)
                 left, top, right, bottom = max(left, x1), max(top, y1), min(right, x2), min(bottom, y2)
         return left, top, right, bottom
@@ -186,7 +186,7 @@ class Phone:
         raise CheckFailed(f'The screen does not show {name!r} ({kind or "any control"}), also not after scrolling.')
 
     def scroll(self, tree, direction):
-        areas = [area for area in map(bounds, (node for node in self.nodes(tree) if node.get('class').endswith('ScrollViewer')))
+        areas = [area for area in map(bounds, (node for node in self.nodes(tree) if node.get('class').endswith('ScrollView')))
                  if area[3] - area[1] > 400 and area[2] - area[0] > 400]
         if areas:
             left, top, right, bottom = areas[-1]

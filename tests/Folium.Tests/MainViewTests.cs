@@ -108,7 +108,7 @@ public sealed class MainViewTests : IDisposable
     private static string? Binding(XElement element, string attributeName)
     {
         string? value = element.Attribute(attributeName)?.Value;
-        if (value?.StartsWith("{Binding ", StringComparison.Ordinal) != true || !value.EndsWith('}'))
+        if (value?.StartsWith("{Binding ", StringComparison.Ordinal) != true || !value.EndsWith('}', StringComparison.Ordinal))
         {
             return null;
         }

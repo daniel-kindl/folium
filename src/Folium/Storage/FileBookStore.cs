@@ -92,7 +92,7 @@ public sealed class FileBookStore : IBookStore
 
     private HashSet<string> SaveCovers(List<StoredBook?> books)
     {
-        HashSet<string> saved = new(StringComparer.Ordinal);
+        HashSet<string> saved = [with(StringComparer.Ordinal)];
         foreach (StoredBook? book in books)
         {
             if (book!.Metadata is { Cover.IsEmpty: false } metadata)
@@ -254,7 +254,7 @@ public sealed class FileBookStore : IBookStore
     {
         List<Shelf> shelves = ToShelves(document);
         HashSet<Guid> shelfIds = [.. shelves.Select(shelf => shelf.Id)];
-        List<Book> books = new(document.Books!.Count);
+        List<Book> books = [with(document.Books!.Count)];
         HashSet<Guid> bookIds = [];
         foreach (StoredBook? stored in document.Books)
         {
@@ -289,9 +289,9 @@ public sealed class FileBookStore : IBookStore
             throw Unreadable();
         }
 
-        List<Shelf> shelves = new(document.Shelves.Count);
+        List<Shelf> shelves = [with(document.Shelves.Count)];
         HashSet<Guid> ids = [];
-        HashSet<string> names = new(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> names = [with(StringComparer.OrdinalIgnoreCase)];
         foreach (StoredShelf? stored in document.Shelves)
         {
             shelves.Add(ReadShelf(stored, ids, names));
@@ -374,9 +374,9 @@ public sealed class FileBookStore : IBookStore
 
     private List<StoredShelf?> ToStoredShelves(IReadOnlyList<Shelf> shelves)
     {
-        List<StoredShelf?> stored = new(shelves.Count);
+        List<StoredShelf?> stored = [with(shelves.Count)];
         HashSet<Guid> ids = [];
-        HashSet<string> names = new(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> names = [with(StringComparer.OrdinalIgnoreCase)];
         foreach (Shelf shelf in shelves)
         {
             stored.Add(ToStoredShelf(shelf, ids, names));
@@ -413,7 +413,7 @@ public sealed class FileBookStore : IBookStore
 
     private List<StoredBook?> ToStoredBooks(IReadOnlyList<Book> books, HashSet<Guid> shelfIds)
     {
-        List<StoredBook?> stored = new(books.Count);
+        List<StoredBook?> stored = [with(books.Count)];
         HashSet<Guid> ids = [];
         foreach (Book book in books)
         {

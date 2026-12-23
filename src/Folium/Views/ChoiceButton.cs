@@ -7,18 +7,11 @@ using Avalonia.Controls;
 namespace Folium.Views;
 
 /// <summary>A tab or a choice. It tells a screen reader whether it is selected. The theme sets the value with the look.</summary>
-public sealed class ChoiceButton : Button
+public sealed partial class ChoiceButton : Button
 {
     /// <summary>Whether the button is the selected one.</summary>
-    public static readonly StyledProperty<bool> IsSelectedProperty =
-        AvaloniaProperty.Register<ChoiceButton, bool>(nameof(IsSelected));
-
-    /// <summary>Whether the button is the selected one.</summary>
-    public bool IsSelected
-    {
-        get => GetValue(IsSelectedProperty);
-        set => SetValue(IsSelectedProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial bool IsSelected { get; set; }
 
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(Button);

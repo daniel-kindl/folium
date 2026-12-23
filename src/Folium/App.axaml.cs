@@ -101,7 +101,7 @@ public class App : Application
 
     private Dictionary<string, double> ReadBaseFontMetrics()
     {
-        Dictionary<string, double> metrics = new(StringComparer.Ordinal);
+        Dictionary<string, double> metrics = [with(StringComparer.Ordinal)];
         foreach (string key in FontMetricKeys)
         {
             if (!Resources.TryGetResource(key, ThemeVariant.Light, out object? value)

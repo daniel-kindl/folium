@@ -7,7 +7,7 @@ public partial class MainView : ScaledView
 {
     private readonly LibraryFocus _focus;
 
-    /// <summary>Loads the view markup. The mutation compile does not run the Avalonia source generator.</summary>
+    /// <summary>Loads the view markup.</summary>
     public MainView()
     {
         AvaloniaXamlLoader.Load(this);

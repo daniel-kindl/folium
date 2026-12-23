@@ -173,7 +173,7 @@ public sealed class PersonalLibrary
     /// <exception cref="Storage.LibraryStoreException">The store cannot write the change.</exception>
     public void SetGoal(int year, int? books)
     {
-        Dictionary<int, int> goals = new(Goals);
+        Dictionary<int, int> goals = [with(Goals)];
         _ = goals.Remove(year);
         if (books is int goal)
         {

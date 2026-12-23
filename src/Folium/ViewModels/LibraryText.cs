@@ -5,13 +5,14 @@ namespace Folium.ViewModels;
 /// <summary>The words that the library screen builds from its state.</summary>
 internal static class LibraryText
 {
-    private static readonly HashSet<string> SortModes = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> SortModes =
+    [
+        with(StringComparer.Ordinal),
         "title-asc",
         "title-desc",
         "author-asc",
         "author-desc",
-    };
+    ];
 
     internal static bool IsSort(string sort)
     {

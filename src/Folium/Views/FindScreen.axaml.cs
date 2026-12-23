@@ -9,7 +9,7 @@ namespace Folium.Views;
 /// <summary>The search for a saved or a new book.</summary>
 public partial class FindScreen : ScaledView
 {
-    /// <summary>Loads the markup. The mutation compile does not run the Avalonia source generator.</summary>
+    /// <summary>Loads the markup.</summary>
     public FindScreen()
     {
         AvaloniaXamlLoader.Load(this);
