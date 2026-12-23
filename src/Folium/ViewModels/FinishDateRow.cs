@@ -48,7 +48,7 @@ public sealed class FinishDateRow : ObservableModel
     public string OtherYearLabel => IsOtherYear ? BookDetails.DateText(_date) : "Other year";
 
     /// <summary>The saved day, else the words of the choice.</summary>
-    public string DayLabel => IsDay ? BookDetails.DateText(_date) : "Exact date";
+    public string DayLabel => IsDay ? BookDetails.DateText(_date) : "Date";
 
     /// <summary>True when the current year is saved.</summary>
     public bool IsThisYear => IsYear(_thisYear);
@@ -72,7 +72,7 @@ public sealed class FinishDateRow : ObservableModel
     public string OtherYearName => Name(OtherYearLabel, IsOtherYear);
 
     /// <summary>The spoken name of the choice of a day.</summary>
-    public string DayName => Name(DayLabel, IsDay);
+    public string DayName => Name(IsDay ? DayLabel : "Exact date", IsDay);
 
     /// <summary>The message for a year that the book cannot have. Empty when there is none.</summary>
     public string Error { get; private set; } = "";

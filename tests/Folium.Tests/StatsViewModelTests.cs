@@ -200,7 +200,7 @@ public sealed class StatsViewModelTests
         Assert.Equal(DateChoice.Year, library.Reading!.Date!.Choice);
         library.Reading.Date.YearText = "2019";
         library.Reading.ConfirmDate();
-        Assert.Equal((true, "2019", "Exact date"), (row.IsOtherYear, row.OtherYearLabel, row.DayLabel));
+        Assert.Equal((true, "2019", "Date"), (row.IsOtherYear, row.OtherYearLabel, row.DayLabel));
 
         row.DayCommand.Execute(parameter: null);
         Assert.Equal(DateChoice.Day, library.Reading.Date!.Choice);

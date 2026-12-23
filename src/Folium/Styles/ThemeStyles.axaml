@@ -510,6 +510,10 @@
         <Setter Property="Margin" Value="0,0,8,8" />
         <Setter Property="FontSize" Value="{DynamicResource FoliumLabelSmallFontSize}" />
     </Style>
+    <Style Selector="Button.folium-chip.folium-tight">
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="MinWidth" Value="{StaticResource FoliumTouchTargetMin}" />
+    </Style>
     <Style Selector="Button.folium-chip.folium-primary, Button.folium-tab.folium-selected">
         <Setter Property="views:ChoiceButton.IsSelected" Value="True" />
     </Style>

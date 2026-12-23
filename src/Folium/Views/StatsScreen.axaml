@@ -64,7 +64,7 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="vm:BookRow">
-                                                <Border CornerRadius="{StaticResource FoliumCoverCornerRadius}" ClipToBounds="True">
+                                                <Border CornerRadius="{StaticResource FoliumCoverCornerRadius}" BorderBrush="{DynamicResource FoliumMutedBrush}" BorderThickness="1" ClipToBounds="True">
                                                     <views:BookSpine Book="{Binding}" IsSolid="True" />
                                                 </Border>
                                             </DataTemplate>
