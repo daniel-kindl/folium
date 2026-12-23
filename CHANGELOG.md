@@ -4,6 +4,8 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 
 ## Unreleased
 
+## 0.4.0
+
 - Show the library as a stack of book spines, with the book you started last on a large card at the top. The cover grid and its saved choice are removed.
 - New app icon: an open book whose pages are two leaves.
 - Track reading progress by page or percentage, record start and finish dates, and undo a status change.
@@ -28,6 +30,37 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 - Fix **Later** and **Skip this version**, which did nothing when an offer appeared on an open screen.
 - Store page counts, progress, start and finish dates, and yearly goals in live storage version 4 and version 3 backups. The first save after the update keeps an exact copy of a version 3 library at `library.json.v3.bak`.
 - Build with .NET 11 and Avalonia 12.2. The app now targets Android 17 and still runs on Android 12 or later.
+
+### Features
+
+- store reading progress, dates and goals ([#58](https://github.com/daniel-kindl/folium/pull/58))
+- show the library as a stack of spines ([#59](https://github.com/daniel-kindl/folium/pull/59))
+- suggest editions and order requests ([#60](https://github.com/daniel-kindl/folium/pull/60))
+- find and add a book in one flow ([#61](https://github.com/daniel-kindl/folium/pull/61))
+- show covers and ask once to keep them ([#62](https://github.com/daniel-kindl/folium/pull/62))
+- add yearly stats and a goal ([#63](https://github.com/daniel-kindl/folium/pull/63))
+- add settings and rebuild the restore ([#64](https://github.com/daniel-kindl/folium/pull/64))
+- show the result of Check now ([#67](https://github.com/daniel-kindl/folium/pull/67))
+- make the three tabs equal ([#70](https://github.com/daniel-kindl/folium/pull/70))
+- give each screen one main thing ([#71](https://github.com/daniel-kindl/folium/pull/71))
+- add the leaf book app icon ([#73](https://github.com/daniel-kindl/folium/pull/73))
+
+### Fixes
+
+- give controls a role and a selected state ([#65](https://github.com/daniel-kindl/folium/pull/65))
+- search saved books by each word ([#66](https://github.com/daniel-kindl/folium/pull/66))
+- ask before deleting from the book menu ([#68](https://github.com/daniel-kindl/folium/pull/68))
+- polish the chart, dates and edit form ([#75](https://github.com/daniel-kindl/folium/pull/75))
+
+### Other changes
+
+- draft Stack redesign spec
+- fix Stack spec review findings
+- record Stack spec review
+- approve Stack spec and update AGENTS.md
+- make the app checks easy to run ([#69](https://github.com/daniel-kindl/folium/pull/69))
+- move to .NET 11 and Avalonia 12.2 ([#72](https://github.com/daniel-kindl/folium/pull/72))
+- run the shared check scripts ([#74](https://github.com/daniel-kindl/folium/pull/74))
 
 ## 0.3.0
 
