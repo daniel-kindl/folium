@@ -33,7 +33,7 @@ python3 tools/android/verify.py --serial SERIAL
 | `editions` | More results, more editions, an edition without an author | 2 min 15 s |
 | `damaged_cover` | A cover that is not a picture | 45 s |
 | `lifecycle` | Resume from the Home screen, landscape, portrait | 35 s |
-| `storage` | Upgrade a version 1 library, recover from a missing cover file | 55 s |
+| `storage` | Upgrade a version 1 library, finish the book, recover from a missing cover file | 1 min 20 s |
 
 - Run one or more flows: `--flow add finish`. Each flow starts with empty app data and runs alone.
 - Look at a screen in another state: `--theme light`, `--text-scale 2.0`. The script restores the values of the phone.

@@ -606,7 +606,8 @@ def by_hand(phone):
     phone.tap(ui.FIND_OR_ADD)
     phone.tap(ui.ADD_BY_HAND)
     phone.type(ui.TITLE, 'Discarded draft')
-    phone.start()
+    phone.tap(ui.BACK)
+    phone.tap(ui.BACK)
     phone.wait('Edited device test, Fixture author, To read')
     expect(phone.titles(), ['Edited device test'], 'The books after a discarded draft')
     phone.done('Discard a draft')
@@ -717,14 +718,26 @@ def storage(phone):
     expect(saved['metadata'].get('cover') or '', '', 'The cover bytes in the library file')
     expect(phone.saved_cover(saved), COVER, 'The saved cover')
     expect(phone.library()['version'], 4, 'The version of the upgraded library')
+    expect_details(saved, metadata)
     expect(phone.read(LIBRARY + '.v1.bak').decode(), legacy, 'The rollback copy')
     phone.done('Upgrade a version 1 library and keep the old file')
 
     phone.start()
     phone.tap('Storage fixture, Fixture author, Reading*')
     phone.wait(ui.SAVED_COVER)
+    phone.reach('English, Fixture publisher, 2001*')
     phone.expect_book('Storage fixture', readingStatus='reading', id=book['id'])
-    phone.done('Keep the cover and the status after an offline restart')
+    phone.tap(ui.FINISH)
+    phone.tap(ui.TODAY)
+    phone.tap(ui.FINISH_BOOK)
+    phone.expect_book('Storage fixture', readingStatus='finished')
+    phone.start()
+    phone.tap('Storage fixture, Fixture author, Finished')
+    phone.wait(ui.SAVED_COVER)
+    saved = phone.expect_book('Storage fixture', readingStatus='finished', id=book['id'])
+    expect_details(saved, metadata)
+    expect(phone.saved_cover(saved), COVER, 'The cover after two restarts')
+    phone.done('Keep the cover, the details and each status after two offline restarts')
 
     name = f'folium-verify-{int(time.time())}.json'
     backup = json.dumps({'kind': 'personal-library-backup', 'version': 1, 'books': [book]})
@@ -744,6 +757,12 @@ def storage(phone):
         phone.done('Recover the library from a backup')
     finally:
         phone.remove_documents(name)
+
+
+def expect_details(book, metadata):
+    """Compares the Open Library details. The cover is in its own file."""
+    for field in metadata.keys() - {'cover'}:
+        expect(book['metadata'].get(field), metadata[field], f'{field} of {book["title"]!r}')
 
 
 def sample_library(phone, started=None, goals=(12,)):
@@ -831,7 +850,8 @@ def main():
     restore = None
     # A time limit of the caller sends SIGTERM and a closed terminal sends SIGHUP. The phone must get its settings back.
     for ending in signal.SIGTERM, signal.SIGHUP:
-        signal.signal(ending, lambda number, _: sys.exit(128 + number))
+        if signal.getsignal(ending) != signal.SIG_IGN:  # nohup ignores SIGHUP on purpose.
+            signal.signal(ending, lambda number, _: sys.exit(128 + number))
     try:
         require_verification_apk(args.apk)
         phone.require_ready()
