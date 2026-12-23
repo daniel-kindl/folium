@@ -1131,6 +1131,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     {
         CloseLayers();
         Stats?.Select(year: null);
+        Updates?.ClearCheckMessage();
         SetScreen(Screen.Settings);
     }
 

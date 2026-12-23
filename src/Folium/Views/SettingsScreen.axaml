@@ -60,6 +60,7 @@
                     <TextBlock Text="{Binding Updates.VersionText}" VerticalAlignment="Center" TextWrapping="Wrap" />
                     <Button Content="Check now" Command="{Binding Updates.CheckNowCommand}" />
                 </WrapPanel>
+                <TextBlock Text="{Binding Updates.CheckMessage}" Margin="0,0,0,16" TextWrapping="Wrap" IsVisible="{Binding Updates.CheckMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.Name="{Binding Updates.CheckMessage}" AutomationProperties.LiveSetting="Polite" />
                 <views:UpdateCards DataContext="{Binding Updates}" />
             </StackPanel>
         </StackPanel>
