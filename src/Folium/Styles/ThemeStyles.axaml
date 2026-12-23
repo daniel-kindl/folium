@@ -112,6 +112,10 @@
         <Setter Property="BorderBrush" Value="{DynamicResource FoliumDividerBrush}" />
     </Style>
     <!-- The Fluent theme paints its own hover, pressed and disabled fills on the presenter. These rules keep Folium colors. -->
+    <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
     <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource AncestorType=Button}}" />
         <Setter Property="BorderBrush" Value="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=Button}}" />

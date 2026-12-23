@@ -1,10 +1,18 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<views:ScaledView xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:vm="using:Folium.ViewModels"
              xmlns:views="using:Folium.Views"
              x:Class="Folium.Views.MainView"
              x:DataType="vm:LibraryViewModel">
+    <UserControl.Styles>
+        <Style Selector="UniformGrid.folium-actions">
+            <Setter Property="Columns" Value="2" />
+        </Style>
+        <Style Selector="UserControl:large UniformGrid.folium-actions">
+            <Setter Property="Columns" Value="1" />
+        </Style>
+    </UserControl.Styles>
     <Grid RowDefinitions="Auto,*,Auto">
         <!-- App bar -->
         <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="16,8,8,0" MinHeight="56" IsVisible="{Binding ShowAppBar}">
@@ -66,7 +74,7 @@
                     </Border>
                     <Border Classes="folium-card">
                         <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
-                            <TextBlock Text="Shelves (optional)" Classes="folium-section" />
+                            <TextBlock Text="Shelves (optional)" Classes="folium-section" TextWrapping="Wrap" />
                             <TextBlock Text="A book can be on more than one shelf." Classes="folium-caption folium-muted" TextWrapping="Wrap" />
                             <ItemsControl ItemsSource="{Binding ShelfState.MembershipChoices}">
                                 <ItemsControl.ItemTemplate>
@@ -150,16 +158,15 @@
             </ScrollViewer>
             <views:SystemBarFill Grid.Row="1" Classes="folium-nav-fill" VerticalAlignment="Bottom" />
             <Border Grid.Row="1" Classes="folium-nav-bar" Padding="16,12,16,16">
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource FoliumSpacingSm}">
+                <UniformGrid Classes="folium-actions" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
                     <Button Content="Cancel"
                             Command="{Binding CancelCommand}"
                             HorizontalAlignment="Stretch" Classes="folium-text" />
-                    <Button Grid.Column="1"
-                            Content="Save book"
+                    <Button Content="Save book"
                             Command="{Binding SaveCommand}"
                             Classes="folium-primary"
                             HorizontalAlignment="Stretch" />
-                </Grid>
+                </UniformGrid>
             </Border>
         </Grid>
 
@@ -210,10 +217,10 @@
                                        AutomationProperties.LiveSetting="Assertive" />
                         </StackPanel>
                     </ScrollViewer>
-                    <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource FoliumSpacingSm}" Margin="{StaticResource FoliumTopSpacingSm}">
+                    <UniformGrid Grid.Row="3" Classes="folium-actions" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}" Margin="{StaticResource FoliumTopSpacingSm}">
                         <Button Content="Cancel" Command="{Binding ShelfState.CloseChecklistCommand}" Classes="folium-text" />
-                        <Button Grid.Column="1" Content="Save shelves" Command="{Binding ShelfState.SaveMembershipCommand}" Classes="folium-primary" />
-                    </Grid>
+                        <Button Content="Save shelves" Command="{Binding ShelfState.SaveMembershipCommand}" Classes="folium-primary" />
+                    </UniformGrid>
                 </Grid>
             </Border>
 
@@ -255,4 +262,4 @@
 
         <views:DeleteBookDialog Grid.RowSpan="3" IsVisible="{Binding ShowConfirm}" />
     </Grid>
-</UserControl>
+</views:ScaledView>

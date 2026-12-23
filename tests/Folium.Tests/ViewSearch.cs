@@ -93,12 +93,13 @@ internal static class ViewSearch
             .Skip(1).Select(button => $"{Name(button)}")];
     }
 
-    /// <summary>The texts that end in an ellipsis.</summary>
+    /// <summary>The texts that end in an ellipsis or are wider than their space.</summary>
     /// <param name="root">The view to search.</param>
     public static string[] CutText(this Control root)
     {
         return [.. root.GetVisualDescendants().OfType<TextBlock>()
-            .Where(text => text.IsEffectivelyVisible && text.TextLayout.TextLines.Any(line => line.HasCollapsed)).Select(text => text.Text ?? "")];
+            .Where(text => text.IsEffectivelyVisible && (text.TextLayout.TextLines.Any(line => line.HasCollapsed) || text.TextLayout.Width > text.Bounds.Width + 1))
+            .Select(text => text.Text ?? "")];
     }
 
     /// <summary>The texts of one panel that are drawn over each other.</summary>

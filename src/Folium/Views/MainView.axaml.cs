@@ -1,10 +1,9 @@
-using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 
 namespace Folium.Views;
 
 /// <summary>The screen that shows the personal library.</summary>
-public partial class MainView : UserControl
+public partial class MainView : ScaledView
 {
     private readonly LibraryFocus _focus;
 
