@@ -1,416 +1,888 @@
 #!/usr/bin/env python3
-"""Exercise Folium through Android accessibility. Use an isolated verification APK."""
+"""Drive the real Folium app on a phone through Android accessibility.
+
+The check uses its own application ID and its own library, so it never touches an installed Folium.
+Each flow starts with empty app data and runs alone. See docs/device-verification.md.
+"""
 import argparse
 import base64
 import hashlib
 import json
 import re
 import shlex
+import shutil
+import signal
 import subprocess
+import sys
 import time
 import xml.etree.ElementTree as ET
+from datetime import date
+from os import environ
 from pathlib import Path
 from zipfile import ZipFile
 
-PACKAGE = 'dev.danielkindl.folium'
+sys.dont_write_bytecode = True
+import screen_names as ui  # noqa: E402
+
+PACKAGE = 'dev.danielkindl.folium.verify'
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+APK = ROOT / f'src/Folium.Android/bin/Verification/net10.0-android/{PACKAGE}-Signed.apk'
+LIBRARY = 'files/verification-library.json'
+DUNE = 'Dune, Frank Herbert, Reading, 25%*'
+ROLES = {'button': 'Button', 'field': 'EditText', 'switch': 'Switch'}
+COVER = HERE.joinpath('fixtures/cover.png').read_bytes()
+MONTHS = ('January', 'February', 'March', 'April', 'May', 'June',
+          'July', 'August', 'September', 'October', 'November', 'December')
+PICKERS = ('com.google.android.documentsui', 'com.android.documentsui')
+NOT_RUN = 3
+FLOW_LIMIT = 900
 
 
-class Device:
+class CheckFailed(AssertionError):
+    """The app did not do what the check expects."""
+
+
+class PhoneNotReady(RuntimeError):
+    """The phone cannot run the check. This says nothing about the app."""
+
+
+def day(value):
+    return f'{value.day} {MONTHS[value.month - 1]} {value.year}'
+
+
+def expect(actual, expected, what):
+    if actual != expected:
+        raise CheckFailed(f'{what}: expected {expected!r}, got {actual!r}.')
+
+
+def bounds(node):
+    return tuple(map(int, re.findall(r'\d+', node.get('bounds'))))
+
+
+class Phone:
     def __init__(self, serial, output):
         self.serial = serial
+        self.root = output
         self.output = output
-        self.output.mkdir(parents=True, exist_ok=True)
-        self.events = []
-        self.pids = set()
+        self.passed = []
+        self.unnamed = set()
+        self.pid = None
+        self.started = None
 
-    def adb(self, *args, binary=False):
-        result = subprocess.run(['adb', '-s', self.serial, *args], check=True,
-                                capture_output=True, timeout=20)
+    # Android
+
+    def adb(self, *args, text=None, binary=False, check=True):
+        result = subprocess.run(['adb', '-s', self.serial, *args], capture_output=True, timeout=60,
+                                input=text.encode() if isinstance(text, str) else text)
+        if check and result.returncode != 0:
+            raise RuntimeError(f'adb {" ".join(args)}: {(result.stderr or result.stdout).decode().strip()}')
         return result.stdout if binary else result.stdout.decode().strip()
 
-    def shell(self, *args):
-        return self.adb('shell', shlex.join(args))
+    def shell(self, *args, **options):
+        return self.adb('shell', shlex.join(args), **options)
 
-    def tree(self):
-        try:
-            self.shell('rm', '-f', '/data/local/tmp/folium-verification.xml')
-            result = self.shell('uiautomator', 'dump', '/data/local/tmp/folium-verification.xml')
-            if 'ERROR:' in result:
-                raise RuntimeError('Android accessibility dump failed: ' + result)
-            return ET.fromstring(self.shell('cat', '/data/local/tmp/folium-verification.xml'))
-        except subprocess.CalledProcessError as error:
-            raise RuntimeError('Android accessibility did not produce a fresh dump.') from error
+    def app_shell(self, script, **options):
+        return self.shell('run-as', PACKAGE, 'sh', '-c', script, **options)
 
-    def nodes(self, tree, text, cls=None):
-        nodes = [n for n in tree.iter('node') if n.get('package') == PACKAGE]
-        matches = [n for n in nodes
-                   if (n.get('text') == text or n.get('content-desc') == text)
-                   and (cls is None or n.get('class') == cls)]
-        if not matches and cls == 'TextBox':
-            labels = [n for n in nodes if n.get('class') == 'TextBlock' and n.get('text') == text]
-            if labels:
-                bottom = list(map(int, re.findall(r'\d+', labels[0].get('bounds'))))[3]
-                candidates = [n for n in nodes if n.get('class') == 'TextBox'
-                              and int(re.findall(r'\d+', n.get('bounds'))[1]) >= bottom]
-                matches = sorted(candidates, key=lambda n: int(re.findall(r'\d+', n.get('bounds'))[1]))[:1]
-        if not matches and cls == 'TextBox' and text == 'Book title':
-            matches = [n for n in nodes if n.get('class') == 'TextBox'][:1]
-        return matches
+    def require_ready(self):
+        if 'mWakefulness=Awake' not in self.shell('dumpsys', 'power'):
+            raise PhoneNotReady('The screen is off. Wake and unlock the phone.')
+        if re.search(r'^\s*(mIsShowing|showing)=true', self.shell('dumpsys', 'window', 'policy'), re.MULTILINE):
+            raise PhoneNotReady('The phone is locked. Unlock it.')
+        self.dump()
 
-    def wait(self, text, cls=None, timeout=25):
-        end = time.monotonic() + timeout
-        while time.monotonic() < end:
-            tree = self.tree()
-            found = self.nodes(tree, text, cls)
+    def dump(self):
+        """The accessibility tree, or None while the screen moves."""
+        text = self.adb('exec-out', 'uiautomator dump /dev/tty 2>&1', check=False)
+        end = text.rfind('</hierarchy>')
+        if end >= 0:
+            try:
+                return ET.fromstring(text[text.index('<?xml'):end + len('</hierarchy>')])
+            except (ET.ParseError, ValueError):
+                return None
+        if 'Killed' in text and 'already registered' in self.shell('logcat', '-d', '-t', '300', 'AndroidRuntime:E', '*:S'):
+            holders = re.findall(r'ActiveInstrumentation\{\S+ \{([^/}]+)', self.shell('dumpsys', 'activity', 'processes'))
+            raise PhoneNotReady('Another UI automation client holds the phone: '
+                                f'{", ".join(sorted(set(holders))) or "unknown"}. Close its session and run again.')
+        return None
+
+    # Screen
+
+    def nodes(self, tree, packages=(PACKAGE,)):
+        return [] if tree is None else [node for node in tree.iter('node') if node.get('package') in packages]
+
+    def match(self, tree, name, kind=None, packages=(PACKAGE,)):
+        """The nodes with an accessible name. A sheet comes after the screen that it covers, so the last one is on top."""
+        def named(node):
+            texts = (node.get('text'), node.get('content-desc'))
+            return any(text.startswith(name[:-1]) for text in texts) if name.endswith('*') else name in texts
+
+        def of_kind(node):
+            role = node.get('class').split('.')[-1]
+            return kind is None or role == ROLES[kind]
+
+        nodes = self.nodes(tree, packages)
+        found = [node for node in nodes if of_kind(node) and named(node)]
+        if not found and kind == 'field':
+            # Android gives some fields only their value. The label is then the last text before the field.
+            labels = [index for index, node in enumerate(nodes) if named(node)]
+            after = nodes[labels[-1] + 1:] if labels else []
+            found = [node for node in after if of_kind(node)][:1]
             if found:
-                return found[0]
-            time.sleep(.3)
-        self.capture('failure')
-        raise AssertionError(f'Android UI does not contain {text!r} ({cls}).')
+                self.unnamed.add(name)
+        return found
 
-    def tap(self, text, cls='Button', tree=None):
-        node = self.wait(text, cls) if tree is None else self.nodes(tree, text, cls)[0]
-        assert node.get('enabled') == 'true', f'{text!r} is disabled.'
-        x1, y1, x2, y2 = map(int, re.findall(r'\d+', node.get('bounds')))
-        assert x2 > x1 and y2 > y1, f'{text!r} has no visible bounds.'
-        self.shell('input', 'tap', str((x1+x2)//2), str((y1+y2)//2))
+    def visible(self, tree, node):
+        """The part of a node inside its scroll areas. Android also reports what is behind the bottom bar."""
+        parents = {child: parent for parent in tree.iter() for child in parent}
+        left, top, right, bottom = bounds(node)
+        while (node := parents.get(node)) is not None and node.tag == 'node':
+            if node.get('class').endswith('ScrollViewer'):
+                x1, y1, x2, y2 = bounds(node)
+                left, top, right, bottom = max(left, x1), max(top, y1), min(right, x2), min(bottom, y2)
+        return left, top, right, bottom
 
-    def hide_keyboard(self):
-        self.shell('input', 'keyevent', '111')
-        time.sleep(.4)
+    def wait(self, name, kind=None, timeout=20, packages=(PACKAGE,)):
+        """Waits for a control and returns its node."""
+        end = time.monotonic() + timeout
+        while True:
+            tree = self.dump()
+            found = self.match(tree, name, kind, packages)
+            if found:
+                return found[-1]
+            self.require_alive()
+            if time.monotonic() > end:
+                raise CheckFailed(f'The screen does not show {name!r} ({kind or "any control"}) after {timeout} s.')
 
-    def enter(self, label, text, replace=False):
-        self.tap(label, 'TextBox')
-        if replace:
-            self.shell('input', 'keycombination', '113', '29')
-            self.shell('input', 'keyevent', '67')
-        self.shell('input', 'text', text.replace(' ', '%s'))
+    def wait_without(self, name, beside, timeout=20):
+        """Waits for a screen that shows one control. The same screen must not show the other one."""
+        end = time.monotonic() + timeout
+        while not self.match(tree := self.dump(), beside):
+            self.require_alive()
+            if time.monotonic() > end:
+                raise CheckFailed(f'The screen does not show {beside!r} after {timeout} s.')
+        expect(len(self.match(tree, name)), 0, f'Controls with the name {name!r}')
 
-    def scroll_to(self, text, cls='Button'):
-        for _ in range(12):
-            tree = self.tree()
-            found = self.nodes(tree, text, cls)
-            if found and found[0].get('enabled') == 'true':
-                return found[0]
-            if found and found[0].get('enabled') != 'true':
-                pass
-            self.scroll()
-        raise AssertionError(f'{text!r} is not reachable by scrolling.')
+    def reach(self, name, kind=None, patience=6):
+        """Waits until the middle of a control is on the screen. Then scrolls down and up to find it."""
+        end = time.monotonic() + patience
+        moves, before = [1] * 8 + [-1] * 12, None
+        while moves:
+            tree = self.dump()
+            found = self.match(tree, name, kind)
+            for node in reversed(found):
+                left, top, right, bottom = self.visible(tree, node)
+                if right - left > 40 and bottom - top > 40:
+                    return node, ((left + right) // 2, (top + bottom) // 2)
+            self.require_alive()
+            if found or time.monotonic() > end:
+                now = [(node.get('text'), node.get('bounds')) for node in self.nodes(tree)]
+                if now == before:  # The end of the scroll area. Turn around, or stop.
+                    moves = [move for move in moves if move != direction]
+                if moves:
+                    before, direction = now, moves.pop(0)
+                    self.scroll(tree, direction)
+        raise CheckFailed(f'The screen does not show {name!r} ({kind or "any control"}), also not after scrolling.')
 
-    def mode(self, mode):
-        self.shell('run-as', PACKAGE, 'sh', '-c', 'printf %s ' + shlex.quote(mode) + ' > files/verification-mode')
+    def scroll(self, tree, direction):
+        areas = [area for area in map(bounds, (node for node in self.nodes(tree) if node.get('class').endswith('ScrollViewer')))
+                 if area[3] - area[1] > 400 and area[2] - area[0] > 400]
+        if areas:
+            left, top, right, bottom = areas[-1]
+            step = bottom - top
+            # Up goes in smaller steps, so that it stops at places that down passed.
+            start, stop = (bottom - step // 5, top + step // 5) if direction > 0 else (top + step * 2 // 5, top + step * 7 // 10)
+            self.shell('input', 'swipe', str((left + right) // 2), str(start), str((left + right) // 2), str(stop), '700')
 
-    def assert_saved_cover(self):
-        tree = self.tree()
-        assert not self.nodes(tree, 'No saved cover', 'TextBlock'), 'Native decoder displayed the fallback.'
-        images = [n for n in tree.iter('node') if n.get('resource-id') == 'SavedCover'
-                  or n.get('class') in ('Image', 'LocalCover')]
-        assert images, 'No native cover image node.'
-        assert any((lambda b: b[2] > b[0] and b[3] > b[1])(list(map(int, re.findall(r'\d+', n.get('bounds')))))
-                   for n in images), 'Saved cover has no visible bounds.'
+    def tap(self, name, kind='button'):
+        node, (x, y) = self.reach(name, kind)
+        if node.get('enabled') != 'true':
+            raise CheckFailed(f'{name!r} is disabled.')
+        self.shell('input', 'tap', str(x), str(y))
 
-    def save_logs(self):
-        for pid in self.pids:
-            log = self.adb('logcat', '-d', '--pid='+pid)
-            self.output.joinpath('app-'+pid+'.log').write_text(log)
-            assert not re.search(r'FATAL EXCEPTION|Fatal signal|ANR in ' + PACKAGE, log), 'App crash or ANR in process logs.'
-
-    def search(self, title='Dune'):
-        self.tap('Find a book online')
-        self.enter('Book title', title, replace=True)
-        self.hide_keyboard()
-        self.tap('Search Open Library')
-        self.wait('Choose a book to see its editions.', 'TextBlock')
-
-    def preview(self, edition='Dune'):
-        self.tap('Dune')
-        self.wait('Choose an edition to preview its metadata.', 'TextBlock')
-        self.scroll_to(edition)
-        self.tap(edition)
-        self.wait('Metadata from Open Library. Nothing has been saved.', 'TextBlock')
-        self.scroll_to('Review and save')
-
-    def import_save(self, title, keep_cover):
-        self.tap('Review and save')
-        self.wait('Add a book', 'TextBlock')
-        self.enter('Title', title, replace=True)
-        self.back()
-        self.enter('Publisher', 'Device publisher', replace=True)
-        self.capture('import-keyboard')
-        self.hide_keyboard()
-        tree = self.tree()
-        save = next((n for n in self.nodes(tree, 'Save', 'Button') if n.get('enabled') == 'true'), None)
-        if save is None:
-            raise AssertionError('Save is not visible after keyboard dismissal.')
-        self.tap('Save', tree=tree)
-        time.sleep(.5)
-        boxes = [n for n in self.tree().iter('node') if n.get('class') == 'CheckBox']
-        assert len(boxes) == 1 and boxes[0].get('checked') == 'false', 'Cover permission must start unchecked.'
-        if keep_cover:
-            self.tap('I have permission to save this cover on my device', 'CheckBox')
-        self.capture('import-permission-'+str(keep_cover).lower())
-        self.tap('Save')
-        self.wait(title, 'Button')
-
+    def type(self, name, text, enter=False):
+        self.tap(name, 'field')
+        self.shell('input', 'keycombination', '113', '29')
+        self.shell('input', 'keyevent', '67')
+        if text:
+            self.shell('input', 'text', text.replace(' ', '%s'))
+        if enter:
+            self.shell('input', 'keyevent', '66')
 
     def back(self):
         self.shell('input', 'keyevent', '4')
 
-    def capture(self, name):
-        focus = self.shell('dumpsys', 'window')
-        current = next((line for line in focus.splitlines() if 'mCurrentFocus=' in line), '')
-        if PACKAGE not in current:
-            self.output.joinpath(name+'-unavailable.txt').write_text('Folium is not in the foreground. No screenshot captured.\n')
-            return
-        self.output.joinpath(name+'.png').write_bytes(self.adb('exec-out', 'screencap', '-p', binary=True))
-        self.output.joinpath(name+'.xml').write_text(ET.tostring(self.tree(), encoding='unicode'))
+    # Document picker
 
-    def record(self, name):
-        self.events.append(name)
-        self.output.joinpath('steps.json').write_text(json.dumps(self.events, indent=2))
-        print('PASS:', name, flush=True)
+    def picker(self, find, what):
+        """Waits for a control of the Android document picker."""
+        end = time.monotonic() + 20
+        while time.monotonic() < end:
+            found = [node for node in self.nodes(self.dump(), PICKERS) if find(node)]
+            if found:
+                left, top, right, bottom = bounds(found[0])
+                self.shell('input', 'tap', str((left + right) // 2), str((top + bottom) // 2))
+                return
+        raise CheckFailed(f'The document picker does not show {what}.')
 
-    def start(self):
-        self.shell('am', 'force-stop', PACKAGE)
-        self.shell('monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1')
-        self.wait('Library', 'TextBlock')
-        self.pids.add(self.shell('pidof', PACKAGE).split()[0])
+    def save_document(self, name):
+        self.picker(lambda node: node.get('resource-id') == 'android:id/title' and node.get('class').endswith('EditText'), 'the file name')
+        self.shell('input', 'keycombination', '113', '29')
+        self.shell('input', 'keyevent', '67')
+        self.shell('input', 'text', name)
+        self.picker(lambda node: node.get('resource-id') == 'android:id/button1', 'the save button')
+
+    def open_document(self, name):
+        self.picker(lambda node: node.get('text') == name, name)
+
+    def remove_documents(self, name):
+        for path in self.documents(name):
+            self.shell('rm', path)
+
+    def documents(self, name):
+        return self.shell('find', '/sdcard/', '-name', name, '-not', '-path', '*/Android/*', check=False).splitlines()
+
+    def remember_look(self):
+        """Returns a function that restores the theme and the text size of the phone."""
+        night = self.shell('cmd', 'uimode', 'night').split()[-1]
+        scale = self.shell('settings', 'get', 'system', 'font_scale')
+
+        def restore():
+            try:
+                self.shell('cmd', 'uimode', 'night', night)
+            finally:
+                if scale == 'null':
+                    self.shell('settings', 'delete', 'system', 'font_scale')
+                else:
+                    self.shell('settings', 'put', 'system', 'font_scale', scale)
+
+        return restore
+
+    def look(self, theme, text_scale):
+        """Sets the theme and the text size of the phone."""
+        if theme:
+            self.shell('cmd', 'uimode', 'night', 'yes' if theme == 'dark' else 'no')
+        if text_scale:
+            self.shell('settings', 'put', 'system', 'font_scale', str(text_scale))
+
+    # App data
+
+    def reset(self):
+        self.pid = None
+        self.shell('pm', 'clear', PACKAGE)
+
+    def write(self, path, data):
+        self.app_shell(f'mkdir -p {shlex.quote(str(Path(path).parent))} && cat > {shlex.quote(path)}', text=data)
+
+    def provider(self, mode):
+        """The answer of the fixture provider: '' for a normal answer, 'offline' for no connection."""
+        self.write('files/verification-mode', mode)
+
+    def read(self, path):
+        return self.adb('exec-out', f'run-as {PACKAGE} cat {shlex.quote(path)}', binary=True)
 
     def library(self):
-        return json.loads(self.shell('run-as', PACKAGE, 'sh', '-c',
-                                     '''if [ -f files/verification-library.json ]; then cat files/verification-library.json; else printf '%s' '{"version":1,"books":[]}'; fi'''))
+        return json.loads(self.read(LIBRARY))
+
+    def book(self, title):
+        found = [book for book in self.library()['books'] if book['title'] == title]
+        expect(len(found), 1, f'Saved books with the title {title!r}')
+        return found[0]
+
+    def expect_book(self, title, timeout=5, **values):
+        """Waits until the saved book has the values. A value of None means that the field is not saved."""
+        end = time.monotonic() + timeout
+        while True:
+            book = self.book(title)
+            actual = {key: book.get(key) for key in values}
+            if actual == values:
+                return book
+            if time.monotonic() > end:
+                expect(actual, values, f'The saved book {title!r}')
+            time.sleep(.3)
+
+    def titles(self):
+        return [book['title'] for book in self.library()['books']]
 
     def saved_cover(self, book):
-        if book.get('coverFile') is None:
-            return base64.b64decode(book.get('metadata', {}).get('cover', ''))
-        reference = book['coverFile']
-        assert re.fullmatch(r'[0-9a-f]{64}', reference), 'Invalid saved cover reference.'
-        data = self.adb('exec-out', 'run-as', PACKAGE, 'cat',
-                        'files/verification-library.json.covers/' + reference, binary=True)
-        assert hashlib.sha256(data).hexdigest() == reference, 'Saved cover integrity check failed.'
+        reference = book.get('coverFile')
+        if reference is None:
+            return None
+        data = self.read(f'{LIBRARY}.covers/{reference}')
+        expect(hashlib.sha256(data).hexdigest(), reference, 'The hash of the saved cover file')
         return data
 
-    def scroll(self):
-        size = list(map(int, re.findall(r'\d+', self.shell('wm', 'size').splitlines()[-1])))
-        w, h = size[-2:]
-        tree = self.tree()
-        viewers = [n for n in tree.iter('node') if n.get('class') == 'ScrollViewer' and n.get('scrollable') == 'true']
-        if viewers:
-            bounds = list(map(int, re.findall(r'\d+', viewers[-1].get('bounds'))))
-            x = (bounds[0]+bounds[2])//2
-            self.shell('input', 'swipe', str(x), str(bounds[3]-80), str(x), str(bounds[1]+100), '450')
-        else:
-            self.shell('input', 'swipe', str(w//2), str(h*3//4), str(w//2), str(h//3), '450')
+    def has(self, name):
+        return name in self.app_shell('ls files').split()
+
+    def wait_saved(self, title):
+        """Waits until the library file exists. Folium writes it when the person saves the first book."""
+        self.wait(f'{title} is saved in your library.')
+        expect(self.has(Path(LIBRARY).name), True, 'A saved library')
+
+    def wait_switch(self, name, on):
+        end = time.monotonic() + 10
+        while (state := self.wait(name, 'switch').get('checked')) != str(on).lower():
+            if time.monotonic() > end:
+                expect(state, str(on).lower(), f'The switch {name!r}')
+
+    def today(self):
+        return date.fromisoformat(self.shell('date', '+%F'))
+
+    # App
+
+    def start(self, ready=ui.LIBRARY):
+        """Starts the app again in a new process. It is ready when the bottom bar shows."""
+        self.require_no_crash()
+        self.pid = None
+        self.shell('am', 'force-stop', PACKAGE)
+        self.launch()
+        self.wait(ready, timeout=40)
+        self.pid = self.shell('pidof', PACKAGE, check=False)
+
+    def launch(self):
+        self.shell('monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1')
+
+    def require_alive(self):
+        if self.pid and self.shell('pidof', PACKAGE, check=False) != self.pid:
+            raise CheckFailed('The Folium process stopped.')
+
+    def app_log(self):
+        uid = re.search(r'uid:(\d+)', self.shell('pm', 'list', 'packages', '-U', PACKAGE))
+        since = ['-T', self.started] if self.started else []
+        return self.shell('logcat', '-d', *since, f'--uid={uid.group(1)}', check=False) if uid else ''
+
+    def require_no_crash(self):
+        if self.started and (crash := re.search(r'.*(FATAL EXCEPTION|Fatal signal|FATAL UNHANDLED).*', self.app_log())):
+            raise CheckFailed(f'The app log has a crash: {crash.group(0).strip()}')
+
+    # Evidence
+
+    def capture(self, name):
+        focus = self.shell('dumpsys', 'window')
+        if not re.search(r'mCurrentFocus=.*' + re.escape(PACKAGE), focus):
+            return  # Never keep a picture of another app.
+        self.output.joinpath(name + '.png').write_bytes(self.adb('exec-out', 'screencap -p', binary=True))
+
+    def done(self, step):
+        self.passed.append(step)
+        self.capture(f'{len(self.passed):02}-' + re.sub(r'\W+', '-', step.lower())[:50])
+        print('PASS:', step, flush=True)
+
+    def report_failure(self, flow, error, command):
+        try:
+            tree = self.dump()
+            texts = dict.fromkeys(node.get('text') for node in self.nodes(tree) if node.get('text'))
+            self.capture('failure')
+            if texts:
+                self.output.joinpath('failure.xml').write_text(ET.tostring(tree, encoding='unicode'))
+            self.output.joinpath('app.log').write_text(self.app_log())
+        except (RuntimeError, subprocess.TimeoutExpired) as problem:
+            texts = [f'unknown: {problem}']
+        print(f'FAIL: {flow}, after step {self.passed[-1] if self.passed else "none"!r}\n  {error}\n'
+              f'  On the screen: {" | ".join(texts) or "Folium is not on the screen"}\n'
+              f'  Screenshot, tree and app log: {self.output}\n  Reproduce: {command}', file=sys.stderr)
+
+
+# Flows
+
+def add(phone):
+    """Find a book, add it with its cover, start it, update the page."""
+    phone.start()
+    phone.wait(ui.EMPTY)
+    phone.done('Open an empty library')
+
+    phone.tap(ui.FIND_OR_ADD)
+    phone.type(ui.FIND_FIELD, 'dune', enter=True)
+    phone.tap('Dune, Frank Herbert*')
+    phone.wait(ui.EDITION)
+    expect(phone.has(Path(LIBRARY).name), False, 'A saved library before the save')
+    phone.tap(ui.ADD)
+    phone.tap(ui.KEEP_COVERS)
+    phone.wait_saved('Dune')
+    book = phone.expect_book('Dune', author='Frank Herbert', readingStatus='to-read', pageCount=412, startedOn=None)
+    expect(phone.saved_cover(book), COVER, 'The saved cover')
+    phone.done('Find a book and add it with its cover')
+
+    phone.start()
+    phone.tap('Dune, Frank Herbert, To read')
+    phone.wait(ui.SAVED_COVER)
+    today = phone.today()
+    phone.tap(ui.START_READING)
+    phone.wait('page 0 of 412')
+    phone.expect_book('Dune', readingStatus='reading', startedOn=today.isoformat(), progress=0)
+    phone.done('Start the book')
+
+    phone.tap(ui.UPDATE_PAGE)
+    phone.type(ui.PAGE_FIELD, '103')
+    phone.tap(ui.SAVE_PAGE)
+    phone.wait('page 103 of 412')
+    phone.wait('25%')
+    phone.expect_book('Dune', progress=103)
+    phone.done('Update the page')
+
+
+def no_cover(phone):
+    """Go back from the form, change the publisher, add a book without its cover, edit it offline."""
+    phone.start()
+    phone.tap(ui.FIND_OR_ADD)
+    phone.type(ui.FIND_FIELD, 'dune', enter=True)
+    phone.tap('Dune, Frank Herbert*')
+    phone.wait(ui.EDITION)
+    phone.back()
+    phone.wait(ui.ONLINE_RESULTS)
+    expect(phone.has(Path(LIBRARY).name), False, 'A saved library after Back')
+    phone.done('Go back from the form to the results')
+    phone.tap('Dune, Frank Herbert*')
+    phone.tap(ui.EDIT_DETAILS)
+    phone.type(ui.PUBLISHER, 'Device publisher')
+    phone.tap(ui.ADD)
+    phone.tap(ui.KEEP_NO_COVERS)
+    phone.wait_saved('Dune')
+    book = phone.expect_book('Dune', coverFile=None)
+    expect(book['metadata']['publisher'], 'Device publisher', 'The saved publisher')
+    phone.done('Change the publisher and add the book without its cover')
+
+    phone.provider('offline')
+    phone.start()
+    phone.tap('Dune, Frank Herbert, To read')
+    phone.wait_without(ui.SAVED_COVER, beside=ui.START_READING)
+    phone.tap(ui.EDIT_BOOK)
+    phone.type(ui.AUTHOR, 'Offline author')
+    phone.tap(ui.SAVE_BOOK)
+    phone.wait(ui.START_READING)
+    phone.expect_book('Dune', author='Offline author', readingStatus='to-read', pageCount=412, coverFile=None)
+    phone.done('Edit the book offline')
+
+
+def finish(phone):
+    """Finish a book with a date, see it in the stats, set a goal."""
+    today = phone.today()
+    sample_library(phone, started=today.isoformat(), goals=())
+    phone.start()
+    phone.tap(DUNE)
+    phone.tap(ui.FINISH)
+    phone.tap(ui.YESTERDAY)
+    phone.tap(ui.FINISH_BOOK)
+    phone.wait(ui.BEFORE_START)
+    phone.tap(ui.TODAY)
+    phone.tap(ui.FINISH_BOOK)
+    phone.wait(f'Finished {day(today)}')
+    phone.expect_book('Dune', readingStatus='finished', startedOn=today.isoformat(), finishedOn=today.isoformat(), progress=None)
+    phone.done('Finish the book with a date')
+
+    phone.start()
+    phone.tap(ui.STATS)
+    phone.wait('books finished')
+    finished = [int(month == today.month) + int(month == 1) for month in range(1, 13)]
+    phone.wait(ui.MONTHS + ', '.join(f'{name} {count}' for name, count in zip(MONTHS, finished)))
+    phone.wait('684')
+    phone.tap(ui.SET_GOAL)
+    phone.type(ui.GOAL_FIELD, '12')
+    phone.tap(ui.SAVE_GOAL)
+    phone.wait('10 more to reach your goal of 12')
+    expect(phone.library()['goals'], [{'year': today.year, 'books': 12}], 'The saved goals')
+    phone.done('See the stats and set a goal')
+
+
+def offline(phone):
+    """Use the saved library without a connection, search again with one, edit a book offline."""
+    sample_library(phone)
+    phone.provider('offline')
+    phone.start()
+    phone.wait(DUNE)
+    phone.tap(ui.FIND_OR_ADD)
+    phone.type(ui.FIND_FIELD, 'herbert dune', enter=True)
+    phone.wait(ui.OFFLINE)
+    phone.wait(ui.SAVED_MATCHES)
+    phone.wait(DUNE)
+    phone.done('Restart offline, find the saved book, see the offline message')
+    phone.provider('')
+    phone.tap(ui.TRY_AGAIN)
+    phone.reach('Dune, Frank Herbert, 1965*')
+    phone.done('Try the search again online')
+
+    phone.provider('offline')
+    phone.start()
+    phone.tap(DUNE)
+    phone.reach('English, Ace, 1990*')
+    phone.tap(ui.EDIT_BOOK)
+    phone.type(ui.AUTHOR, 'Offline author')
+    phone.tap(ui.SAVE_BOOK)
+    phone.reach('English, Ace, 1990*')
+    book = phone.expect_book('Dune', author='Offline author', readingStatus='reading', progress=103, pageCount=412)
+    expect(book['metadata']['publisher'], 'Ace', 'The publisher after the edit')
+    expect(phone.saved_cover(book), COVER, 'The cover after the edit')
+    phone.done('Edit a book offline and keep its cover, progress and details')
+
+
+def settings(phone):
+    """Change a setting and keep it after a restart."""
+    sample_library(phone)
+    phone.start()
+    phone.tap(ui.SETTINGS)
+    phone.reach(f'Goal, 12 books in {phone.today().year}')
+    phone.wait_switch(ui.KEEP_COVERS_SETTING, on=False)
+    phone.tap(ui.KEEP_COVERS_SETTING, 'switch')
+    phone.wait_switch(ui.KEEP_COVERS_SETTING, on=True)
+    phone.start()
+    phone.tap(ui.SETTINGS)
+    phone.wait_switch(ui.KEEP_COVERS_SETTING, on=True)
+    phone.done('Change the cover setting and keep it after a restart')
+
+
+def backup(phone):
+    """Export a backup, change a book, restore the backup through the Android document picker."""
+    sample_library(phone)
+    before = phone.library()
+    name = f'folium-verify-{int(time.time())}.json'
+    try:
+        phone.start()
+        phone.tap(ui.SETTINGS)
+        phone.tap(ui.EXPORT)
+        phone.save_document(name)
+        phone.wait(ui.EXPORT)
+        expect(len(phone.documents(name)), 1, f'Backup files with the name {name}')
+        phone.done('Export a backup')
+
+        phone.start()
+        phone.tap('Middlemarch, George Eliot, To read')
+        phone.tap(ui.START_READING)
+        phone.expect_book('Middlemarch', readingStatus='reading')
+        phone.start()
+        phone.tap(ui.SETTINGS)
+        phone.tap(ui.RESTORE)
+        phone.open_document(name)
+        phone.reach('Dune')
+        phone.tap(ui.REPLACE)
+        phone.wait('Middlemarch, George Eliot, To read', timeout=30)
+        expect_same_library(phone.library(), before)
+        expect(phone.saved_cover(phone.book('Dune')), COVER, 'The cover after the restore')
+        phone.done('Change a book and restore the library from the backup')
+    finally:
+        phone.remove_documents(name)
+
+
+def expect_same_library(actual, before):
+    """Compares the books, shelves and goals. An empty field and a missing field are the same."""
+    def filled(value):
+        if isinstance(value, dict):
+            return {key: kept for key, item in value.items() if (kept := filled(item)) not in (None, '', [], {})}
+        return [filled(item) for item in value] if isinstance(value, list) else value
+
+    actual, before = filled(actual), filled(before)
+    expect([book['title'] for book in actual['books']], [book['title'] for book in before['books']], 'The restored titles')
+    for new, old in zip(actual['books'], before['books']):
+        for field in old.keys() | new.keys():
+            expect(new.get(field), old.get(field), f'{field} of {old["title"]!r} after the restore')
+    for part in ('shelves', 'goals'):
+        expect(actual.get(part), before.get(part), f'The {part} after the restore')
+
+
+def by_hand(phone):
+    """Add a book by hand, edit it, discard a draft."""
+    phone.start()
+    phone.tap(ui.ADD_BY_HAND)
+    phone.tap(ui.ADD)
+    phone.wait(ui.NO_TITLE_OR_AUTHOR)
+    phone.type(ui.TITLE, 'Device test')
+    phone.type(ui.AUTHOR, 'Fixture author')
+    phone.tap(ui.ADD)
+    phone.wait_saved('Device test')
+    phone.expect_book('Device test', author='Fixture author', readingStatus='to-read')
+    phone.done('Add a book by hand')
+
+    phone.start()
+    phone.tap('Device test, Fixture author, To read')
+    phone.tap(ui.EDIT_BOOK)
+    phone.type(ui.TITLE, 'Edited device test')
+    phone.tap(ui.SAVE_BOOK)
+    phone.wait(ui.START_READING)
+    phone.expect_book('Edited device test', author='Fixture author')
+    phone.done('Edit the book')
+
+    phone.start()
+    phone.tap(ui.FIND_OR_ADD)
+    phone.tap(ui.ADD_BY_HAND)
+    phone.type(ui.TITLE, 'Discarded draft')
+    phone.tap(ui.BACK)
+    phone.tap(ui.BACK)
+    phone.wait('Edited device test, Fixture author, To read')
+    expect(phone.titles(), ['Edited device test'], 'The books after a discarded draft')
+    phone.done('Discard a draft')
+
+
+def delete(phone):
+    """Delete a book, after Keep book and Back kept it."""
+    sample_library(phone)
+    phone.start()
+    phone.tap(DUNE)
+    ask_to_delete(phone)
+    phone.tap(ui.KEEP_BOOK)
+    ask_to_delete(phone)
+    phone.back()
+    phone.wait(ui.UPDATE_PAGE)
+    expect(phone.titles(), ['Dune', 'Piranesi', 'Middlemarch'], 'The books after Keep book and Back')
+    phone.done('Keep the book')
+    ask_to_delete(phone)
+    phone.tap(ui.DELETE_BOOK)
+    phone.wait('Middlemarch*')
+    expect(phone.titles(), ['Piranesi', 'Middlemarch'], 'The books after the deletion')
+    phone.done('Delete the book')
+
+
+def ask_to_delete(phone):
+    phone.tap(ui.MORE_OPTIONS)
+    phone.tap(ui.DELETE_BOOK)
+    phone.wait(ui.DELETE_QUESTION)
+
+
+def editions(phone):
+    """Show more results and editions, refuse an edition without an author."""
+    phone.start()
+    phone.tap(ui.FIND_OR_ADD)
+    phone.type(ui.FIND_FIELD, 'fixture', enter=True)
+    phone.tap(ui.SHOW_MORE)
+    phone.reach('Last fixture work')
+    phone.done('Show more results')
+
+    phone.start()
+    phone.tap(ui.FIND_OR_ADD)
+    phone.type(ui.FIND_FIELD, 'fixture', enter=True)
+    phone.tap('Fixture work 2')
+    phone.tap(ui.SHOW_MORE)
+    phone.reach('Last fixture edition*')
+    phone.tap('Missing fields*')
+    phone.tap(ui.ADD)
+    phone.wait(ui.NO_AUTHOR)
+    expect(phone.has(Path(LIBRARY).name), False, 'A saved library after a save without an author')
+    phone.done('Show more editions and refuse one without an author')
+
+
+def damaged_cover(phone):
+    """Choose another edition whose cover is not a picture."""
+    phone.start()
+    phone.tap(ui.FIND_OR_ADD)
+    phone.type(ui.FIND_FIELD, 'dune', enter=True)
+    phone.tap('Dune, Frank Herbert*')
+    phone.tap(ui.EDITION)
+    phone.tap('Invalid cover*')
+    phone.tap(ui.ADD)
+    phone.tap(ui.KEEP_COVERS)
+    phone.wait(ui.STATS, 'button')
+    phone.start()
+    phone.tap('Invalid cover, Frank Herbert, To read')
+    phone.wait(ui.NO_COVER)
+    phone.done('Show a message in place of a damaged cover')
+
+
+def lifecycle(phone):
+    """Resume from the Home screen, then rotate the phone."""
+    sample_library(phone)
+    phone.start()
+    phone.tap(DUNE)
+    phone.wait(ui.UPDATE_PAGE)
+    phone.shell('input', 'keyevent', '3')
+    phone.launch()
+    phone.wait(ui.UPDATE_PAGE)
+    phone.done('Resume on the same screen')
+    rotation = phone.shell('wm', 'user-rotation').split()
+    try:
+        for turn, name in ('1', 'landscape'), ('0', 'portrait'):
+            phone.shell('wm', 'user-rotation', 'lock', turn)
+            time.sleep(1)
+            phone.reach(ui.UPDATE_PAGE)
+            phone.reach(ui.STATUS)
+            phone.done(f'Show the book in {name}')
+    finally:
+        phone.shell('wm', 'user-rotation', *rotation)
+
+
+def storage(phone):
+    """Open a version 1 library, keep its rollback copy, and recover from a missing cover file."""
+    metadata = {'workKey': '/works/OL1W', 'editionKey': '/books/OL1M', 'publisher': 'Fixture publisher',
+                'publicationDate': '2001', 'isbn': '123', 'edition': 'First', 'language': 'eng',
+                'description': 'Storage fixture description', 'coverId': 1, 'cover': base64.b64encode(COVER).decode()}
+    book = {'id': '528922e1-3829-46bd-bbc3-dda7cae8d77c', 'title': 'Storage fixture', 'author': 'Fixture author',
+            'readingStatus': 'to-read', 'metadata': metadata}
+    legacy = json.dumps({'version': 1, 'books': [book]})
+    phone.write(LIBRARY, legacy)
+    phone.provider('offline')
+    phone.start()
+    phone.tap('Storage fixture, Fixture author, To read')
+    phone.wait(ui.SAVED_COVER)
+    phone.reach('Storage fixture description')
+    phone.tap(ui.START_READING)
+    saved = phone.expect_book('Storage fixture', readingStatus='reading', id=book['id'])
+    expect(saved['metadata'].get('cover') or '', '', 'The cover bytes in the library file')
+    expect(phone.saved_cover(saved), COVER, 'The saved cover')
+    expect(phone.library()['version'], 4, 'The version of the upgraded library')
+    expect_details(saved, metadata)
+    expect(phone.read(LIBRARY + '.v1.bak').decode(), legacy, 'The rollback copy')
+    phone.done('Upgrade a version 1 library and keep the old file')
+
+    phone.start()
+    phone.tap('Storage fixture, Fixture author, Reading*')
+    phone.wait(ui.SAVED_COVER)
+    phone.reach('English, Fixture publisher, 2001*')
+    phone.expect_book('Storage fixture', readingStatus='reading', id=book['id'])
+    phone.tap(ui.FINISH)
+    phone.tap(ui.TODAY)
+    phone.tap(ui.FINISH_BOOK)
+    phone.expect_book('Storage fixture', readingStatus='finished')
+    phone.start()
+    phone.tap('Storage fixture, Fixture author, Finished')
+    phone.wait(ui.SAVED_COVER)
+    saved = phone.expect_book('Storage fixture', readingStatus='finished', id=book['id'])
+    expect_details(saved, metadata)
+    expect(phone.saved_cover(saved), COVER, 'The cover after two restarts')
+    phone.done('Keep the cover, the details and each status after two offline restarts')
+
+    name = f'folium-verify-{int(time.time())}.json'
+    backup = json.dumps({'kind': 'personal-library-backup', 'version': 1, 'books': [book]})
+    try:
+        phone.shell('sh', '-c', f'cat > /sdcard/Download/{name}', text=backup)
+        phone.app_shell(f'rm {LIBRARY}.covers/{saved["coverFile"]}')
+        damaged = phone.read(LIBRARY)
+        phone.start(ready=ui.LOAD_ERROR)
+        expect(phone.read(LIBRARY), damaged, 'The library file that Folium cannot open')
+        phone.done('Report a missing cover file and change nothing')
+        phone.tap(ui.CHOOSE_BACKUP)
+        phone.open_document(name)
+        phone.tap(ui.REPLACE)
+        phone.tap('Storage fixture, Fixture author, To read')
+        phone.wait(ui.SAVED_COVER)
+        expect(phone.saved_cover(phone.book('Storage fixture')), COVER, 'The recovered cover')
+        phone.done('Recover the library from a backup')
+    finally:
+        phone.remove_documents(name)
+
+
+def expect_details(book, metadata):
+    """Compares the Open Library details. The cover is in its own file."""
+    for field in metadata.keys() - {'cover'}:
+        expect(book['metadata'].get(field), metadata[field], f'{field} of {book["title"]!r}')
+
+
+def sample_library(phone, started=None, goals=(12,)):
+    """Writes three books, one for each status. The first one has a cover."""
+    year = phone.today().year
+    cover = hashlib.sha256(COVER).hexdigest()
+    phone.write(f'{LIBRARY}.covers/{cover}', COVER)
+    phone.write(LIBRARY, json.dumps({'version': 4, 'shelves': [], 'goals': [{'year': year, 'books': goal} for goal in goals], 'books': [
+        {'id': '00000000-0000-0000-0000-000000000001', 'title': 'Dune', 'author': 'Frank Herbert',
+         'readingStatus': 'reading', 'pageCount': 412, 'progress': 103, 'startedOn': started or str(year), 'coverFile': cover,
+         'metadata': {'workKey': '/works/OL45804W', 'editionKey': '/books/OL1M', 'publisher': 'Ace', 'publicationDate': '1990',
+                      'isbn': '9780441172719', 'edition': 'Paperback', 'language': 'eng', 'description': 'A desert planet.', 'coverId': 123}},
+        {'id': '00000000-0000-0000-0000-000000000002', 'title': 'Piranesi', 'author': 'Susanna Clarke',
+         'readingStatus': 'finished', 'pageCount': 272, 'finishedOn': f'{year}-01-01'},
+        {'id': '00000000-0000-0000-0000-000000000003', 'title': 'Middlemarch', 'author': 'George Eliot', 'readingStatus': 'to-read'},
+    ]}))
+
+
+def start(phone):
+    """Open the app with sample books."""
+    sample_library(phone)
+    phone.start()
+    phone.wait(DUNE)
+    phone.done('Open the app with sample books')
+
+
+FLOWS = {flow.__name__: flow for flow in (add, no_cover, finish, offline, settings, backup, by_hand, delete, editions, damaged_cover, lifecycle, storage)}
+
+
+def package_of(apk):
+    roots = [environ.get('ANDROID_HOME'), environ.get('ANDROID_SDK_ROOT'), Path.home() / 'Android/Sdk']
+    tools = [tool for root in roots if root for tool in sorted(Path(root).glob('build-tools/*/aapt2'), reverse=True)]
+    tool = shutil.which('aapt2') or (tools[0] if tools else None)
+    if tool is None:
+        raise PhoneNotReady('aapt2 is missing. Set ANDROID_HOME to an Android SDK with build-tools.')
+    return subprocess.run([tool, 'dump', 'packagename', apk], check=True, capture_output=True, text=True).stdout.strip()
+
+
+def require_verification_apk(apk):
+    if not apk.is_file():
+        raise PhoneNotReady(f'{apk} does not exist. Build it first, see docs/device-verification.md.')
+    with ZipFile(apk) as archive:
+        if 'assets/folium-verification.txt' not in archive.namelist():
+            raise PhoneNotReady(f'{apk} is not a verification build.')
+    if (package := package_of(apk)) != PACKAGE:
+        raise PhoneNotReady(f'{apk} has the application ID {package}, not {PACKAGE}. Installing it could replace another app.')
+
+
+def run(phone, name, flow):
+    phone.passed = []
+    phone.output = phone.root / name
+    shutil.rmtree(phone.output, ignore_errors=True)
+    phone.output.mkdir(parents=True)
+    phone.reset()
+    phone.started = phone.shell('date', '+%m-%d %H:%M:%S.000')
+    began = time.monotonic()
+
+    def stop(*_):
+        raise CheckFailed(f'The flow took more than {FLOW_LIMIT} s.')
+
+    signal.signal(signal.SIGALRM, stop)
+    signal.alarm(FLOW_LIMIT)
+    try:
+        flow(phone)
+        phone.require_no_crash()
+    finally:
+        signal.alarm(0)
+    print(f'PASS: {name} ({time.monotonic() - began:.0f} s)', flush=True)
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--flow', choices=['all', 'search'], default='all')
-    parser.add_argument('--serial', required=True)
-    parser.add_argument('--apk', type=Path, required=True)
-    parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--restore-apk', type=Path, help='Required when Folium is already installed.')
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--serial', required=True, help='The serial from "adb devices".')
+    parser.add_argument('--flow', choices=['all', 'start', *FLOWS], nargs='+', default=['all'],
+                        help='The flows to run. "start" opens the app with sample books and leaves it on the phone.')
+    parser.add_argument('--apk', type=Path, default=APK)
+    parser.add_argument('--theme', choices=['dark', 'light'], help='The theme of the phone during the run.')
+    parser.add_argument('--text-scale', type=float, help='The text size of the phone during the run, for example 2.0.')
     args = parser.parse_args()
-    if not __debug__:
-        raise RuntimeError('Run verification without Python optimization.')
-    with ZipFile(args.apk) as apk:
-        if apk.read('assets/folium-verification.txt') != b'isolated-library-v1\n':
-            raise ValueError('Use an isolated verification APK.')
-    d = Device(args.serial, args.output)
-    def library_digest():
-        if PACKAGE not in d.shell('pm', 'list', 'packages', PACKAGE):
-            return 'absent'
-        return d.shell('run-as', PACKAGE, 'sh', '-c', 'if [ -f files/library.json ]; then sha256sum files/library.json; else echo absent; fi')
-
-    installed = PACKAGE in d.shell('pm', 'list', 'packages', PACKAGE)
-    if installed and args.restore_apk is None:
-        raise ValueError('Supply --restore-apk for an existing Folium installation.')
-    if args.restore_apk is not None:
-        with ZipFile(args.restore_apk) as apk:
-            if 'assets/folium-verification.txt' in apk.namelist():
-                raise ValueError('The restoration APK must be a normal build.')
-    original = library_digest()
-    metadata = {'serial': args.serial, 'api': d.shell('getprop', 'ro.build.version.sdk'),
-                'model': d.shell('getprop', 'ro.product.model'),
-                'abi': d.shell('getprop', 'ro.product.cpu.abi'),
-                'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
-                'apk_sha256': hashlib.sha256(args.apk.read_bytes()).hexdigest()}
-    args.output.joinpath('environment.json').write_text(json.dumps(metadata, indent=2))
+    phone = Phone(args.serial, ROOT / 'TestResults/android')
+    flows = FLOWS if 'all' in args.flow else {name: FLOWS.get(name, start) for name in args.flow}
+    settings_given = [f'--{name.replace("_", "-")} {shlex.quote(str(value))}' for name, value in vars(args).items()
+                      if name != 'flow' and value not in (None, APK)]
+    failed = []
+    restore = None
+    # A time limit of the caller sends SIGTERM and a closed terminal sends SIGHUP. The phone must get its settings back.
+    for ending in signal.SIGTERM, signal.SIGHUP:
+        if signal.getsignal(ending) != signal.SIG_IGN:  # nohup ignores SIGHUP on purpose.
+            signal.signal(ending, lambda number, _: sys.exit(128 + number))
     try:
-        d.adb('install', '-r', str(args.apk))
-        d.shell('am', 'force-stop', PACKAGE)
-        d.shell('run-as', PACKAGE, 'rm', '-f', 'files/verification-library.json', 'files/verification-mode')
-        d.start()
-        d.wait('No books yet.', 'TextBlock')
-        d.capture('01-empty-library')
-        d.record('Launch isolated empty library')
-        if args.flow == 'all':
-            d.tap('Add a book')
-            d.tap('Save')
-            d.wait('Enter a title and an author.', 'TextBlock')
-            d.enter('Title', 'Device test')
-            d.enter('Author', 'Fixture author')
-            d.back()
-            d.tap('Save')
-            d.wait('Device test', 'Button')
-            d.capture('02-populated-library')
-            d.tap('Device test')
-            d.wait('Book', 'TextBlock')
-            d.tap('Reading')
-            d.capture('03-details-reading')
-            d.record('Create book and change reading status')
-            d.tap('Edit')
-            d.enter('Title', 'Edited device test', replace=True)
-            d.back()
-            d.tap('Save')
-            d.wait('Edited device test', 'TextBlock')
-            d.tap('Remove')
-            d.tap('Keep book')
-            d.wait('Edited device test', 'TextBlock')
-            d.tap('Remove')
-            d.back()
-            d.wait('Book', 'TextBlock')
-            d.tap('Remove')
-            d.tap('Remove book')
-            d.wait('No books yet.', 'TextBlock')
-            d.tap('Add a book')
-            d.enter('Title', 'Discarded draft')
-            d.back()
-            d.tap('Cancel')
-            d.wait('No books yet.', 'TextBlock')
-            d.record('Edit, remove, Keep book, Back and cancel draft')
-        d.search()
-        d.capture('04-search')
-        d.tap('Next page')
-        d.wait('Last fixture work', 'Button')
-        d.tap('Previous page')
-        d.wait('Dune', 'Button')
-        d.preview()
-        d.capture('05-preview-valid-cover')
-        assert not d.library()['books'], 'Search preview wrote the library.'
-        d.tap('Review and save')
-        d.wait('Add a book', 'TextBlock')
-        d.back()
-        d.wait('Edition preview', 'TextBlock')
-        d.scroll_to('Review and save')
-        d.import_save('Import without cover', False)
-        book = d.library()['books'][0]
-        assert book['title'] == 'Import without cover' and book['metadata']['publisher'] == 'Device publisher'
-        assert not d.saved_cover(book), 'Unchecked cover was saved.'
-        d.tap('Import without cover')
-        d.wait('No saved cover', 'TextBlock')
-        d.back()
-        d.record('Search pages, edition preview, Back and import without cover')
-        d.search()
-        d.preview()
-        d.import_save('Import with cover', True)
-        book = next(b for b in d.library()['books'] if b['title'] == 'Import with cover')
-        assert d.saved_cover(book), 'Opted-in cover was not saved.'
-        d.tap('Import with cover')
-        d.assert_saved_cover()
-        d.capture('06-saved-valid-cover')
-        d.scroll_to('Reading')
-        d.tap('Reading')
-        d.back()
-        d.record('Import with opted-in native cover and reading status')
-        d.mode('offline')
-        d.save_logs()
-        d.start()
-        d.tap('Import with cover')
-        d.assert_saved_cover()
-        d.wait('Device publisher', 'TextBlock')
-        d.capture('07-offline-restart')
-        d.tap('Edit')
-        d.enter('Author', 'Offline author', replace=True)
-        d.back()
-        d.scroll_to('Save')
-        d.tap('Save')
-        d.back()
-        book = next(b for b in d.library()['books'] if b['title'] == 'Import with cover')
-        assert book['author'] == 'Offline author' and book['readingStatus'] == 'reading' and d.saved_cover(book)
-        d.record('Provider offline restart retains metadata, status and cover; offline edits save')
-        d.tap('Find a book online')
-        d.enter('Book title', 'Offline query', replace=True)
-        d.hide_keyboard()
-        d.tap('Search Open Library')
-        d.wait('Could not reach Open Library. Check your connection and try again.', 'TextBlock')
-        d.capture('08-offline-search')
-        d.mode('')
-        d.tap('Try again')
-        d.wait('Choose a book to see its editions.', 'TextBlock')
-        d.back()
-        d.mode('slow')
-        d.tap('Find a book online')
-        d.enter('Book title', 'Cancel request', replace=True)
-        d.hide_keyboard()
-        d.tap('Search Open Library')
-        d.tap('Cancel search')
-        d.wait('Search canceled.', 'TextBlock')
-        d.back()
-        d.mode('')
-        d.record('Provider failure, retry and request cancellation')
-        d.search('Invalid decoder fixture')
-        d.preview('Invalid cover')
-        d.capture('09-preview-invalid-cover')
-        d.tap('Review and save')
-        d.wait('Add a book', 'TextBlock')
-        d.scroll_to('Save')
-        d.tap('I have permission to save this cover on my device', 'CheckBox')
-        d.tap('Save')
-        d.wait('Invalid cover', 'Button')
-        d.tap('Invalid cover')
-        d.wait('No saved cover', 'TextBlock')
-        d.capture('10-native-invalid-cover-fallback')
-        d.back()
-        d.record('Native invalid bitmap falls back without a crash')
-        d.search('Missing metadata fixture')
-        d.preview('Missing fields')
-        d.tap('Review and save')
-        d.wait('Add a book', 'TextBlock')
-        d.scroll_to('Save')
-        d.tap('Save')
-        d.wait('Enter an author.', 'TextBlock')
-        d.capture('11-missing-metadata-validation')
-        d.back()
-        d.wait('Edition preview', 'TextBlock')
-        d.tap('Back')
-        d.wait('Choose an edition to preview its metadata.', 'TextBlock')
-        d.tap('Back')
-        d.tap('Back')
-        d.wait('Library', 'TextBlock')
-        d.record('Missing cover, empty author validation and Back to preview')
-        d.shell('input', 'keyevent', '3')
-        d.shell('monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1')
-        d.wait('Library', 'TextBlock')
-        d.capture('12-home-resume')
-        rotation = d.shell('wm', 'user-rotation').split()
-        try:
-            d.shell('wm', 'user-rotation', 'lock', '1')
-            time.sleep(1)
-            d.wait('Library', 'TextBlock')
-            d.capture('13-landscape')
-            d.shell('wm', 'user-rotation', 'lock', '0')
-            time.sleep(1)
-            d.wait('Library', 'TextBlock')
-            d.capture('14-portrait')
-        finally:
-            d.shell('wm', 'user-rotation', *rotation)
-        d.record('Home/resume and portrait/landscape lifecycle')
-
-
+        require_verification_apk(args.apk)
+        phone.require_ready()
+        restore = phone.remember_look()
+        phone.adb('install', '-r', str(args.apk))
+        phone.look(args.theme, args.text_scale)
+        for name, flow in flows.items():
+            try:
+                run(phone, name, flow)
+            except (CheckFailed, RuntimeError, ValueError, LookupError, subprocess.SubprocessError) as error:
+                if isinstance(error, PhoneNotReady):
+                    raise
+                failed.append(name)
+                phone.report_failure(name, error, ' '.join(['python3 tools/android/verify.py', *settings_given, '--flow', name]))
+    except (RuntimeError, subprocess.SubprocessError) as error:
+        print(f'NOT RUN: {error}', file=sys.stderr)
+        if failed:
+            print(f'Failed before that: {", ".join(failed)}', file=sys.stderr)
+        return 1 if failed else NOT_RUN
     finally:
-        try:
-            d.save_logs()
-        finally:
-            d.shell('am', 'force-stop', PACKAGE)
-            if args.restore_apk is not None:
-                d.adb('install', '-r', str(args.restore_apk))
-            after = library_digest()
-            assert after == original, 'The original library changed.'
-            d.output.joinpath('original-library-preserved.txt').write_text('SHA-256 unchanged\n')
-        # Capture this process only. Never publish device-wide logs or personal UI.
-        d.output.joinpath('result.json').write_text(json.dumps({'passed_steps': d.events}, indent=2))
+        if restore:
+            try:
+                restore()
+            finally:
+                if 'start' not in flows:
+                    phone.adb('uninstall', PACKAGE, check=False)
+    if phone.unnamed:
+        print(f'NOTE: Android gives no accessible name for these fields, found by the text before them: {", ".join(sorted(phone.unnamed))}')
+    print(f'{len(flows) - len(failed)} of {len(flows)} flows passed.' + (f' Failed: {", ".join(failed)}' if failed else ''))
+    return 1 if failed else 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

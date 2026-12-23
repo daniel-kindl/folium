@@ -15,11 +15,6 @@ internal sealed class VerificationHttpHandler() : HttpMessageHandler
             throw new HttpRequestException("The verification provider is offline.");
         }
 
-        if (string.Equals(mode.Trim(), "slow", StringComparison.Ordinal))
-        {
-            await Task.Delay(TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
-        }
-
         string path = request.RequestUri!.AbsolutePath;
         if (string.Equals(path, "/repos/daniel-kindl/folium/releases/latest", StringComparison.Ordinal))
         {
@@ -37,7 +32,7 @@ internal sealed class VerificationHttpHandler() : HttpMessageHandler
         string asset = path switch
         {
             "/search.json" => request.RequestUri.Query.Contains("page=2", StringComparison.Ordinal) ? "search-page2.json" : "search.json",
-            "/works/OL45804W/editions.json" or "/works/OL1W/editions.json" => request.RequestUri.Query.Contains("offset=20", StringComparison.Ordinal) ? "editions-page2.json" : "editions.json",
+            "/works/OL45804W/editions.json" or "/works/OL1W/editions.json" or "/works/OL2W/editions.json" => request.RequestUri.Query.Contains("offset=20", StringComparison.Ordinal) ? "editions-page2.json" : "editions.json",
             "/books/OL1M.json" => "edition.json",
             "/books/OL2M.json" => "empty-edition.json",
             "/books/OL3M.json" => "invalid-edition.json",
@@ -45,7 +40,7 @@ internal sealed class VerificationHttpHandler() : HttpMessageHandler
             "/b/id/123-M.jpg" => "cover.png",
             "/b/id/124-M.jpg" => "folium-verification.txt",
             "/assets/folium-0.2.0.apk" => "folium-update.apk",
-            _ => throw new HttpRequestException("The verification fixture does not exist: " + path),
+            _ => throw MissingFixture(path),
         };
         if (string.Equals(asset, "folium-update.apk", StringComparison.Ordinal))
         {
@@ -66,5 +61,13 @@ internal sealed class VerificationHttpHandler() : HttpMessageHandler
                 };
             }
         }
+    }
+
+    /// <summary>The app shows a missing fixture as a lost connection, so the log names the path.</summary>
+    /// <param name="path">The path that has no fixture.</param>
+    private static HttpRequestException MissingFixture(string path)
+    {
+        _ = global::Android.Util.Log.Error("FoliumFixture", "No verification fixture for " + path);
+        return new HttpRequestException("The verification fixture does not exist: " + path);
     }
 }
