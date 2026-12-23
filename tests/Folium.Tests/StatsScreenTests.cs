@@ -157,11 +157,12 @@ public sealed class StatsScreenTests
             screen.Library.ShowStatsCommand.Execute(parameter: null);
             screen.Update();
 
-            Border block = Assert.IsType<Border>(screen.View.GetVisualDescendants().OfType<BookSpine>().First(spine => spine.IsSolid && spine.IsEffectivelyVisible).Parent);
+            Panel block = Assert.IsType<Panel>(screen.View.GetVisualDescendants().OfType<BookSpine>().First(spine => spine.IsSolid && spine.IsEffectivelyVisible).Parent);
+            Border line = Assert.IsType<Border>(block.Children[^1]);
             Border card = screen.View.Named<ItemsControl>("MonthChart").GetVisualAncestors().OfType<Border>().First(border => border.Classes.Contains("folium-card"));
 
-            Assert.True(block.BorderThickness.Left >= 1);
-            Assert.True(Contrast(block.BorderBrush, card.Background) >= 3);
+            Assert.True(line.BorderThickness.Left >= 1);
+            Assert.True(Contrast(line.BorderBrush, card.Background) >= 3);
         }, scale: 1, Books);
     }
 
