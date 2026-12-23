@@ -5,6 +5,7 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 ## Unreleased
 
 - Show the library as a stack of book spines, with the book you started last on a large card at the top. The cover grid and its saved choice are removed.
+- New app icon: an open book whose pages are two leaves.
 - Track reading progress by page or percentage, record start and finish dates, and undo a status change.
 - Edit the page count, dates, and shelves from the book page.
 - Add a Stats tab with the books finished in a year: the number, a chart by month, the pages, the longest book and a yearly goal. A list adds missing finish dates.
@@ -27,7 +28,6 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 - Fix **Later** and **Skip this version**, which did nothing when an offer appeared on an open screen.
 - Store page counts, progress, start and finish dates, and yearly goals in live storage version 4 and version 3 backups. The first save after the update keeps an exact copy of a version 3 library at `library.json.v3.bak`.
 - Build with .NET 11 and Avalonia 12.2. The app now targets Android 17 and still runs on Android 12 or later.
-- New app icon: an open book whose pages are two leaves.
 
 ## 0.3.0
 

@@ -1,5 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using Folium.Books;
 
 namespace Folium.Tests;
@@ -43,6 +45,26 @@ public sealed class EditScreenTests
             Assert.Contains("Open Library details", screen.View.VisibleText(), StringComparer.Ordinal);
             screen.AssertFits();
         }, scale, Dune with { Metadata = metadata });
+    }
+
+    [Fact]
+    public async Task LargeTextLeavesRoomForTheTitleAndTheAuthorAboveTheKeyboard()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.OpenCommand.Execute(Dune.Id);
+            screen.Update();
+            screen.Press("Edit book");
+            TextBox author = screen.View.GetVisualDescendants().OfType<TextBox>().Single(field => string.Equals(field.Text, "Frank Herbert", StringComparison.Ordinal));
+            Assert.True(screen.View.Named<TextBox>("TitleField").Focus());
+
+            screen.View.Keyboard.Leave(new Rect(0, 450, 360, 350));
+            screen.Update();
+
+            Rect save = screen.BoundsOf(screen.View.VisibleButton("Save book"));
+            Assert.Equal(save.Top, screen.BoundsOf(screen.View.VisibleButton("Cancel")).Top);
+            Assert.True(screen.BoundsOf(author).Bottom <= save.Top, $"{screen.BoundsOf(author)} {save}");
+        }, scale: 2, Dune);
     }
 
     [Fact]

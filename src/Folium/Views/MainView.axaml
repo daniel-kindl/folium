@@ -12,6 +12,12 @@
         <Style Selector="UserControl:large UniformGrid.folium-actions">
             <Setter Property="Columns" Value="1" />
         </Style>
+        <Style Selector="DockPanel.folium-edit-actions Button.folium-text">
+            <Setter Property="MinWidth" Value="160" />
+        </Style>
+        <Style Selector="UserControl:large DockPanel.folium-edit-actions Button.folium-text">
+            <Setter Property="MinWidth" Value="0" />
+        </Style>
     </UserControl.Styles>
     <Grid RowDefinitions="Auto,*,Auto">
         <!-- App bar -->
@@ -75,7 +81,6 @@
                     <Border Classes="folium-card">
                         <StackPanel Spacing="{StaticResource FoliumSpacingSm}">
                             <TextBlock Text="Shelves (optional)" Classes="folium-section" TextWrapping="Wrap" />
-                            <TextBlock Text="A book can be on more than one shelf." Classes="folium-caption folium-muted" TextWrapping="Wrap" />
                             <ItemsControl ItemsSource="{Binding ShelfState.MembershipChoices}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:ShelfChoice">
@@ -158,15 +163,17 @@
             </ScrollViewer>
             <views:SystemBarFill Grid.Row="1" Classes="folium-nav-fill" VerticalAlignment="Bottom" />
             <Border Grid.Row="1" Classes="folium-nav-bar" Padding="16,12,16,16">
-                <UniformGrid Classes="folium-actions" ColumnSpacing="{StaticResource FoliumSpacingSm}" RowSpacing="{StaticResource FoliumSpacingSm}">
+                <DockPanel Classes="folium-edit-actions" HorizontalSpacing="{StaticResource FoliumSpacingSm}">
                     <Button Content="Cancel"
+                            DockPanel.Dock="Left"
+                            VerticalAlignment="Stretch"
                             Command="{Binding CancelCommand}"
                             HorizontalAlignment="Stretch" Classes="folium-text" />
                     <Button Content="Save book"
                             Command="{Binding SaveCommand}"
                             Classes="folium-primary"
                             HorizontalAlignment="Stretch" />
-                </UniformGrid>
+                </DockPanel>
             </Border>
         </Grid>
 

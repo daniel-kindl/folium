@@ -2,6 +2,8 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Folium.Books;
 using Folium.Views;
@@ -144,6 +146,41 @@ public sealed class StatsScreenTests
         }, scale, books);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ABookInTheChartHasALineThatStandsOutFromTheCard(bool dark)
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+            screen.Library.ShowStatsCommand.Execute(parameter: null);
+            screen.Update();
+
+            Panel block = Assert.IsType<Panel>(screen.View.GetVisualDescendants().OfType<BookSpine>().First(spine => spine.IsSolid && spine.IsEffectivelyVisible).Parent);
+            Border line = Assert.IsType<Border>(block.Children[^1]);
+            Border card = screen.View.Named<ItemsControl>("MonthChart").GetVisualAncestors().OfType<Border>().First(border => border.Classes.Contains("folium-card"));
+
+            Assert.True(line.BorderThickness.Left >= 1);
+            Assert.True(Contrast(line.BorderBrush, card.Background) >= 3);
+        }, scale: 1, Books);
+    }
+
+    [Fact]
+    public async Task TheDateChoicesOfABookFitOnOneLine()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.ShowStatsCommand.Execute(parameter: null);
+            screen.Update();
+            screen.Press("Add dates");
+            AssertOneLine(screen, "Ulysses, 2026", "Ulysses, 2025", "Ulysses, Other year", "Ulysses, Exact date");
+
+            screen.Press("Ulysses, 2025");
+            AssertOneLine(screen, "Ulysses, 2026", "Ulysses, 2025, selected", "Ulysses, Other year", "Ulysses, Exact date");
+        }, scale: 1, Books);
+    }
+
     [Fact]
     public async Task BooksWithOnlyAYearShowTheLineWithoutAnEmptyChart()
     {
@@ -173,6 +210,30 @@ public sealed class StatsScreenTests
             Assert.False(screen.View.Named<ProgressBar>("GoalBar").IsEffectivelyVisible);
             screen.AssertFits();
         }, scale: 2);
+    }
+
+    private static void AssertOneLine(StackScreen screen, params string[] names)
+    {
+        double[] tops = [.. names.Select(name => Math.Round(screen.BoundsOf(screen.View.VisibleButton(name)).Top, MidpointRounding.ToEven)).Distinct()];
+        Assert.True(tops.Length == 1, string.Join(", ", tops));
+    }
+
+    private static double Contrast(IBrush? first, IBrush? second)
+    {
+        double[] light = [Luminance(first), Luminance(second)];
+        return (light.Max() + 0.05) / (light.Min() + 0.05);
+    }
+
+    private static double Luminance(IBrush? brush)
+    {
+        Color color = Assert.IsType<ISolidColorBrush>(brush, exactMatch: false).Color;
+        return (0.2126 * Linear(color.R)) + (0.7152 * Linear(color.G)) + (0.0722 * Linear(color.B));
+    }
+
+    private static double Linear(byte channel)
+    {
+        double value = channel / 255d;
+        return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
     }
 
     private static string[] SpokenParts(AutomationPeer peer)
