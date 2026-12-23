@@ -105,6 +105,13 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
         Tap(window.GetVisualDescendants().OfType<MenuItem>().Single(item => Equals(item.Header, header)));
     }
 
+    /// <summary>Presses a button that can be in a menu over the screen.</summary>
+    /// <param name="accessibleName">The name of the button.</param>
+    public void PressInMenu(string accessibleName)
+    {
+        Tap(window.VisibleButton(accessibleName));
+    }
+
     /// <summary>The accessible names of the buttons in the open date picker.</summary>
     /// <param name="picker">The picker to open.</param>
     public string?[] OpenPicker(DatePicker picker)
