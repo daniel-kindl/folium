@@ -54,9 +54,9 @@
                 <TextBlock Text="{Binding EmptyMessage}" Classes="folium-section" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
                 <Button Command="{Binding FindOrAddCommand}" Classes="folium-primary" AutomationProperties.Name="Find a book">
                     <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
-                            <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumSearchIcon}" Classes="folium-icon folium-icon-primary" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-                            <TextBlock Text="Find a book" Classes="folium-label" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        </DockPanel>
+                        <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" VerticalAlignment="Center"><Path Data="{StaticResource FoliumSearchIcon}" Classes="folium-icon folium-icon-primary" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                        <TextBlock Text="Find a book" Classes="folium-label" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
                 </Button>
                 <Button Content="Add by hand" Command="{Binding AddByHandCommand}" AutomationProperties.Name="Add by hand" />
                 <Button Content="Restore a backup" Classes="folium-text" Click="RestoreBackupClick" AutomationProperties.Name="Restore a backup" />
@@ -78,18 +78,18 @@
                                                 <TextBlock Text="{Binding Author}" TextWrapping="Wrap" />
                                             </StackPanel>
                                         </Button>
-                                <Button Grid.Column="2"
-                                        Classes="folium-spine-icon folium-status-button"
-                                        Foreground="{Binding $parent[views:BookSpine].Ink}"
-                                        Click="StatusClick"
-                                        AutomationProperties.Name="{Binding Status}"
-                                        AutomationProperties.HelpText="{Binding Status, StringFormat='{}{0}, change reading status'}">
-                                    <Panel Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}">
-                                        <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsToRead}"><Path Data="{StaticResource FoliumToReadIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-<Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsReading}"><Path Data="{StaticResource FoliumReadingIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-<Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsFinished}"><Path Data="{StaticResource FoliumReadIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-                                    </Panel>
-                                </Button>
+                                        <Button Grid.Column="2"
+                                                Classes="folium-spine-icon folium-status-button"
+                                                Foreground="{Binding $parent[views:BookSpine].Ink}"
+                                                Click="StatusClick"
+                                                AutomationProperties.Name="{Binding Status}"
+                                                AutomationProperties.HelpText="{Binding Status, StringFormat='{}{0}, change reading status'}">
+                                            <Panel Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}">
+                                                <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsToRead}"><Path Data="{StaticResource FoliumToReadIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                                                <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsReading}"><Path Data="{StaticResource FoliumReadingIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                                                <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsFinished}"><Path Data="{StaticResource FoliumReadIcon}" Classes="folium-icon" Stroke="{Binding $parent[Button].Foreground}" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                                            </Panel>
+                                        </Button>
                                     </Grid>
                                     <StackPanel Margin="12,0" Spacing="{StaticResource FoliumSpacingXs}">
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}">
@@ -124,17 +124,17 @@
                                             <TextBlock Grid.Column="1" Text="{Binding PercentText}" Classes="folium-label" VerticalAlignment="Center" />
                                         </Grid>
                                     </Button>
-                                <Button Grid.Column="2"
-                                        Classes="folium-spine-icon folium-status-button"
-                                        Click="StatusClick"
-                                        AutomationProperties.Name="{Binding Status}"
-                                        AutomationProperties.HelpText="{Binding Status, StringFormat='{}{0}, change reading status'}">
-                                    <Panel Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}">
-                                        <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsToRead}"><Path Data="{StaticResource FoliumToReadIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-<Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsReading}"><Path Data="{StaticResource FoliumReadingIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-<Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsFinished}"><Path Data="{StaticResource FoliumReadIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
-                                    </Panel>
-                                </Button>
+                                    <Button Grid.Column="2"
+                                            Classes="folium-spine-icon folium-status-button"
+                                            Click="StatusClick"
+                                            AutomationProperties.Name="{Binding Status}"
+                                            AutomationProperties.HelpText="{Binding Status, StringFormat='{}{0}, change reading status'}">
+                                        <Panel Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}">
+                                            <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsToRead}"><Path Data="{StaticResource FoliumToReadIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                                            <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsReading}"><Path Data="{StaticResource FoliumReadingIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                                            <Viewbox Width="{StaticResource FoliumInlineIconSize}" Height="{StaticResource FoliumInlineIconSize}" IsVisible="{Binding IsFinished}"><Path Data="{StaticResource FoliumReadIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" /></Viewbox>
+                                        </Panel>
+                                    </Button>
                                 </Grid>
                             </Border>
                         </DataTemplate>

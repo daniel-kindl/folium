@@ -25,10 +25,10 @@
                         </Grid>
                     </Button>
                     <Border Classes="folium-row-line folium-last">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}">
-                        <TextBlock Text="Keep covers on this device" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
-                        <ToggleSwitch x:Name="KeepCoversSetting" Grid.Column="1" IsChecked="{Binding Covers.KeepsCovers, Mode=TwoWay}" OnContent="" OffContent="" AutomationProperties.Name="Keep covers on this device" />
-                    </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}">
+                            <TextBlock Text="Keep covers on this device" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                            <ToggleSwitch x:Name="KeepCoversSetting" Grid.Column="1" IsChecked="{Binding Covers.KeepsCovers, Mode=TwoWay}" OnContent="" OffContent="" AutomationProperties.Name="Keep covers on this device" />
+                        </Grid>
                     </Border>
                 </StackPanel>
             </Border>
@@ -51,23 +51,23 @@
             </Border>
             <TextBlock Text="{Binding SaveError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.Name="{Binding SaveError}" AutomationProperties.LiveSetting="Assertive" />
             <StackPanel IsVisible="{Binding HasUpdateSettings}">
-            <TextBlock Text="Updates" Classes="folium-group-name" AutomationProperties.HeadingLevel="2" />
-            <Border Classes="folium-card folium-rows">
-                <StackPanel>
-                    <Border Classes="folium-row-line">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}">
-                        <TextBlock Text="Check for updates daily" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
-                        <ToggleSwitch x:Name="UpdateChecksSetting" Grid.Column="1" IsChecked="{Binding Updates.ChecksEnabled, Mode=TwoWay}" OnContent="" OffContent="" AutomationProperties.Name="Check for updates daily" />
-                    </Grid>
-                    </Border>
-                    <Button Classes="folium-detail folium-last" Command="{Binding Updates.CheckNowCommand}" AutomationProperties.Name="Check now">
-                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}">
-                            <TextBlock Text="Check now" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding Updates.VersionText}" Classes="folium-muted folium-detail-value" TextWrapping="Wrap" />
-                        </Grid>
-                    </Button>
-                </StackPanel>
-            </Border>
+                <TextBlock Text="Updates" Classes="folium-group-name" AutomationProperties.HeadingLevel="2" />
+                <Border Classes="folium-card folium-rows">
+                    <StackPanel>
+                        <Border Classes="folium-row-line">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}">
+                                <TextBlock Text="Check for updates daily" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                                <ToggleSwitch x:Name="UpdateChecksSetting" Grid.Column="1" IsChecked="{Binding Updates.ChecksEnabled, Mode=TwoWay}" OnContent="" OffContent="" AutomationProperties.Name="Check for updates daily" />
+                            </Grid>
+                        </Border>
+                        <Button Classes="folium-detail folium-last" Command="{Binding Updates.CheckNowCommand}" AutomationProperties.Name="Check now">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource FoliumSpacingMd}">
+                                <TextBlock Text="Check now" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Updates.VersionText}" Classes="folium-muted folium-detail-value" TextWrapping="Wrap" />
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+                </Border>
                 <TextBlock Text="{Binding Updates.CheckMessage}" Margin="0,8,0,0" TextWrapping="Wrap" IsVisible="{Binding Updates.CheckMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.Name="{Binding Updates.CheckMessage}" AutomationProperties.LiveSetting="Polite" />
                 <views:UpdateCards Margin="0,8,0,0" DataContext="{Binding Updates}" />
             </StackPanel>

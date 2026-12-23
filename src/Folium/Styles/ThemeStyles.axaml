@@ -601,6 +601,9 @@
         <Setter Property="Margin" Value="0" />
     </Style>
     <!-- The action on a surface in the color of a book. -->
+    <Style Selector="Button.folium-on-spine:focus-visible">
+        <Setter Property="BorderBrush" Value="{Binding Foreground, RelativeSource={RelativeSource Self}}" />
+    </Style>
     <Style Selector="Button.folium-on-spine:pressed /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource AncestorType=Button}}" />
         <Setter Property="Opacity" Value="0.86" />

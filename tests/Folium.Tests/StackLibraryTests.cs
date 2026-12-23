@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using Folium.Books;
 using Folium.ViewModels;
@@ -230,6 +231,20 @@ public sealed class StackLibraryTests
             screen.Update();
 
             Assert.Equal(["Card"], screen.View.ExtraFilledButtons(), StringComparer.Ordinal);
+        }, scale: 1, Dune);
+    }
+
+    [Fact]
+    public async Task TheKeyboardFocusShowsOnTheButtonOfTheCard()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            Button update = screen.View.Named<ItemsControl>("LibraryReadingList").GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("folium-on-spine"));
+
+            Assert.True(update.Focus(NavigationMethod.Tab));
+            screen.Update();
+
+            Assert.Equal(update.Foreground, update.BorderBrush);
         }, scale: 1, Dune);
     }
 

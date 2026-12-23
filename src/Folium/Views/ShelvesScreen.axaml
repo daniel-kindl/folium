@@ -8,26 +8,26 @@
     <ScrollViewer x:Name="ShelvesScroll">
         <StackPanel Margin="16,8,16,32" Spacing="{StaticResource FoliumSpacingLg}">
             <Border Classes="folium-card" Padding="0" ClipToBounds="True" IsVisible="{Binding Rows.Count}">
-            <ItemsControl x:Name="ShelfRows" ItemsSource="{Binding Rows}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ShelfRow">
-                        <Border BorderBrush="{DynamicResource FoliumDividerBrush}" BorderThickness="0,0,0,1" Padding="16,8,8,8">
-                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource FoliumSpacingSm}">
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Name}" Classes="folium-label" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding CountText}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />
-                                </StackPanel>
-                                <Button Grid.Column="1" Classes="folium-icon-button" Command="{Binding $parent[views:ShelvesScreen].((vm:ShelvesViewModel)DataContext).EditShelfCommand}" CommandParameter="{Binding Id}" AutomationProperties.Name="{Binding Name, StringFormat='Rename {0}'}">
-                                    <Path Data="{StaticResource FoliumEditIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
-                                </Button>
-                                <Button Grid.Column="2" Classes="folium-icon-button" Command="{Binding $parent[views:ShelvesScreen].((vm:ShelvesViewModel)DataContext).AskDeleteShelfCommand}" CommandParameter="{Binding Id}" AutomationProperties.Name="{Binding Name, StringFormat='Delete {0}'}">
-                                    <Path Data="{StaticResource FoliumDeleteIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
-                                </Button>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                <ItemsControl x:Name="ShelfRows" ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ShelfRow">
+                            <Border BorderBrush="{DynamicResource FoliumDividerBrush}" BorderThickness="0,0,0,1" Padding="16,8,8,8">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource FoliumSpacingSm}">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" Classes="folium-label" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding CountText}" Classes="folium-caption folium-muted" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="folium-icon-button" Command="{Binding $parent[views:ShelvesScreen].((vm:ShelvesViewModel)DataContext).EditShelfCommand}" CommandParameter="{Binding Id}" AutomationProperties.Name="{Binding Name, StringFormat='Rename {0}'}">
+                                        <Path Data="{StaticResource FoliumEditIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
+                                    </Button>
+                                    <Button Grid.Column="2" Classes="folium-icon-button" Command="{Binding $parent[views:ShelvesScreen].((vm:ShelvesViewModel)DataContext).AskDeleteShelfCommand}" CommandParameter="{Binding Id}" AutomationProperties.Name="{Binding Name, StringFormat='Delete {0}'}">
+                                        <Path Data="{StaticResource FoliumDeleteIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
             </Border>
             <Button Command="{Binding NewShelfCommand}" AutomationProperties.Name="New shelf">
                 <DockPanel HorizontalSpacing="{StaticResource FoliumSpacingSm}">
