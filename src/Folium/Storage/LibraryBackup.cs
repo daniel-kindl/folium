@@ -174,7 +174,7 @@ public static class LibraryBackup
 
         List<Shelf> shelves = ToShelves(document);
         HashSet<Guid> shelfIds = [.. shelves.Select(shelf => shelf.Id)];
-        List<Book> books = new(document.Books.Count);
+        List<Book> books = [with(document.Books.Count)];
         HashSet<Guid> ids = [];
         foreach (StoredBook? stored in document.Books)
         {
@@ -207,9 +207,9 @@ public static class LibraryBackup
             throw Incomplete();
         }
 
-        List<Shelf> shelves = new(document.Shelves.Count);
+        List<Shelf> shelves = [with(document.Shelves.Count)];
         HashSet<Guid> ids = [];
-        HashSet<string> names = new(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> names = [with(StringComparer.OrdinalIgnoreCase)];
         foreach (StoredShelf? stored in document.Shelves)
         {
             shelves.Add(ReadShelf(stored, ids, names));
@@ -275,7 +275,7 @@ public static class LibraryBackup
     private static List<StoredBook?> ToStored(IReadOnlyList<Book> books, IReadOnlyList<StoredShelf?> shelves)
     {
         HashSet<Guid> shelfIds = [.. shelves.Select(shelf => shelf!.Id)];
-        List<StoredBook?> stored = new(books.Count);
+        List<StoredBook?> stored = [with(books.Count)];
         HashSet<Guid> ids = [];
         foreach (Book book in books)
         {
@@ -288,9 +288,9 @@ public static class LibraryBackup
 
     private static List<StoredShelf?> ToStoredShelves(IReadOnlyList<Shelf> shelves)
     {
-        List<StoredShelf?> stored = new(shelves.Count);
+        List<StoredShelf?> stored = [with(shelves.Count)];
         HashSet<Guid> ids = [];
-        HashSet<string> names = new(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> names = [with(StringComparer.OrdinalIgnoreCase)];
         foreach (Shelf shelf in shelves)
         {
             stored.Add(ToStoredShelf(shelf, ids, names));

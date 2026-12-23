@@ -6,20 +6,13 @@ using Avalonia.Media.Imaging;
 namespace Folium.Views;
 
 /// <summary>Displays private cover bytes and releases the bitmap when detached.</summary>
-public sealed class LocalCover : Image, IDisposable
+public sealed partial class LocalCover : Image, IDisposable
 {
-    /// <summary>The bytes of the saved cover.</summary>
-    public static readonly StyledProperty<ReadOnlyMemory<byte>> BytesProperty =
-        AvaloniaProperty.Register<LocalCover, ReadOnlyMemory<byte>>(nameof(Bytes));
-
     private Bitmap? _bitmap;
 
     /// <summary>The private cover bytes. Empty or invalid bytes display no image.</summary>
-    public ReadOnlyMemory<byte> Bytes
-    {
-        get => GetValue(BytesProperty);
-        set => SetValue(BytesProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial ReadOnlyMemory<byte> Bytes { get; set; }
 
     /// <summary>Decodes a new cover when the bound bytes change.</summary>
     /// <param name="change">The property change.</param>

@@ -49,9 +49,9 @@
     ]
   },
   "lucide": {
-    "source": "lucide-icons/lucide@1.67.0",
-    "commit": "4b203ec9b6002fd74fd5dadc8612220e64289305",
-    "releaseArchiveSha256": "035253db719965b1eee4877f4fb675a695822181a21d06caae60b9d9c0ec4e66",
+    "source": "lucide-icons/lucide@1.96.0",
+    "commit": "92e9f3192b35c5ef10375626234e68bf29afde52",
+    "releaseArchiveSha256": "8edd21cb435024f3d3065ccfef72221c1d8a8a33014fda136c27cbd05ff7056c",
     "license": "ISC License, with the MIT notice for inherited Feather icons",
     "licenseFile": "src/Folium/Assets/Lucide/LICENSE",
     "files": [
@@ -65,7 +65,7 @@
       },
       {
         "path": "docs/design/assets/lucide/source/book-open.svg",
-        "sha256": "9b9bed0ff057283d5c5c5a1c71f8d3e927db26a56639603a92fdf7b25961510e"
+        "sha256": "b9098657785d03b85d2b51edbd373ba63c8326551fc9677014562ec5bb1de2ae"
       },
       {
         "path": "docs/design/assets/lucide/source/bookmark.svg",

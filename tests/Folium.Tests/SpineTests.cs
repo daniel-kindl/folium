@@ -27,7 +27,7 @@ public sealed class SpineTests
     [Fact]
     public void EveryColourIsUsed()
     {
-        HashSet<string> used = [.. Enumerable.Range(0, 700).Select(_ => Spine.Colour(Guid.NewGuid()))];
+        HashSet<string> used = [with(StringComparer.Ordinal), .. Enumerable.Range(0, 700).Select(_ => Spine.Colour(Guid.NewGuid()))];
 
         Assert.Equal(Colours.Order(StringComparer.Ordinal), used.Order(StringComparer.Ordinal), StringComparer.Ordinal);
     }

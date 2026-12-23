@@ -7,7 +7,7 @@ internal static class BookText
 {
     public static IReadOnlyList<BookInputProblem> Problems(string? title, string? author)
     {
-        List<BookInputProblem> problems = new(2);
+        List<BookInputProblem> problems = [with(2)];
         if (string.IsNullOrWhiteSpace(title))
         {
             problems.Add(BookInputProblem.MissingTitle);
@@ -35,7 +35,7 @@ internal static class BookText
             UnicodeCategory category = Rune.GetUnicodeCategory(rune);
             if (category is not (UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark))
             {
-                _ = normalized.Append(rune.ToString());
+                _ = normalized.Append(rune);
             }
         }
 

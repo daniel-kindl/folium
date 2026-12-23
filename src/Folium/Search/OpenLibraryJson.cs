@@ -76,7 +76,7 @@ internal static class OpenLibraryJson
     internal static bool ValidKey(string key, string kind, char suffix)
     {
         string prefix = "/" + kind + "/OL";
-        return key.StartsWith(prefix, StringComparison.Ordinal) && key.EndsWith(suffix)
+        return key.StartsWith(prefix, StringComparison.Ordinal) && key.EndsWith(suffix, StringComparison.Ordinal)
             && long.TryParse(key.AsSpan(prefix.Length, key.Length - prefix.Length - 1), NumberStyles.None, CultureInfo.InvariantCulture, out _);
     }
 

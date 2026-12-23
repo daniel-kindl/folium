@@ -7,31 +7,8 @@ using Folium.ViewModels;
 namespace Folium.Views;
 
 /// <summary>A book spine. It shows the status by its fill.</summary>
-public sealed class BookSpine : Decorator
+public sealed partial class BookSpine : Decorator
 {
-    /// <summary>Defines the <see cref="Book"/> property.</summary>
-    public static readonly StyledProperty<BookRow?> BookProperty =
-        AvaloniaProperty.Register<BookSpine, BookRow?>(nameof(Book));
-
-    /// <summary>Defines the <see cref="Ink"/> property.</summary>
-    public static readonly StyledProperty<IBrush?> InkProperty =
-        AvaloniaProperty.Register<BookSpine, IBrush?>(nameof(Ink));
-
-    /// <summary>Backing property for a surface in the book's colour without a status.</summary>
-    public static readonly StyledProperty<bool> IsSolidProperty =
-        AvaloniaProperty.Register<BookSpine, bool>(nameof(IsSolid));
-
-    /// <summary>Defines the <see cref="Fill"/> property.</summary>
-    public static readonly StyledProperty<IBrush?> FillProperty =
-        AvaloniaProperty.Register<BookSpine, IBrush?>(nameof(Fill));
-
-    /// <summary>Defines the <see cref="Unread"/> property.</summary>
-    public static readonly StyledProperty<IBrush?> UnreadProperty =
-        AvaloniaProperty.Register<BookSpine, IBrush?>(nameof(Unread));
-
-    private static readonly StyledProperty<IBrush?> OutlineProperty =
-        AvaloniaProperty.Register<BookSpine, IBrush?>("Outline");
-
     private const double CORNER = 4;
     private const double EDGE = 10;
     private const double OUTLINE_WIDTH = 1.5;
@@ -45,39 +22,28 @@ public sealed class BookSpine : Decorator
     }
 
     /// <summary>The book that the spine shows.</summary>
-    public BookRow? Book
-    {
-        get => GetValue(BookProperty);
-        set => SetValue(BookProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial BookRow? Book { get; set; }
 
     /// <summary>True to fill the whole width with the book's colour and to leave out the status.</summary>
-    public bool IsSolid
-    {
-        get => GetValue(IsSolidProperty);
-        set => SetValue(IsSolidProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial bool IsSolid { get; set; }
 
     /// <summary>The color for text and icons on the spine.</summary>
-    public IBrush? Ink
-    {
-        get => GetValue(InkProperty);
-        set => SetValue(InkProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial IBrush? Ink { get; set; }
 
     /// <summary>The color of the book.</summary>
-    public IBrush? Fill
-    {
-        get => GetValue(FillProperty);
-        set => SetValue(FillProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial IBrush? Fill { get; set; }
 
     /// <summary>The color of the part that is not read.</summary>
-    public IBrush? Unread
-    {
-        get => GetValue(UnreadProperty);
-        set => SetValue(UnreadProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial IBrush? Unread { get; set; }
+
+    /// <summary>The color of the line around a book to read.</summary>
+    [GeneratedStyledProperty]
+    private partial IBrush? Outline { get; set; }
 
     /// <inheritdoc />
     public override void Render(DrawingContext context)
@@ -108,7 +74,7 @@ public sealed class BookSpine : Decorator
 
         if (book.IsToRead)
         {
-            Pen pen = new(GetValue(OutlineProperty), OUTLINE_WIDTH);
+            Pen pen = new(Outline, OUTLINE_WIDTH);
             context.DrawRectangle(brush: null, pen, bounds.Deflate(OUTLINE_WIDTH / 2), CORNER, CORNER);
         }
     }

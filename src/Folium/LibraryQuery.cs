@@ -5,13 +5,14 @@ namespace Folium;
 /// <summary>Filters, searches, and sorts saved books for the library screen.</summary>
 internal static class LibraryQuery
 {
-    private static readonly HashSet<string> SortModes = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> SortModes =
+    [
+        with(StringComparer.Ordinal),
         "title-asc",
         "title-desc",
         "author-asc",
         "author-desc",
-    };
+    ];
 
     public static IReadOnlyList<Book> Apply(
         IReadOnlyList<Book> books,

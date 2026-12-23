@@ -159,7 +159,7 @@ public sealed class AppVersion : IEquatable<AppVersion>
         List<AppVersion> versions = [];
         foreach (string tag in tags)
         {
-            if (tag?.StartsWith('v') == true && TryParseReleaseText(tag[1..], out AppVersion? version) && version is not null)
+            if (tag?.StartsWith('v', StringComparison.Ordinal) == true && TryParseReleaseText(tag[1..], out AppVersion? version) && version is not null)
             {
                 versions.Add(version);
             }

@@ -2,7 +2,7 @@
 
 Folium is an offline-first Android app for a personal book library. A person can add, browse, edit, and remove books on the device, and can mark a book as to read, reading, or finished. A person can also search Open Library by title, author or ISBN and add an edition as a book.
 
-Built with .NET 10 and Avalonia.
+Built with .NET 11 and Avalonia.
 
 [![CI](https://github.com/daniel-kindl/folium/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/daniel-kindl/folium/actions/workflows/ci.yml)
 [![Release](https://github.com/daniel-kindl/folium/actions/workflows/release.yml/badge.svg)](https://github.com/daniel-kindl/folium/actions/workflows/release.yml)

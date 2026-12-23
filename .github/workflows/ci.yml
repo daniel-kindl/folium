@@ -59,7 +59,7 @@ jobs:
       - name: Restore locked dependencies
         run: dotnet restore tests/Folium.Tests/Folium.Tests.csproj --locked-mode
       - name: Install pinned Stryker.NET
-        run: dotnet tool install dotnet-stryker --tool-path "$RUNNER_TEMP/stryker" --version 5.0.0
+        run: dotnet tool install dotnet-stryker --tool-path "$RUNNER_TEMP/stryker" --version 5.2.0
       - name: Mutation test production domain and storage
         working-directory: tests/Folium.Tests
         run: "$RUNNER_TEMP/stryker/dotnet-stryker"
