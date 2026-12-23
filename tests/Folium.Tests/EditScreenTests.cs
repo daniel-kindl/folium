@@ -1,3 +1,5 @@
+using Avalonia.Controls;
+using Avalonia.Media;
 using Folium.Books;
 
 namespace Folium.Tests;
@@ -22,6 +24,23 @@ public sealed class EditScreenTests
             Assert.True(screen.Library.ShowEditor);
             screen.AssertFits();
         }, scale, Dune);
+    }
+
+    [Fact]
+    public async Task TheTextOfARowKeepsItsOwnAlignmentAndWrapping()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            Button plain = new() { Content = "Save" };
+            TextBlock title = new() { Text = "Title" };
+            Button row = new() { Content = new Grid { Children = { title } } };
+            screen.View.Content = new StackPanel { Children = { plain, row } };
+            screen.Update();
+
+            TextBlock text = Assert.IsType<TextBlock>(plain.Presenter!.Child, exactMatch: false);
+            Assert.Equal((TextAlignment.Center, TextWrapping.Wrap), (text.TextAlignment, text.TextWrapping));
+            Assert.Equal((TextAlignment.Start, TextWrapping.NoWrap), (title.TextAlignment, title.TextWrapping));
+        }, scale: 1, Dune);
     }
 
     [Theory]
