@@ -4,6 +4,8 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 
 ## Unreleased
 
+- Fix the cleanup of saved covers, which never ran on ARM phones. The next save after the update deletes the cover files that no book uses.
+
 ## 0.4.0
 
 - Show the library as a stack of book spines, with the book you started last on a large card at the top. The cover grid and its saved choice are removed.
