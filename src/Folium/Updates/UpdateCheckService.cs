@@ -7,6 +7,7 @@ namespace Folium.Updates;
 public sealed class UpdateCheckService(IReleaseSource source, UpdateSettingsFile settingsFile, Func<DateTimeOffset>? clock = null)
 {
     private static readonly SemaphoreSlim CheckGate = new(1, 1);
+    private readonly Lock _settingsLock = new();
     private readonly Func<DateTimeOffset> _clock = clock ?? (() => DateTimeOffset.UtcNow);
 
     /// <summary>Reads the newest release when a check is due, and says whether to offer it.</summary>
@@ -18,17 +19,18 @@ public sealed class UpdateCheckService(IReleaseSource source, UpdateSettingsFile
         await CheckGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            UpdateSettings settings = settingsFile.Read();
             DateTimeOffset checkedAt = _clock();
-            if (!UpdatePolicy.IsCheckDue(settings, checkedAt, force))
+            if (!UpdatePolicy.IsCheckDue(Settings, checkedAt, force))
             {
                 return new UpdateCheck(UpdateCheckOutcome.NotDue);
             }
 
             ReleaseInfo? release = await source.GetLatestAsync(cancellationToken).ConfigureAwait(false);
+            UpdateSettings settings;
             try
             {
-                settingsFile.Write(settings with { LastCheck = checkedAt });
+                // The person can change the settings while the request runs.
+                settings = Change(saved => saved with { LastCheck = checkedAt });
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
@@ -47,18 +49,26 @@ public sealed class UpdateCheckService(IReleaseSource source, UpdateSettingsFile
     /// <param name="version">The release version.</param>
     public void Skip(SemVersion version)
     {
-        UpdateSettings settings = settingsFile.Read();
-        settingsFile.Write(settings with { SkippedVersion = version.ToString() });
+        _ = Change(saved => saved with { SkippedVersion = version.ToString() });
     }
 
     /// <summary>Changes automatic update checks.</summary>
     /// <param name="enabled">Whether automatic checks must run.</param>
     public void SetEnabled(bool enabled)
     {
-        UpdateSettings settings = settingsFile.Read();
-        settingsFile.Write(settings with { ChecksEnabled = enabled });
+        _ = Change(saved => saved with { ChecksEnabled = enabled });
     }
 
     /// <summary>Returns the current preferences.</summary>
     public UpdateSettings Settings => settingsFile.Read();
+
+    private UpdateSettings Change(Func<UpdateSettings, UpdateSettings> change)
+    {
+        lock (_settingsLock)
+        {
+            UpdateSettings changed = change(settingsFile.Read());
+            settingsFile.Write(changed);
+            return changed;
+        }
+    }
 }
