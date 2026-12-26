@@ -25,6 +25,7 @@
   </Target>
   <ItemGroup>
     <PackageReference Include="Avalonia.Android" />
+    <PackageReference Include="Xamarin.GooglePlayServices.Code.Scanner" />
     <ProjectReference Include="../Folium/Folium.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(FoliumVerification)' == 'true' Or '$(FoliumVerificationUpdateApk)' != ''">

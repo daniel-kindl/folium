@@ -34,6 +34,7 @@ python3 tools/android/verify.py --serial SERIAL
 | `damaged_cover` | A cover that is not a picture | 45 s |
 | `lifecycle` | Resume from the Home screen, landscape, portrait | 35 s |
 | `storage` | Upgrade a version 1 library, finish the book, recover from a missing cover file | 1 min 20 s |
+| `scan` | Find a saved book by its other ISBN, open the Google scanner, cancel it | 30 s |
 
 - Run one or more flows: `--flow add finish`. Each flow starts with empty app data and runs alone.
 - Look at a screen in another state: `--theme light`, `--text-scale 2.0`. The script restores the values of the phone.
@@ -51,7 +52,7 @@ The output gives the step, the expected and the observed value, the text on the 
 - A `NOTE` line names the fields that have no accessible name on Android. The script finds them by the text before them.
 - The app says that it is offline, but the flow did not ask for that: look for `FoliumFixture` in `app.log`. The app asked for a path that `tools/android/VerificationHttpHandler.cs` does not have.
 
-The check does not cover the real Open Library, the update installation, TalkBack speech or the look of a screen. A person checks those.
+The check does not cover the real Open Library, the update installation, a real barcode in front of the camera, TalkBack speech or the look of a screen. A person checks those.
 
 ## Test beside an installed release
 

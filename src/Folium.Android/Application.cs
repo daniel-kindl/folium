@@ -50,6 +50,8 @@ public class Application(nint javaReference, JniHandleOwnership transfer)
         App.UpdateInstaller = new UpdateInstaller(this);
 #endif
 
+        App.BarcodeScanner = new GoogleCodeScanner(this);
+
 #if FOLIUM_VERIFICATION
         App.CoverAnswer = new CoverSettingsFile(Path.Combine(files, "verification-covers.json"));
         App.LibraryFilePath = Path.Combine(files, "verification-library.json");

@@ -39,6 +39,7 @@ ICONS = {
     "FoliumCheckIcon": "check",
     "FoliumExpandIcon": "chevron-down",
     "FoliumSettingsIcon": "settings",
+    "FoliumScanIcon": "scan-barcode",
 }
 SVG_NAMESPACE = "{http://www.w3.org/2000/svg}"
 
