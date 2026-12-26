@@ -11,3 +11,14 @@ updates:
       - /tests/Folium.Tests
     schedule:
       interval: weekly
+  # The packages of the website. They are not part of the app.
+  - package-ecosystem: npm
+    directory: /website
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    groups:
+      website:
+        patterns:
+          - "*"

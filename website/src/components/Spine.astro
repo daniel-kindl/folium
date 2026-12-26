@@ -1,0 +1,25 @@
+---
+import BookCheck from '../assets/icons/book-check.svg';
+import BookOpen from '../assets/icons/book-open.svg';
+import Bookmark from '../assets/icons/bookmark.svg';
+
+interface Props {
+  /** The place in the pile, from 0 at the top. */
+  index: number;
+  color: 'plum' | 'rust' | 'ochre' | 'green' | 'slate' | 'blue';
+  /** The id of the section that the spine opens. */
+  section: string;
+  title: string;
+}
+
+const { index, color, section, title } = Astro.props;
+---
+
+<h2 class:list={['spine', color]} style={`--i:${String(index)}`} data-spine>
+  <a href={`#${section}`}>
+    <span>{title}</span>
+    <Bookmark aria-hidden="true" />
+    <BookOpen aria-hidden="true" />
+    <BookCheck aria-hidden="true" />
+  </a>
+</h2>

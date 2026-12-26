@@ -1,0 +1,256 @@
+---
+import { Image } from 'astro:assets';
+import bricolageUrl from '../assets/fonts/bricolage-700.woff2?url';
+import atkinsonUrl from '../assets/fonts/atkinson-600.woff2?url';
+import book from '../assets/screens/book.webp';
+import chart from '../assets/screens/chart.webp';
+import find from '../assets/screens/find.webp';
+import goal from '../assets/screens/goal.webp';
+import library from '../assets/screens/library.webp';
+import totals from '../assets/screens/totals.webp';
+import Barcode from '../components/Barcode.astro';
+import Phone from '../components/Phone.astro';
+import Spine from '../components/Spine.astro';
+import '../styles/global.css';
+
+const repository = 'https://github.com/daniel-kindl/folium';
+const download = `${repository}/releases/latest`;
+
+const title = 'Folium, a book library for Android';
+const description =
+  'Folium keeps your books, your page and your reading year on your phone. Scan a barcode to add a book. Free and open source, with no account.';
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+const pageUrl = new URL(base, Astro.site).href;
+const imageUrl = new URL(`${base}social.png`, Astro.site).href;
+
+const offline = [
+  'Browse, search and edit your library',
+  'Update your page and finish a book',
+  'Stats and your yearly goal',
+  'Export and restore a backup file',
+];
+const online = [
+  {
+    name: 'When you look up a new book',
+    text: 'Open Library gets your search or the ISBN, and the phone’s language.',
+  },
+  {
+    name: 'When you scan a barcode',
+    text: 'Google Play services runs the scanner and gives Folium only the number.',
+  },
+  { name: 'To check for a new version', text: 'GitHub, once a day. You can turn it off.' },
+  { name: 'Never for an account', text: 'There isn’t one.' },
+];
+const features = [
+  { name: 'Shelves', text: 'Name your own, and put a book on as many as you like.' },
+  {
+    name: 'Dates',
+    text: 'The day you finished, or only the year if that is all you remember.',
+  },
+  { name: 'Undo', text: 'Brings back the progress and dates that a status change removed.' },
+  { name: 'Editions', text: 'Pick the edition you own, in your language, with its page count.' },
+  {
+    name: 'Large text',
+    text: 'Follows the text size of your phone, in a typeface made for legibility.',
+  },
+  { name: 'Light and dark', text: 'Each book keeps its color in both.' },
+];
+const steps = [
+  {
+    name: 'Download the APK',
+    text: 'Folium needs Android 12 or later. It is not on Google Play.',
+  },
+  { name: 'Open it', text: 'Android asks once if your browser may install apps.' },
+  {
+    name: 'Add the book you are reading',
+    text: 'Later versions install from inside Folium.',
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ECEFF2" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11151C" />
+    <link rel="canonical" href={pageUrl} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="preload" as="font" type="font/woff2" href={bricolageUrl} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={atkinsonUrl} crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={imageUrl} />
+    <meta
+      property="og:image:alt"
+      content="Your books, stacked. The Folium library on a phone behind a pile of book spines."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      document.documentElement.dataset.stack = '';
+    </script>
+  </head>
+  <body>
+    <div class="pile">
+      <header class="hero">
+        <nav aria-label="Main">
+          <a class="name" href={base}>
+            Folium
+          </a>
+          <a href="#get">Install</a>
+          <a href={repository}>GitHub</a>
+        </nav>
+        <h1>
+          <span>Your books,</span> <span>stacked.</span>
+        </h1>
+        <a class="button" href={download} data-download>
+          Get Folium for Android
+        </a>
+        <Phone
+          first
+          screen={library}
+          sizes="(max-width: 800px) 270px, 24vw"
+          alt="The Folium library: Dune on a large card at 63%, Middlemarch at 24%, then a stack of colored book spines."
+        />
+      </header>
+
+      <main>
+        <Spine index={0} color="plum" section="left-off" title="Know where you left off" />
+        <section class="page plum" style="--i:0" id="left-off" data-panel>
+          <div class="left-off">
+            <div>
+              <p class="big">63%</p>
+              <div class="bar"></div>
+              <p class="at">page 263 of 412</p>
+            </div>
+            <Phone
+              screen={book}
+              sizes="(max-width: 800px) 290px, 26vw"
+              alt="The page of Dune in Folium, with the progress, the status, two shelves, the start date and the page count."
+            />
+          </div>
+        </section>
+
+        <Spine index={1} color="rust" section="scan" title="Add a book by its barcode" />
+        <section class="page rust" style="--i:1" id="scan" data-panel>
+          <div class="scan">
+            <div>
+              <Phone
+                screen={find}
+                sizes="(max-width: 800px) 290px, 26vw"
+                alt="A search for dune in Folium, with a scan button beside it. The saved copy is at the top, then a button to search Open Library and one to add a book by hand."
+              />
+              <div class="code">
+                <Barcode />
+              </div>
+            </div>
+            <ul class="ways">
+              <li>Scan the back cover.</li>
+              <li>Search by title, author or ISBN.</li>
+              <li>Or type it in by hand.</li>
+            </ul>
+          </div>
+        </section>
+
+        <Spine index={2} color="ochre" section="year" title="See your year in books" />
+        <section class="page ochre" style="--i:2" id="year" data-panel>
+          <div class="year">
+            <Image
+              src={chart}
+              widths={[480, 990]}
+              sizes="(max-width: 800px) 90vw, 50vw"
+              alt="Finished by month: ten colored blocks, one for each book, with two in July and two in October."
+            />
+            <div>
+              <Image
+                src={goal}
+                widths={[480, 990]}
+                sizes="(max-width: 800px) 90vw, 30vw"
+                alt="10 books finished, 2 more to reach your goal of 12."
+              />
+              <Image
+                src={totals}
+                widths={[480, 990]}
+                sizes="(max-width: 800px) 90vw, 30vw"
+                alt="3,330 pages in finished books. The longest is Jane Eyre with 532 pages."
+              />
+            </div>
+          </div>
+        </section>
+
+        <Spine index={3} color="green" section="phone" title="Your library stays on your phone" />
+        <section class="page green" style="--i:3" id="phone" data-panel>
+          <div class="net">
+            <div>
+              <h3>Works offline</h3>
+              <ul>
+                {offline.map((text) => (
+                  <li>{text}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3>Goes online</h3>
+              <ul>
+                {online.map(({ name, text }) => (
+                  <li>
+                    <b>{name}</b>
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <Spine index={4} color="slate" section="more" title="Shelves, dates and the rest" />
+        <section class="page slate" style="--i:4" id="more" data-panel>
+          <ul class="more">
+            {features.map(({ name, text }) => (
+              <li>
+                <h3>{name}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <Spine index={5} color="blue" section="get" title="Get Folium" />
+        <section class="page blue" style="--i:5" id="get" data-panel>
+          <div class="get">
+            <div>
+              <p class="big">Start your stack.</p>
+              <a class="button" href={download}>
+                Download from GitHub
+              </a>
+            </div>
+            <ol class="steps">
+              {steps.map(({ name, text }) => (
+                <li>
+                  <span>
+                    <b>{name}</b>
+                    {text}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer>
+      <span>Free and open source, MIT license</span>
+      <a href="https://openlibrary.org">Book data from Open Library</a>
+      <a href="https://danielkindl.dev">Made by Daniel Kindl</a>
+    </footer>
+    <script>
+      import '../components/stack.ts';
+    </script>
+  </body>
+</html>

@@ -16,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCREENS = ROOT / 'website/src/assets/screens'
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / 'tools/android'))
 import screen_names as ui  # noqa: E402
 import verify  # noqa: E402
