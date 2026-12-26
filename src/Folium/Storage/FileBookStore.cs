@@ -137,7 +137,7 @@ public sealed class FileBookStore : IBookStore
         return true;
     }
 
-    private static bool TryRetainRollbackCovers(string rollbackPath, int version, HashSet<string> retained)
+    private bool TryRetainRollbackCovers(string rollbackPath, int version, HashSet<string> retained)
     {
         return TryReadRollbackDocument(rollbackPath, version, out LibraryDocument? rollback)
             && (rollback is null || RetainRollbackDocumentCovers(rollback, retained));
@@ -175,22 +175,19 @@ public sealed class FileBookStore : IBookStore
         return false;
     }
 
-    private static bool RetainRollbackDocumentCovers(LibraryDocument rollback, HashSet<string> retained)
+    private bool RetainRollbackDocumentCovers(LibraryDocument rollback, HashSet<string> retained)
     {
-        foreach (StoredBook? book in rollback.Books!)
+        try
         {
-            if (book is null)
-            {
-                Trace.TraceError("Folium could not read a rollback library before cover cleanup.");
-                return false;
-            }
-
-            if (book.CoverFile is string coverFile)
-            {
-                _ = retained.Add(coverFile);
-            }
+            _ = ToSnapshot(rollback);
+        }
+        catch (Exception exception) when (exception is LibraryStoreException or IOException or UnauthorizedAccessException)
+        {
+            Trace.TraceError(exception.ToString());
+            return false;
         }
 
+        retained.UnionWith(rollback.Books!.Select(book => book!.CoverFile).OfType<string>());
         return true;
     }
 

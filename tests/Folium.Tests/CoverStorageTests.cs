@@ -142,6 +142,22 @@ public sealed class CoverStorageTests : IDisposable
         Assert.Equal(new byte[] { 4, 5, 6 }, Assert.Single(store.Read().Books).Metadata!.Cover.ToArray());
     }
 
+    [Theory]
+    [InlineData(/*lang=json,strict*/ """{"version":3,"books":[]}""")]
+    [InlineData(/*lang=json,strict*/ """{"version":3,"shelves":[],"books":[{"id":"528922e1-3829-46bd-bbc3-dda7cae8d77c","title":"No author"}]}""")]
+    [InlineData(/*lang=json,strict*/ """{"version":3,"shelves":[],"books":[{"id":"528922e1-3829-46bd-bbc3-dda7cae8d77c","title":"Lost cover","author":"Author","metadata":{},"coverFile":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}]}""")]
+    public void ARollbackCopyThatFoliumCannotOpenStopsCoverCollection(string rollback)
+    {
+        FileBookStore store = new(LibraryPath);
+        store.Replace(new([Fixture], []));
+        string cover = Assert.Single(Directory.GetFiles(Covers));
+        File.WriteAllText(LibraryPath + ".v3.bak", rollback);
+
+        store.Replace(new([], []));
+
+        Assert.True(File.Exists(cover));
+    }
+
     [Fact]
     public void InterruptedMigrationCanBeRetriedWithoutLosingLegacyData()
     {

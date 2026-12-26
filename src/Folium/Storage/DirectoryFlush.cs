@@ -5,8 +5,8 @@ namespace Folium.Storage;
 /// <summary>Flushes a directory entry. File streams cannot open a directory.</summary>
 internal static partial class DirectoryFlush
 {
-    /// <summary>Linux and Android value of O_DIRECTORY. O_RDONLY is zero.</summary>
-    private const int OPEN_DIRECTORY = 0x10000;
+    /// <summary>The value of O_RDONLY. O_DIRECTORY has another value on ARM than on x64, so the call does not use it.</summary>
+    private const int OPEN_READ_ONLY = 0;
 
     /// <summary>Makes the directory entry durable. Returns false when the operating system cannot flush it.</summary>
     /// <param name="directory">The directory that contains the replaced file.</param>
@@ -18,7 +18,7 @@ internal static partial class DirectoryFlush
             return false;
         }
 
-        int descriptor = Open(directory, OPEN_DIRECTORY);
+        int descriptor = Open(directory, OPEN_READ_ONLY);
         if (descriptor < 0)
         {
             return false;
