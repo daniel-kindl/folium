@@ -1,0 +1,197 @@
+using Folium.Books;
+using Folium.Search;
+using Folium.ViewModels;
+
+namespace Folium.Tests;
+
+public sealed class ScanTests
+{
+    private readonly FakeOpenLibrary _provider = new();
+    private readonly FakeBarcodeScanner _scanner = new();
+
+    [Fact]
+    public async Task ABookBarcodeSendsTheSameRequestAsTheTypedNumber()
+    {
+        _scanner.Answer = new BarcodeScan(BarcodeScanOutcome.Code, "9780441172719");
+        FindViewModel find = Find();
+
+        await find.ScanAsync();
+
+        Assert.Equal("9780441172719", find.Query);
+        Assert.Equal(["search 9780441172719 1"], _provider.Requests);
+        Assert.Equal(("", 1), (find.ScanMessage, find.Results.Count));
+    }
+
+    [Fact]
+    public async Task AScanReplacesTheTextAndItsResults()
+    {
+        _scanner.Answer = new BarcodeScan(BarcodeScanOutcome.Code, "9780441172719");
+        FindViewModel find = Find();
+        find.Query = "Emma";
+        await find.SearchAsync();
+
+        await find.ScanAsync();
+
+        Assert.Equal(["search Emma 1", "search 9780441172719 1"], _provider.Requests);
+        _ = Assert.Single(find.Results);
+    }
+
+    [Theory]
+    [InlineData("4006381333931")]
+    [InlineData("9780441172710")]
+    [InlineData("")]
+    public async Task AnotherBarcodeSendsNothing(string code)
+    {
+        _scanner.Answer = new BarcodeScan(BarcodeScanOutcome.Code, code);
+        FindViewModel find = Find();
+        find.Query = "Emma";
+
+        await find.ScanAsync();
+
+        Assert.Equal("This is not the barcode of a book. Look for a number that starts with 978 or 979.", find.ScanMessage);
+        Assert.Equal("Emma", find.Query);
+        Assert.Empty(_provider.Requests);
+    }
+
+    [Theory]
+    [InlineData(BarcodeScanOutcome.Canceled, "")]
+    [InlineData(BarcodeScanOutcome.Downloading, "The scanner is downloading. Try again in a moment.")]
+    [InlineData(BarcodeScanOutcome.NoCamera, "Allow camera access for Google Play services to scan.")]
+    [InlineData(BarcodeScanOutcome.Failed, "The scanner did not start. Type the ISBN instead.")]
+    public async Task AScanWithoutACodeKeepsTheTextAndTheResults(BarcodeScanOutcome outcome, string message)
+    {
+        _scanner.Answer = new BarcodeScan(outcome);
+        FindViewModel find = Find();
+        find.Query = "Dune";
+        await find.SearchAsync();
+
+        await find.ScanAsync();
+
+        Assert.Equal(("Dune", message, 1), (find.Query, find.ScanMessage, find.Results.Count));
+        _ = Assert.Single(_provider.Requests);
+    }
+
+    [Fact]
+    public async Task AnUnexpectedFailureShowsTheFailureText()
+    {
+        _scanner.Failure = new InvalidOperationException("The platform failed.");
+        FindViewModel find = Find();
+
+        await find.ScanAsync();
+
+        Assert.Equal("The scanner did not start. Type the ISBN instead.", find.ScanMessage);
+    }
+
+    [Fact]
+    public async Task TypingRemovesTheMessage()
+    {
+        _scanner.Answer = new BarcodeScan(BarcodeScanOutcome.Failed);
+        FindViewModel find = Find();
+        await find.ScanAsync();
+
+        find.Query = "D";
+
+        Assert.Equal("", find.ScanMessage);
+    }
+
+    [Fact]
+    public async Task ASecondTapStartsNoSecondScan()
+    {
+        _scanner.Gate = new TaskCompletionSource();
+        FindViewModel find = Find();
+        Task first = find.ScanAsync();
+
+        await find.ScanAsync();
+        _scanner.Gate.SetResult();
+        await first;
+        await find.ScanAsync();
+
+        Assert.Equal(2, _scanner.Scans);
+    }
+
+    [Fact]
+    public async Task ACodeAfterTheScreenClosedIsIgnored()
+    {
+        _scanner.Gate = new TaskCompletionSource();
+        _scanner.Answer = new BarcodeScan(BarcodeScanOutcome.Code, "9780441172719");
+        LibraryViewModel library = StackScreen.Open(_provider, _scanner);
+        library.FindOrAddCommand.Execute(parameter: null);
+        Task scan = library.Add.Find.ScanAsync();
+
+        Assert.True(library.GoBack());
+        _scanner.Gate.SetResult();
+        await scan;
+
+        Assert.Equal("", library.Add.Find.Query);
+        Assert.Empty(_provider.Requests);
+    }
+
+    [Fact]
+    public void WithoutAScannerThereIsNoScan()
+    {
+        Assert.False(new FindViewModel(_provider).CanScan);
+        _scanner.IsAvailable = false;
+        Assert.False(Find().CanScan);
+        _scanner.IsAvailable = true;
+        Assert.True(Find().CanScan);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task TheButtonScansAndASavedBookWithTheIsbnShows(double scale)
+    {
+        _scanner.Answer = new BarcodeScan(BarcodeScanOutcome.Code, "9780441172719");
+        BookMetadata metadata = new("/works/OL1W", "/books/OL1M", "", "", "0441172717", "", "", "", CoverId: null, ReadOnlyMemory<byte>.Empty);
+        Book saved = new(Guid.NewGuid(), "Dune", "Frank Herbert", metadata: metadata);
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.FindOrAddCommand.Execute(parameter: null);
+            screen.Update();
+            screen.AssertFits();
+
+            screen.Press("Scan barcode");
+
+            Assert.Contains("In your library", screen.View.VisibleText(), StringComparer.Ordinal);
+            Assert.Contains("From Open Library", screen.View.VisibleText(), StringComparer.Ordinal);
+            screen.AssertFits();
+        }, scale, StackScreen.Open(_provider, _scanner, saved)).ConfigureAwait(true);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task TheMessageIsOnTheScreen(double scale)
+    {
+        _scanner.Answer = new BarcodeScan(BarcodeScanOutcome.Code, "4006381333931");
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.FindOrAddCommand.Execute(parameter: null);
+            screen.Update();
+
+            screen.Press("Scan barcode");
+
+            Assert.Contains(screen.Library.Add.Find.ScanMessage, screen.View.VisibleText(), StringComparer.Ordinal);
+            screen.AssertFits();
+        }, scale, StackScreen.Open(_provider, _scanner)).ConfigureAwait(true);
+    }
+
+    [Fact]
+    public async Task ThePhoneWithoutPlayServicesShowsNoButton()
+    {
+        _scanner.IsAvailable = false;
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.FindOrAddCommand.Execute(parameter: null);
+            screen.Update();
+
+            Assert.Equal(0, screen.View.VisibleText().Count(text => text.Contains("Scan", StringComparison.Ordinal)));
+            _ = Assert.Throws<InvalidOperationException>(() => screen.View.VisibleButton("Scan barcode"));
+        }, 1, StackScreen.Open(_provider, _scanner)).ConfigureAwait(true);
+    }
+
+    private FindViewModel Find()
+    {
+        return new FindViewModel(_provider, _scanner);
+    }
+}
