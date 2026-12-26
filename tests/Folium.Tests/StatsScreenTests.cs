@@ -52,6 +52,21 @@ public sealed class StatsScreenTests
         }, scale, Books);
     }
 
+    [Fact]
+    public async Task ASlowPressLeavesTheButtonInItsPlace()
+    {
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.ShowStatsCommand.Execute(parameter: null);
+            screen.Update();
+            screen.Press("Add dates");
+
+            screen.PressSlowly("Ulysses, 2025");
+
+            screen.AssertFits();
+        }, 1, Books);
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(2)]

@@ -100,6 +100,13 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
         Tap(View.VisibleButton(accessibleName));
     }
 
+    /// <summary>Holds a button longer than its press animation, as a slow machine does.</summary>
+    /// <param name="accessibleName">The name of the button.</param>
+    public void PressSlowly(string accessibleName)
+    {
+        Tap(View.VisibleButton(accessibleName), TimeSpan.FromMilliseconds(100));
+    }
+
     /// <summary>Presses a button of one part of the screen.</summary>
     /// <param name="part">The part to search.</param>
     /// <param name="accessibleName">The name of the button.</param>
@@ -133,12 +140,14 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
 
     /// <summary>Presses with a pointer, so a layer in front of the control makes the test fail.</summary>
     /// <param name="control">The control to press.</param>
-    private void Tap(Control control)
+    /// <param name="hold">The time between the press and the release.</param>
+    private void Tap(Control control, TimeSpan hold = default)
     {
         control.BringIntoView();
         window.UpdateLayout();
         Point center = control.TranslatePoint(new Rect(control.Bounds.Size).Center, window)!.Value;
         window.MouseDown(center, MouseButton.Left);
+        Thread.Sleep(hold);
         window.MouseUp(center, MouseButton.Left);
         window.UpdateLayout();
     }
