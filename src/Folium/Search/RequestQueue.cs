@@ -11,7 +11,8 @@ internal sealed class RequestQueue : IDisposable
     private readonly LinkedList<TaskCompletionSource> _covers = new();
     private readonly TimeProvider _time;
     private readonly ITimer _timer;
-    private DateTimeOffset _next;
+    private readonly long _created;
+    private TimeSpan _next;
     private bool _isBusy;
 
     /// <summary>Creates an empty queue.</summary>
@@ -19,6 +20,7 @@ internal sealed class RequestQueue : IDisposable
     internal RequestQueue(TimeProvider time)
     {
         _time = time;
+        _created = time.GetTimestamp();
         _timer = time.CreateTimer(_ => StartNext(), state: null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
 
@@ -60,14 +62,21 @@ internal sealed class RequestQueue : IDisposable
         StartNext();
     }
 
-    /// <summary>Starts no request before a time. An earlier time than the current one changes nothing.</summary>
-    /// <param name="time">The earliest start of the next request.</param>
-    internal void HoldUntil(DateTimeOffset time)
+    /// <summary>Starts no request during a wait. A wait that ends before the current one changes nothing.</summary>
+    /// <param name="wait">The time from now to the earliest start of the next request.</param>
+    internal void Hold(TimeSpan wait)
     {
         lock (_lock)
         {
-            _next = time > _next ? time : _next;
+            TimeSpan next = Elapsed() + wait;
+            _next = next > _next ? next : _next;
         }
+    }
+
+    /// <summary>The time since the queue was created. A change of the phone's clock must not change a wait.</summary>
+    private TimeSpan Elapsed()
+    {
+        return _time.GetElapsedTime(_created);
     }
 
     private void StartNext()
@@ -80,7 +89,7 @@ internal sealed class RequestQueue : IDisposable
                 return;
             }
 
-            TimeSpan wait = _next - _time.GetUtcNow();
+            TimeSpan wait = _next - Elapsed();
             if (wait > TimeSpan.Zero)
             {
                 _ = _timer.Change(wait < LongestTimer ? wait : LongestTimer, Timeout.InfiniteTimeSpan);
