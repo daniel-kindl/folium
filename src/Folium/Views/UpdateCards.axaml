@@ -28,7 +28,7 @@
                     <TextBlock Text="{Binding ProgressPhaseText}" Classes="folium-label" AutomationProperties.LiveSetting="Polite" />
                     <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress}" />
                     <TextBlock Text="{Binding ProgressText}" Classes="folium-caption folium-muted" AutomationProperties.LiveSetting="Polite" />
-                    <Button Content="Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding CanCancel}" HorizontalAlignment="Left" AutomationProperties.Name="Cancel update download" />
+                    <Button Content="Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding CanCancel}" HorizontalAlignment="Left" AutomationProperties.Name="Cancel update" />
                 </StackPanel>
             </Border>
             <Border IsVisible="{Binding NeedsInstallPermission, FallbackValue=False}" Classes="folium-card">

@@ -74,7 +74,8 @@ public sealed class UpdateInstallReceiver : BroadcastReceiver
                 return;
             }
 
-            _ = confirm.AddFlags(ActivityFlags.NewTask);
+            // Without ClearTask, Android can show the prompt of an earlier, cancelled session again.
+            _ = confirm.AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTask);
             _ = Interlocked.Exchange(ref _waitingForPromptActivity, 1);
             try
             {
