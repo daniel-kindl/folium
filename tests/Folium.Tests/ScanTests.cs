@@ -143,6 +143,81 @@ public sealed class ScanTests
     }
 
     [Fact]
+    public void ClosingTheScreenKeepsTheCameraClosed()
+    {
+        _scanner.Gate = new TaskCompletionSource();
+        LibraryViewModel library = StackScreen.Open(_provider, _scanner);
+        library.FindOrAddCommand.Execute(parameter: null);
+        library.Add.Find.ScanCommand.Execute(parameter: null);
+        Assert.False(_scanner.WasCanceled);
+
+        Assert.True(library.GoBack());
+
+        Assert.True(_scanner.WasCanceled);
+    }
+
+    [Theory]
+    [InlineData(BarcodeScanOutcome.Code)]
+    [InlineData(BarcodeScanOutcome.Failed)]
+    public async Task NewTextReplacesAWaitingScan(BarcodeScanOutcome outcome)
+    {
+        _scanner.Gate = new TaskCompletionSource();
+        _scanner.Answer = new BarcodeScan(outcome, "9780441172719");
+        FindViewModel find = Find();
+        Task scan = find.ScanAsync();
+
+        find.Query = "Emma";
+        bool wasCanceled = _scanner.WasCanceled;
+        _scanner.Gate.SetResult();
+        await scan.ConfigureAwait(true);
+
+        Assert.True(wasCanceled);
+        Assert.Equal(("Emma", ""), (find.Query, find.ScanMessage));
+        Assert.Empty(_provider.Requests);
+    }
+
+    [Theory]
+    [InlineData(BarcodeScanOutcome.Code)]
+    [InlineData(BarcodeScanOutcome.Failed)]
+    public async Task ASearchReplacesAWaitingScan(BarcodeScanOutcome outcome)
+    {
+        _scanner.Gate = new TaskCompletionSource();
+        _scanner.Answer = new BarcodeScan(outcome, "9780441172719");
+        FindViewModel find = Find();
+        find.Query = "Emma";
+        Task scan = find.ScanAsync();
+
+        await find.SearchAsync().ConfigureAwait(true);
+        bool wasCanceled = _scanner.WasCanceled;
+        _scanner.Gate.SetResult();
+        await scan.ConfigureAwait(true);
+
+        Assert.True(wasCanceled);
+        Assert.Equal(("Emma", ""), (find.Query, find.ScanMessage));
+        Assert.Equal(["search Emma 1"], _provider.Requests);
+        _ = Assert.Single(find.Results);
+    }
+
+    [Fact]
+    public async Task AScanCanStartAfterAReplacedOne()
+    {
+        TaskCompletionSource old = new();
+        _scanner.Gate = old;
+        FindViewModel find = Find();
+        Task replaced = find.ScanAsync();
+        find.Query = "Emma";
+        _scanner.Gate = null;
+        _scanner.Answer = new BarcodeScan(BarcodeScanOutcome.Code, "9780441172719");
+
+        await find.ScanAsync().ConfigureAwait(true);
+        old.SetResult();
+        await replaced.ConfigureAwait(true);
+
+        Assert.Equal("9780441172719", find.Query);
+        Assert.Equal(["search 9780441172719 1"], _provider.Requests);
+    }
+
+    [Fact]
     public void WithoutAScannerThereIsNoScan()
     {
         Assert.False(new FindViewModel(_provider).CanScan);

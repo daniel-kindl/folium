@@ -5,6 +5,8 @@ namespace Folium.Tests;
 /// <summary>A scanner that gives a set answer and counts the scans.</summary>
 internal sealed class FakeBarcodeScanner : IBarcodeScanner
 {
+    private CancellationToken _cancellation;
+
     public bool IsAvailable { get; set; } = true;
 
     public BarcodeScan Answer { get; set; } = new(BarcodeScanOutcome.Canceled);
@@ -17,8 +19,12 @@ internal sealed class FakeBarcodeScanner : IBarcodeScanner
 
     public int Scans { get; private set; }
 
-    public async Task<BarcodeScan> ScanAsync()
+    /// <summary>True when the last scan was told to keep the camera closed.</summary>
+    public bool WasCanceled => _cancellation.IsCancellationRequested;
+
+    public async Task<BarcodeScan> ScanAsync(CancellationToken cancellation)
     {
+        _cancellation = cancellation;
         Scans++;
         await (Gate?.Task ?? Task.CompletedTask).ConfigureAwait(true);
         return Failure is null ? Answer : throw Failure;

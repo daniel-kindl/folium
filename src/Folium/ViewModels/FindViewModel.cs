@@ -195,7 +195,7 @@ public sealed class FindViewModel : ObservableModel
     {
         try
         {
-            return await scanner.ScanAsync().ConfigureAwait(true);
+            return await scanner.ScanAsync(new CancellationToken(canceled: false)).ConfigureAwait(true);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {

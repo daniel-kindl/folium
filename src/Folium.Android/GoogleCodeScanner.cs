@@ -16,7 +16,7 @@ public sealed class GoogleCodeScanner(Context context) : IBarcodeScanner
     public bool IsAvailable => GoogleApiAvailability.Instance.IsGooglePlayServicesAvailable(context) == ConnectionResult.Success;
 
     /// <inheritdoc />
-    public async Task<BarcodeScan> ScanAsync()
+    public async Task<BarcodeScan> ScanAsync(CancellationToken cancellation)
     {
         try
         {
