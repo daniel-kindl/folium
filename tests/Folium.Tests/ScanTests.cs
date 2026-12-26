@@ -1,3 +1,5 @@
+using Avalonia.Controls;
+using Avalonia.VisualTree;
 using Folium.Books;
 using Folium.Search;
 using Folium.ViewModels;
@@ -174,6 +176,33 @@ public sealed class ScanTests
 
             Assert.Contains(screen.Library.Add.Find.ScanMessage, screen.View.VisibleText(), StringComparer.Ordinal);
             screen.AssertFits();
+        }, scale, StackScreen.Open(_provider, _scanner)).ConfigureAwait(true);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task TheMessageShowsOverAScrolledList(double scale)
+    {
+        _scanner.Answer = new BarcodeScan(BarcodeScanOutcome.Code, "4006381333931");
+        _provider.Works = [.. Enumerable.Repeat(_provider.Works[0], 20)];
+        await StackScreen.ShowAsync(screen =>
+        {
+            screen.Library.FindOrAddCommand.Execute(parameter: null);
+            screen.Library.Add.Find.Query = "Dune";
+            screen.Library.Add.Find.SearchCommand.Execute(parameter: null);
+            screen.Update();
+            ScrollViewer list = screen.View.Named<ScrollViewer>("FindScroll");
+            list.ScrollToEnd();
+            screen.Update();
+            Assert.True(list.Offset.Y > 0);
+
+            screen.Press("Scan barcode");
+
+            TextBlock message = screen.View.GetVisualDescendants().OfType<TextBlock>()
+                .Single(text => string.Equals(text.Text, screen.Library.Add.Find.ScanMessage, StringComparison.Ordinal));
+            Assert.InRange(screen.BoundsOf(message).Top, 0, 800 - message.Bounds.Height);
+            Assert.True(list.Offset.Y > 0);
         }, scale, StackScreen.Open(_provider, _scanner)).ConfigureAwait(true);
     }
 
