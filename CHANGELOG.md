@@ -4,6 +4,8 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 
 ## Unreleased
 
+## 0.5.0
+
 - Scan the barcode of a book in Find or add. Folium uses the Google scanner and needs no camera permission.
 - Find a saved book by its ISBN, as ISBN-10 or ISBN-13.
 - Fix the cleanup of saved covers, which never ran on ARM phones. The next save after the update deletes the cover files that no book uses.
@@ -11,6 +13,24 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 - Check for updates again after the clock of the phone was set ahead. Folium waited until that date.
 - Keep the online search working after the clock of the phone is set back. A search waited, with no message, until the old time.
 - Show the Māori language by name. Folium showed its code, "mao".
+
+### Features
+
+- scan a book barcode in the search ([#81](https://github.com/daniel-kindl/folium/pull/81))
+
+### Fixes
+
+- keep update settings changed during a check ([#76](https://github.com/daniel-kindl/folium/pull/76))
+- delete unused cover files on ARM phones ([#77](https://github.com/daniel-kindl/folium/pull/77))
+- show the Māori language by name ([#78](https://github.com/daniel-kindl/folium/pull/78))
+- check for updates after a clock change ([#79](https://github.com/daniel-kindl/folium/pull/79))
+- keep the search wait after a clock change ([#80](https://github.com/daniel-kindl/folium/pull/80))
+
+### Other changes
+
+- match the docs to 0.4.0
+- run each view test in its collection ([#82](https://github.com/daniel-kindl/folium/pull/82))
+- remove the press animation in view tests ([#83](https://github.com/daniel-kindl/folium/pull/83))
 
 ## 0.4.0
 
