@@ -629,6 +629,7 @@ def delete(phone):
     phone.tap(ui.DELETE_BOOK)
     phone.wait('Middlemarch*')
     expect(phone.titles(), ['Piranesi', 'Middlemarch'], 'The books after the deletion')
+    expect(phone.app_shell(f'ls {LIBRARY}.covers').split(), [], 'The cover files after the deletion')
     phone.done('Delete the book')
 
 
