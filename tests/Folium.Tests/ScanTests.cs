@@ -98,6 +98,19 @@ public sealed class ScanTests
     }
 
     [Fact]
+    public async Task ASearchRemovesTheMessage()
+    {
+        FindViewModel find = Find();
+        find.Query = "Dune";
+        _scanner.Answer = new BarcodeScan(BarcodeScanOutcome.Failed);
+        await find.ScanAsync().ConfigureAwait(true);
+
+        await find.SearchAsync().ConfigureAwait(true);
+
+        Assert.Equal("", find.ScanMessage);
+    }
+
+    [Fact]
     public async Task ASecondTapStartsNoSecondScan()
     {
         _scanner.Gate = new TaskCompletionSource();

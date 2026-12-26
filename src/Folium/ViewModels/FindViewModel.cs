@@ -64,7 +64,6 @@ public sealed class FindViewModel : ObservableModel
 
             field = text;
             Raise(nameof(Query));
-            ScanMessage = "";
             RemoveResults();
             ShowSaved();
         }
@@ -241,6 +240,7 @@ public sealed class FindViewModel : ObservableModel
 
     private void RemoveResults()
     {
+        ScanMessage = "";
         _covers.Clear();
         Results.Clear();
         WasSubmitted = false;
