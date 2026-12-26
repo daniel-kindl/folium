@@ -4,6 +4,8 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 
 ## Unreleased
 
+- Fix the update from inside Folium: it stopped with "Install failed." when Play Protect showed its own dialog after the Android prompt. While Folium waits for Android, you can now cancel the update.
+
 ## 0.5.0
 
 - Scan the barcode of a book in Find or add. Folium uses the Google scanner and needs no camera permission.

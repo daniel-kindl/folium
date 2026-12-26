@@ -11,6 +11,7 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
     private readonly UpdateCheckService _checks;
     private readonly IUpdateInstaller? _installer;
     private CancellationTokenSource? _installCancellation;
+    private bool _isInstalling;
 
     /// <summary>Creates the update controls.</summary>
     /// <param name="checks">The update check service.</param>
@@ -74,7 +75,11 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
             SetNeedsInstallPermission(needed: false);
             InstallAsync();
         }
-        else if (IsBusy && !CanCancel && !installPromptWasDismissed)
+        else if (installPromptWasDismissed)
+        {
+            AllowCancelAfterPrompt();
+        }
+        else if (IsBusy && !CanCancel)
         {
             SetError(ErrorSummary(UpdateFailureReason.Install));
             _installCancellation?.Cancel(throwOnFirstException: false);
@@ -103,7 +108,7 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
     public bool CanCancel { get; private set; }
 
     /// <summary>The current update phase for screen readers.</summary>
-    public string ProgressPhaseText => CanCancel ? "Downloading update" : "Installing update";
+    public string ProgressPhaseText => _isInstalling ? "Installing update" : "Downloading update";
 
     /// <summary>The release notes button label for screen readers.</summary>
     public string ReleaseNotesButtonText => ShowNotes ? "Hide release notes" : "Show release notes";
@@ -151,7 +156,7 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
     public ICommand SkipCommand { get; }
     /// <summary>Hides the offer until a later check.</summary>
     public ICommand LaterCommand { get; }
-    /// <summary>Cancels the APK download.</summary>
+    /// <summary>Cancels the APK download, or an install that waits after its prompt.</summary>
     public ICommand CancelCommand { get; }
     /// <summary>Opens the Android install permission setting.</summary>
     public ICommand PermissionCommand { get; }
@@ -234,7 +239,7 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
         {
             if (!HasError)
             {
-                SetError("Update download cancelled.");
+                SetError(_isInstalling ? "Update cancelled." : "Update download cancelled.");
             }
         }
         catch (Exception exception) when (IsExpectedInstallFailure(exception))
@@ -311,6 +316,7 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
     {
         IsBusy = busy;
         CanCancel = busy;
+        _isInstalling = false;
         Raise(nameof(CanCancel));
         Raise(nameof(ProgressPhaseText));
         Raise(nameof(IsBusy));
@@ -328,10 +334,24 @@ public sealed class UpdateViewModel : INotifyPropertyChanged, IDisposable
 
         Progress = progress.Percent;
         CanCancel = progress.CanCancel;
+        _isInstalling = !progress.CanCancel;
         Raise(nameof(Progress));
         Raise(nameof(ProgressText));
         Raise(nameof(CanCancel));
         Raise(nameof(ProgressPhaseText));
+        ((Command)CancelCommand).RaiseCanExecuteChanged();
+    }
+
+    /// <summary>After the prompt, only Android or the person ends the install. Play Protect can pause and resume Folium again before Android gives its result.</summary>
+    private void AllowCancelAfterPrompt()
+    {
+        if (!IsBusy)
+        {
+            return;
+        }
+
+        CanCancel = true;
+        Raise(nameof(CanCancel));
         ((Command)CancelCommand).RaiseCanExecuteChanged();
     }
 
