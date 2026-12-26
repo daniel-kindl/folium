@@ -8,6 +8,7 @@ using Folium.Books;
 namespace Folium.Tests;
 
 /// <summary>What a screen reader hears about the controls.</summary>
+[Collection("Avalonia UI")]
 public sealed class ScreenReaderTests
 {
     [Fact]
