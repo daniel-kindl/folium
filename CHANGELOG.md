@@ -4,7 +4,13 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 
 ## Unreleased
 
+## 0.5.1
+
 - Fix the update from inside Folium: it stopped with "Install failed." when Play Protect showed its own dialog after the Android prompt. While Folium waits for Android, you can now cancel the update.
+
+### Fixes
+
+- keep an update after a second pause ([#84](https://github.com/daniel-kindl/folium/pull/84))
 
 ## 0.5.0
 
