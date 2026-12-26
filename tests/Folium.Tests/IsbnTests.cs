@@ -32,6 +32,8 @@ public sealed class IsbnTests
     [InlineData("978026110221")]
     [InlineData("97802611022170")]
     [InlineData("4006381333931")]
+    [InlineData("9790260000438")]
+    [InlineData("979-0-2600-0043-8")]
     [InlineData("9770317847001")]
     [InlineData("٩٧٨٠٢٦١١٠٢٢١٧")]
     public void OtherTextIsNotAnIsbn(string text)

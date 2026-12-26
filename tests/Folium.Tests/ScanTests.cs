@@ -42,6 +42,7 @@ public sealed class ScanTests
     [Theory]
     [InlineData("4006381333931")]
     [InlineData("9780441172710")]
+    [InlineData("9790260000438")]
     [InlineData("")]
     public async Task AnotherBarcodeSendsNothing(string code)
     {
