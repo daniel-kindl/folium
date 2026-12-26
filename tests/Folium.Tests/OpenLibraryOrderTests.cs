@@ -64,6 +64,26 @@ public sealed class OpenLibraryOrderTests
         Assert.Equal(2, provider.Paths.Count);
     }
 
+    [Theory]
+    [InlineData(-3)]
+    [InlineData(3)]
+    public async Task AClockChangeDoesNotChangeTheWait(int hours)
+    {
+        ManualClock clock = new();
+        using Provider provider = new(clock);
+        CancellationToken token = TestContext.Current.CancellationToken;
+        _ = await provider.Client.CoverAsync(1, token).ConfigureAwait(true);
+
+        clock.Set(TimeSpan.FromHours(hours));
+        Task<SearchPage<SearchWork>> search = provider.Client.SearchAsync("Dune", 1, token);
+        clock.Move(TimeSpan.FromMilliseconds(999));
+        _ = Assert.Single(provider.Paths);
+        clock.Move(TimeSpan.FromMilliseconds(1));
+        _ = await search.WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, token).ConfigureAwait(true);
+
+        Assert.Equal(2, provider.Paths.Count);
+    }
+
     [Fact]
     public async Task ALongRetryAfterHoldsCoversAndSearches()
     {
