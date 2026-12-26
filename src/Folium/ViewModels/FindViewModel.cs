@@ -15,7 +15,7 @@ public sealed class FindViewModel : ObservableModel
     private readonly IBarcodeScanner? _scanner;
     private readonly OnlineCovers _covers;
     private int _page;
-    private object? _scan;
+    private CancellationTokenSource? _scan;
 
     /// <summary>Creates an empty search.</summary>
     /// <param name="provider">The metadata provider.</param>
@@ -134,12 +134,12 @@ public sealed class FindViewModel : ObservableModel
             return;
         }
 
-        object scan = new();
+        using CancellationTokenSource scan = new();
         _scan = scan;
         ScanMessage = "";
-        BarcodeScan answer = await ReadBarcodeAsync(_scanner).ConfigureAwait(true);
+        BarcodeScan answer = await ReadBarcodeAsync(_scanner, scan.Token).ConfigureAwait(true);
 
-        // The person left the search before the scanner answered.
+        // The person left the search or started another one before the scanner answered.
         if (!ReferenceEquals(_scan, scan))
         {
             return;
@@ -182,8 +182,7 @@ public sealed class FindViewModel : ObservableModel
     internal void Stop()
     {
         _covers.Stop();
-        _scan = null;
-        ScanMessage = "";
+        StopScan();
         if (Online.IsBusy)
         {
             WasSubmitted = Results.Count > 0;
@@ -191,11 +190,11 @@ public sealed class FindViewModel : ObservableModel
         }
     }
 
-    private static async Task<BarcodeScan> ReadBarcodeAsync(IBarcodeScanner scanner)
+    private static async Task<BarcodeScan> ReadBarcodeAsync(IBarcodeScanner scanner, CancellationToken cancellation)
     {
         try
         {
-            return await scanner.ScanAsync(new CancellationToken(canceled: false)).ConfigureAwait(true);
+            return await scanner.ScanAsync(cancellation).ConfigureAwait(true);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
@@ -238,9 +237,18 @@ public sealed class FindViewModel : ObservableModel
         }
     }
 
+    /// <summary>Ignores the answer of a waiting scan and removes the message.</summary>
+    private void StopScan()
+    {
+        CancellationTokenSource? scan = _scan;
+        _scan = null;
+        scan?.Cancel();
+        ScanMessage = "";
+    }
+
     private void RemoveResults()
     {
-        ScanMessage = "";
+        StopScan();
         _covers.Clear();
         Results.Clear();
         WasSubmitted = false;

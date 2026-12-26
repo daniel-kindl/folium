@@ -28,6 +28,8 @@ public sealed class GoogleCodeScanner(Context context) : IBarcodeScanner
                 return new BarcodeScan(BarcodeScanOutcome.Downloading);
             }
 
+            // The person can leave the search while Google Play services looks for the scanner.
+            cancellation.ThrowIfCancellationRequested();
             Barcode? barcode = await GoogleTask.WaitAsync<Barcode>(scanner.StartScan()).ConfigureAwait(true);
             return new BarcodeScan(BarcodeScanOutcome.Code, barcode?.RawValue ?? "");
         }
