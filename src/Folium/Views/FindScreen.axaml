@@ -16,7 +16,7 @@
             <Setter Property="ColumnSpacing" Value="{StaticResource FoliumSpacingMd}" />
         </Style>
     </UserControl.Styles>
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,Auto,*">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource FoliumSpacingSm}" Margin="4,8,16,8">
             <Button Command="{Binding $parent[views:MainView].((vm:LibraryViewModel)DataContext).BackCommand}" Classes="folium-icon-button" AutomationProperties.Name="Back">
                 <Path Data="{StaticResource FoliumBackIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
@@ -35,10 +35,10 @@
                 <Path Data="{StaticResource FoliumScanIcon}" Classes="folium-icon" Width="{StaticResource FoliumActionIconSize}" Height="{StaticResource FoliumActionIconSize}" />
             </Button>
         </Grid>
-        <ScrollViewer x:Name="FindScroll" Grid.Row="1" Focusable="True">
+        <TextBlock Grid.Row="1" Margin="16,0,16,8" Text="{Binding Find.ScanMessage}" TextWrapping="Wrap" IsVisible="{Binding Find.ScanMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
+        <ScrollViewer x:Name="FindScroll" Grid.Row="2" Focusable="True">
             <StackPanel Margin="16,8,16,24" Spacing="{StaticResource FoliumSpacingSm}">
                 <TextBlock Text="{Binding $parent[views:MainView].((vm:LibraryViewModel)DataContext).SaveError}" Classes="folium-error" TextWrapping="Wrap" IsVisible="{Binding $parent[views:MainView].((vm:LibraryViewModel)DataContext).SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
-                <TextBlock Text="{Binding Find.ScanMessage}" TextWrapping="Wrap" IsVisible="{Binding Find.ScanMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
                 <TextBlock Text="In your library" Classes="folium-section" IsVisible="{Binding Find.HasSaved}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="2" />
                 <TextBlock Text="Not in your library yet" Classes="folium-muted" IsVisible="{Binding Find.HasNoSaved}" TextWrapping="Wrap" />
                 <ItemsControl x:Name="SavedMatches" ItemsSource="{Binding Find.Saved}">

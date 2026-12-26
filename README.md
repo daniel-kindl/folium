@@ -67,7 +67,7 @@ The Library shows each book as a spine. The book you started last is on a large 
 
 A yearly goal is from 1 to 999 books. Set, change, or remove it for the year on the screen. **Add dates** lists the finished books without a finish date. Choose a year or an exact date for each one. Select a chosen year again to remove it.
 
-**Find or add** searches all saved books by title and author while you type, whatever the status and shelf filters are. Each word of the text must be in the title or the author. A complete ISBN also finds the saved books with that ISBN, as ISBN-10 or ISBN-13, with or without hyphens. The comparison uses Unicode Form D normalization, removes combining marks, and ignores case. It sends nothing over the network until you choose **Search Open Library**. The status and shelf filters combine, and they stay active for the current session.
+**Find or add** searches all saved books by title and author while you type, whatever the status and shelf filters are. Each word of the text must be in the title or the author. A complete ISBN also finds the saved books with that ISBN, as ISBN-10 or ISBN-13, with or without hyphens. The comparison uses Unicode Form D normalization, removes combining marks, and ignores case. It sends nothing over the network until you choose **Search Open Library** or scan the barcode of a book. The status and shelf filters combine, and they stay active for the current session.
 
 The default order is title A-Z. Sort uses the same folded text, then the original text, then the local book ID in ascending order. You can also sort by title or author in either direction. Letters that do not decompose stay distinct. Examples are ß, ø, Æ, Ł, and the ﬁ ligature. Search and sorting run on the device and do not change saved records. The filter and sort control stays hidden when the library has no books.
 
@@ -83,7 +83,7 @@ Choose a result to add it. See [Add a book](#add-a-book).
 ### Scan a barcode
 
 Choose **Scan barcode** beside the search field and point the camera at the barcode of the book.
-Folium puts the ISBN in the field and searches for it. A copy that you already have is at the top, under **In your library**.
+Folium puts the ISBN in the field and sends it to Open Library at once, as a typed search does. A copy that you already have is at the top, under **In your library**.
 A barcode that does not start with 978 or 979 is not of a book, and Folium sends nothing.
 
 Folium uses the [Google code scanner](https://developers.google.com/ml-kit/vision/barcode-scanning/code-scanner) in Google Play services.
@@ -97,7 +97,7 @@ Nothing in search changes the saved library.
 
 The client uses the [Open Library APIs](https://openlibrary.org/developers/api). Requests start after
 user actions, run at most once per second, and identify Folium by its repository
-URL. A search sends the text that you entered and the phone's two-letter language.
+URL. A search sends the text that you entered, or the ISBN that you scanned, and the phone's two-letter language.
 Successful responses stay in a bounded session cache. The client honors
 Retry-After and does not retry automatically. Result pages contain at most 20
 works or editions. No API key or backend is required.
