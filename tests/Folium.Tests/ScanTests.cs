@@ -157,12 +157,12 @@ public sealed class ScanTests
     }
 
     [Theory]
-    [InlineData(BarcodeScanOutcome.Code)]
-    [InlineData(BarcodeScanOutcome.Failed)]
-    public async Task NewTextReplacesAWaitingScan(BarcodeScanOutcome outcome)
+    [InlineData(BarcodeScanOutcome.Code, "9780441172719")]
+    [InlineData(BarcodeScanOutcome.Failed, "")]
+    public async Task NewTextReplacesAWaitingScan(BarcodeScanOutcome outcome, string code)
     {
         _scanner.Gate = new TaskCompletionSource();
-        _scanner.Answer = new BarcodeScan(outcome, "9780441172719");
+        _scanner.Answer = new BarcodeScan(outcome, code);
         FindViewModel find = Find();
         Task scan = find.ScanAsync();
 
@@ -177,12 +177,12 @@ public sealed class ScanTests
     }
 
     [Theory]
-    [InlineData(BarcodeScanOutcome.Code)]
-    [InlineData(BarcodeScanOutcome.Failed)]
-    public async Task ASearchReplacesAWaitingScan(BarcodeScanOutcome outcome)
+    [InlineData(BarcodeScanOutcome.Code, "9780441172719")]
+    [InlineData(BarcodeScanOutcome.Failed, "")]
+    public async Task ASearchReplacesAWaitingScan(BarcodeScanOutcome outcome, string code)
     {
         _scanner.Gate = new TaskCompletionSource();
-        _scanner.Answer = new BarcodeScan(outcome, "9780441172719");
+        _scanner.Answer = new BarcodeScan(outcome, code);
         FindViewModel find = Find();
         find.Query = "Emma";
         Task scan = find.ScanAsync();
@@ -196,6 +196,53 @@ public sealed class ScanTests
         Assert.Equal(("Emma", ""), (find.Query, find.ScanMessage));
         Assert.Equal(["search Emma 1"], _provider.Requests);
         _ = Assert.Single(find.Results);
+    }
+
+    [Theory]
+    [InlineData(BarcodeScanOutcome.Code, "9780441172719")]
+    [InlineData(BarcodeScanOutcome.Failed, "")]
+    public async Task ARetryReplacesAWaitingScan(BarcodeScanOutcome outcome, string code)
+    {
+        _scanner.Gate = new TaskCompletionSource();
+        _scanner.Answer = new BarcodeScan(outcome, code);
+        _provider.Failure = new SearchException("Open Library failed.");
+        FindViewModel find = Find();
+        find.Query = "Emma";
+        await find.SearchAsync().ConfigureAwait(true);
+        _provider.Failure = null;
+        Task scan = find.ScanAsync();
+
+        find.RetryCommand.Execute(parameter: null);
+        bool wasCanceled = _scanner.WasCanceled;
+        _scanner.Gate.SetResult();
+        await scan.ConfigureAwait(true);
+
+        Assert.True(wasCanceled);
+        Assert.Equal(("Emma", "", 1), (find.Query, find.ScanMessage, find.Results.Count));
+        Assert.Equal(["search Emma 1", "search Emma 1"], _provider.Requests);
+    }
+
+    [Theory]
+    [InlineData(BarcodeScanOutcome.Code, "9780441172719")]
+    [InlineData(BarcodeScanOutcome.Failed, "")]
+    public async Task AnotherPageReplacesAWaitingScan(BarcodeScanOutcome outcome, string code)
+    {
+        _scanner.Gate = new TaskCompletionSource();
+        _scanner.Answer = new BarcodeScan(outcome, code);
+        _provider.HasAnotherPage = true;
+        FindViewModel find = Find();
+        find.Query = "Emma";
+        await find.SearchAsync().ConfigureAwait(true);
+        Task scan = find.ScanAsync();
+
+        find.ShowMoreCommand.Execute(parameter: null);
+        bool wasCanceled = _scanner.WasCanceled;
+        _scanner.Gate.SetResult();
+        await scan.ConfigureAwait(true);
+
+        Assert.True(wasCanceled);
+        Assert.Equal(("Emma", "", 2), (find.Query, find.ScanMessage, find.Results.Count));
+        Assert.Equal(["search Emma 1", "search Emma 2"], _provider.Requests);
     }
 
     [Fact]
