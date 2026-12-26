@@ -132,6 +132,10 @@
         "sha256": "2e10dd403c85a24f163d59fc6151aa21147fe9402e1305dfc8979208caee8944"
       },
       {
+        "path": "docs/design/assets/lucide/source/scan-barcode.svg",
+        "sha256": "1d9ed9ea0da73c30d1b02738c774262ec1123cd95274aae28c774b5e83de35e6"
+      },
+      {
         "path": "docs/design/assets/lucide/source/search.svg",
         "sha256": "283d371c2e433817bb9c0c8310caa6c77fa4177c0f4f1168d9c83b97af7389dc"
       },

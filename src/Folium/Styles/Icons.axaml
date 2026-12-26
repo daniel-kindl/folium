@@ -176,4 +176,15 @@
             <EllipseGeometry Center="12,12" RadiusX="3" RadiusY="3" />
         </GeometryGroup.Children>
     </GeometryGroup>
+    <GeometryGroup x:Key="FoliumScanIcon">
+        <GeometryGroup.Children>
+            <StreamGeometry>M3 7V5a2 2 0 0 1 2-2h2</StreamGeometry>
+            <StreamGeometry>M17 3h2a2 2 0 0 1 2 2v2</StreamGeometry>
+            <StreamGeometry>M21 17v2a2 2 0 0 1-2 2h-2</StreamGeometry>
+            <StreamGeometry>M7 21H5a2 2 0 0 1-2-2v-2</StreamGeometry>
+            <StreamGeometry>M8 7v10</StreamGeometry>
+            <StreamGeometry>M12 7v10</StreamGeometry>
+            <StreamGeometry>M17 7v10</StreamGeometry>
+        </GeometryGroup.Children>
+    </GeometryGroup>
 </ResourceDictionary>

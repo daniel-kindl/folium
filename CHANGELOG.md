@@ -4,6 +4,8 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 
 ## Unreleased
 
+- Scan the barcode of a book in Find or add. Folium uses the Google scanner and needs no camera permission.
+- Find a saved book by its ISBN, as ISBN-10 or ISBN-13.
 - Fix the cleanup of saved covers, which never ran on ARM phones. The next save after the update deletes the cover files that no book uses.
 - Fix the update settings: turning off update checks or skipping a version while a check runs is no longer lost.
 - Check for updates again after the clock of the phone was set ahead. Folium waited until that date.

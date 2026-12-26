@@ -25,6 +25,7 @@ Download the [latest GitHub release](https://github.com/daniel-kindl/folium/rele
 | Shelves | Create named shelves, assign each book to several shelves, and filter the library by shelf. |
 | Offline use | The library stays on the device. Saved details and covers work offline after restart. |
 | Find or add | One search field for saved books and Open Library. Saved books appear while you type. |
+| Scan a barcode | Scan the barcode of a book to search for it. |
 | Reading progress | Update the page you are on. A book without a page count uses a percentage. |
 | Reading dates | Record the day or the year you started and finished a book. |
 | Stats | See the books you finished in a year by month, the pages, the longest book, and your progress to a yearly goal. |
@@ -66,7 +67,7 @@ The Library shows each book as a spine. The book you started last is on a large 
 
 A yearly goal is from 1 to 999 books. Set, change, or remove it for the year on the screen. **Add dates** lists the finished books without a finish date. Choose a year or an exact date for each one. Select a chosen year again to remove it.
 
-**Find or add** searches all saved books by title and author while you type, whatever the status and shelf filters are. Each word of the text must be in the title or the author. The comparison uses Unicode Form D normalization, removes combining marks, and ignores case. It sends nothing over the network until you choose **Search Open Library**. The status and shelf filters combine, and they stay active for the current session.
+**Find or add** searches all saved books by title and author while you type, whatever the status and shelf filters are. Each word of the text must be in the title or the author. A complete ISBN also finds the saved books with that ISBN, as ISBN-10 or ISBN-13, with or without hyphens. The comparison uses Unicode Form D normalization, removes combining marks, and ignores case. It sends nothing over the network until you choose **Search Open Library** or scan the barcode of a book. The status and shelf filters combine, and they stay active for the current session.
 
 The default order is title A-Z. Sort uses the same folded text, then the original text, then the local book ID in ascending order. You can also sort by title or author in either direction. Letters that do not decompose stay distinct. Examples are ß, ø, Æ, Ł, and the ﬁ ligature. Search and sorting run on the device and do not change saved records. The filter and sort control stays hidden when the library has no books.
 
@@ -79,13 +80,24 @@ Open Library supplies them. **Show more** adds the next page.
 
 Choose a result to add it. See [Add a book](#add-a-book).
 
+### Scan a barcode
+
+Choose **Scan barcode** beside the search field and point the camera at the barcode of the book.
+Folium puts the ISBN in the field and sends it to Open Library at once, as a typed search does. A copy that you already have is at the top, under **In your library**.
+The barcode of a book starts with 978 or 979. Folium sends nothing for another barcode, or for sheet music, which starts with 979-0.
+
+Folium uses the [Google code scanner](https://developers.google.com/ml-kit/vision/barcode-scanning/code-scanner) in Google Play services.
+Google Play services uses the camera, so Folium asks for no camera permission. It reads the image on the phone and gives Folium only the number.
+Google can collect [usage and performance data](https://developers.google.com/ml-kit/terms) about its scanner. The first scan can download the scanner.
+Without Google Play services, Folium shows no scan button. You can always type the ISBN.
+
 Search requires a network connection. A new text or Back cancels a pending request. After
 a failure, the text and the saved matches stay. Choose **Try again** or **Add by hand**.
 Nothing in search changes the saved library.
 
 The client uses the [Open Library APIs](https://openlibrary.org/developers/api). Requests start after
 user actions, run at most once per second, and identify Folium by its repository
-URL. A search sends the text that you entered and the phone's two-letter language.
+URL. A search sends the text that you entered, or the ISBN that you scanned, and the phone's two-letter language.
 Successful responses stay in a bounded session cache. The client honors
 Retry-After and does not retry automatically. Result pages contain at most 20
 works or editions. No API key or backend is required.
@@ -276,5 +288,7 @@ See [AGENTS.md](AGENTS.md) for development instructions. Use [Conventional Commi
 Folium is licensed under the [MIT License](LICENSE).
 
 Copyright © 2026 Daniel Kindl.
+
+The barcode scanner uses `Xamarin.GooglePlayServices.Code.Scanner`, a binding under the MIT License for a Google library under the [ML Kit Terms of Service](https://developers.google.com/ml-kit/terms).
 
 The bundled fonts use the SIL Open Font License 1.1: [Atkinson Hyperlegible Next](src/Folium/Assets/Fonts/OFL-AtkinsonHyperlegibleNext.txt), [Bricolage Grotesque](src/Folium/Assets/Fonts/OFL-BricolageGrotesque.txt) and [Noto Sans](src/Folium/Assets/Fonts/OFL.txt). Lucide icons use the ISC license, plus the MIT license for inherited Feather icons. See [src/Folium/Assets/Lucide/LICENSE](src/Folium/Assets/Lucide/LICENSE).

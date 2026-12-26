@@ -17,6 +17,8 @@ CHOOSE_BACKUP = 'Choose a backup'
 
 # Find or add
 FIND_FIELD = 'Title, author or ISBN'
+SCAN = 'Scan barcode'
+SCAN_DOWNLOADING = 'The scanner is downloading. Try again in a moment.'
 SAVED_MATCHES = 'In your library'
 ONLINE_RESULTS = 'From Open Library'
 OFFLINE = 'You are offline. Your library still works.'
