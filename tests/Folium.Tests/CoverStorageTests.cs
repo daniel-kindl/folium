@@ -143,9 +143,9 @@ public sealed class CoverStorageTests : IDisposable
     }
 
     [Theory]
-    [InlineData("""{"version":3,"books":[]}""")]
-    [InlineData("""{"version":3,"shelves":[],"books":[{"id":"528922e1-3829-46bd-bbc3-dda7cae8d77c","title":"No author"}]}""")]
-    [InlineData("""{"version":3,"shelves":[],"books":[{"id":"528922e1-3829-46bd-bbc3-dda7cae8d77c","title":"Lost cover","author":"Author","metadata":{},"coverFile":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}]}""")]
+    [InlineData(/*lang=json,strict*/ """{"version":3,"books":[]}""")]
+    [InlineData(/*lang=json,strict*/ """{"version":3,"shelves":[],"books":[{"id":"528922e1-3829-46bd-bbc3-dda7cae8d77c","title":"No author"}]}""")]
+    [InlineData(/*lang=json,strict*/ """{"version":3,"shelves":[],"books":[{"id":"528922e1-3829-46bd-bbc3-dda7cae8d77c","title":"Lost cover","author":"Author","metadata":{},"coverFile":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}]}""")]
     public void ARollbackCopyThatFoliumCannotOpenStopsCoverCollection(string rollback)
     {
         FileBookStore store = new(LibraryPath);
