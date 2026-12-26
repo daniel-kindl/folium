@@ -272,6 +272,68 @@ public sealed class UpdateViewModelTests
         await installer.Finished.Task.WaitAsync(TestContext.Current.CancellationToken);
     }
 
+    [Fact]
+    public async Task ASecondInterruptionAfterTheInstallPromptKeepsWaitingForItsResult()
+    {
+        using SettingsPath settings = new();
+        Installer installer = new() { WaitForInstallResult = true };
+        using UpdateViewModel viewModel = new(new UpdateCheckService(new Source(Latest), settings.File), installer, "0.1.0");
+        await StartInstallAsync(viewModel, installer);
+        viewModel.OnResume(installPromptWasDismissed: true);
+
+        // Play Protect opens its own dialog after the prompt. Its end resumes Folium again.
+        viewModel.OnResume();
+
+        Assert.True(viewModel.IsBusy);
+        Assert.False(viewModel.HasError);
+        Assert.False(installer.Finished.Task.IsCompleted);
+        viewModel.Dispose();
+        await installer.Finished.Task.WaitAsync(TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task CancelStopsAnInstallThatWaitsAfterItsPrompt()
+    {
+        using SettingsPath settings = new();
+        Installer installer = new() { WaitForInstallResult = true };
+        using UpdateViewModel viewModel = new(new UpdateCheckService(new Source(Latest), settings.File), installer, "0.1.0");
+        await StartInstallAsync(viewModel, installer);
+        Assert.False(viewModel.CancelCommand.CanExecute(parameter: null));
+
+        viewModel.OnResume(installPromptWasDismissed: true);
+
+        Assert.Equal("Installing update", viewModel.ProgressPhaseText);
+        Assert.True(viewModel.CancelCommand.CanExecute(parameter: null));
+        viewModel.CancelCommand.Execute(parameter: null);
+        await WaitUntilAsync(() => !viewModel.IsBusy, TestContext.Current.CancellationToken);
+        Assert.Equal("Update cancelled.", viewModel.Error);
+        Assert.True(viewModel.RetryCommand.CanExecute(parameter: null));
+    }
+
+    [Fact]
+    public async Task ReturningFromAnInstallPromptAfterTheInstallEndedOffersNoCancel()
+    {
+        using SettingsPath settings = new();
+        Installer installer = new() { Failure = new UpdateFailureException(UpdateFailureReason.Install, "private failure details") };
+        using UpdateViewModel viewModel = new(new UpdateCheckService(new Source(Latest), settings.File), installer, "0.1.0");
+        await viewModel.CheckNowAsync(TestContext.Current.CancellationToken);
+        viewModel.UpdateCommand.Execute(parameter: null);
+        await WaitUntilAsync(() => !viewModel.IsBusy, TestContext.Current.CancellationToken);
+
+        viewModel.OnResume(installPromptWasDismissed: true);
+
+        Assert.False(viewModel.CanCancel);
+        Assert.Equal("Install failed.", viewModel.Error);
+    }
+
+    private static async Task StartInstallAsync(UpdateViewModel viewModel, Installer installer)
+    {
+        await viewModel.CheckNowAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
+        viewModel.UpdateCommand.Execute(parameter: null);
+        await installer.Started.Task.WaitAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
+        await WaitUntilAsync(() => !viewModel.CanCancel, TestContext.Current.CancellationToken).ConfigureAwait(false);
+    }
+
     private sealed class Source(ReleaseInfo? release) : IReleaseSource
     {
         public Task<ReleaseInfo?> GetLatestAsync(CancellationToken cancellationToken)
