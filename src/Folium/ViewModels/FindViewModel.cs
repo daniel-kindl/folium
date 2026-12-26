@@ -38,7 +38,7 @@ public sealed class FindViewModel : ObservableModel
     public ICommand ShowMoreCommand => field ??= new RelayCommand(_ => _ = ShowMoreAsync(), _ => true);
 
     /// <summary>Runs the failed request again.</summary>
-    public ICommand RetryCommand => field ??= new RelayCommand(_ => _ = Online.RetryAsync(), _ => true);
+    public ICommand RetryCommand => field ??= new RelayCommand(_ => _ = RetryAsync(), _ => true);
 
     /// <summary>Removes the text.</summary>
     public ICommand ClearCommand => field ??= new RelayCommand(_ => Query = "", _ => true);
@@ -160,7 +160,13 @@ public sealed class FindViewModel : ObservableModel
     /// <summary>Adds the next result page under the current results.</summary>
     public Task ShowMoreAsync()
     {
-        return CanShowMore ? LoadAsync(_page + 1) : Task.CompletedTask;
+        if (!CanShowMore)
+        {
+            return Task.CompletedTask;
+        }
+
+        StopScan();
+        return LoadAsync(_page + 1);
     }
 
     /// <summary>Takes the current saved books and updates the matches.</summary>
@@ -215,6 +221,12 @@ public sealed class FindViewModel : ObservableModel
             BarcodeScanOutcome.Failed => "The scanner did not start. Type the ISBN instead.",
             _ => throw new ArgumentOutOfRangeException(nameof(outcome), "The scan outcome is not a defined value."),
         };
+    }
+
+    private Task RetryAsync()
+    {
+        StopScan();
+        return Online.RetryAsync();
     }
 
     private Task LoadAsync(int page)
