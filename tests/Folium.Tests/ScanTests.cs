@@ -4,6 +4,7 @@ using Folium.ViewModels;
 
 namespace Folium.Tests;
 
+[Collection("Avalonia UI")]
 public sealed class ScanTests
 {
     private readonly FakeOpenLibrary _provider = new();

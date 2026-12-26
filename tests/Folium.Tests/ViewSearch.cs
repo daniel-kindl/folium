@@ -19,6 +19,12 @@ internal static class ViewSearch
         return [new MainView(), new FindScreen(), new AddBookScreen()];
     }
 
+    /// <summary>Two views at the same time fail at random, so each class with a view must run in this collection.</summary>
+    public static void RequireViewCollection()
+    {
+        Assert.Equal("Avalonia UI", TestContext.Current.TestCollection?.TestCollectionDisplayName);
+    }
+
     /// <summary>The first normal text of the view. A placeholder and an error have their own colors.</summary>
     /// <param name="root">The view to search.</param>
     public static TextBlock FirstText(this Control root)
