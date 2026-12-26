@@ -72,7 +72,6 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
     /// <param name="library">The library to show.</param>
     public static async Task ShowAsync(Action<StackScreen> test, double scale, LibraryViewModel library)
     {
-        ViewSearch.RequireViewCollection();
         HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(App));
         await using (session.ConfigureAwait(false))
         {
