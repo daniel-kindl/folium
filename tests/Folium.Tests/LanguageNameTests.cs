@@ -8,6 +8,7 @@ public sealed class LanguageNameTests
     [InlineData("eng", "English")]
     [InlineData("cze", "Czech")]
     [InlineData("ger", "German")]
+    [InlineData("mao", "Māori")]
     [InlineData("fre", "French")]
     [InlineData("srp", "Serbian")]
     [InlineData("eng, spa", "English, Spanish")]

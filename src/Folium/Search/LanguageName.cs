@@ -22,6 +22,7 @@ internal static class LanguageName
         ["gre"] = "ell",
         ["ice"] = "isl",
         ["mac"] = "mkd",
+        ["mao"] = "mri",
         ["may"] = "msa",
         ["per"] = "fas",
         ["rum"] = "ron",
