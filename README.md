@@ -12,7 +12,7 @@ Built with .NET 11 and Avalonia.
 [![.NET](https://img.shields.io/badge/.NET-11-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Avalonia](https://img.shields.io/badge/Avalonia-12.2.2-8B44AC)](https://avaloniaui.net)
 
-Download the [latest GitHub release](https://github.com/daniel-kindl/folium/releases/latest) APK. Folium is not distributed on Google Play.
+Download the [latest GitHub release](https://github.com/daniel-kindl/folium/releases/latest) APK. Folium is not distributed on Google Play. The [website](https://daniel-kindl.github.io/folium/) shows what it does.
 
 ---
 
