@@ -85,6 +85,7 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
         {
             MainView view = new() { DataContext = library };
             Window window = new() { Content = view, Width = 360, Height = 800 };
+            PointerPress.RemoveAnimation(window);
             window.Show();
             window.UpdateLayout();
             ScreenReport.OnFailure(window, output ?? TestContext.Current.TestOutputHelper, () => test(new StackScreen(view, window, library)));
@@ -98,7 +99,14 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
 
     public void Press(string accessibleName)
     {
-        Tap(View.VisibleButton(accessibleName));
+        PointerPress.Tap(window, View.VisibleButton(accessibleName));
+    }
+
+    /// <summary>Holds a button longer than its press animation, as a slow machine does.</summary>
+    /// <param name="accessibleName">The name of the button.</param>
+    public void PressSlowly(string accessibleName)
+    {
+        PointerPress.Tap(window, View.VisibleButton(accessibleName), slowly: true);
     }
 
     /// <summary>Presses a button of one part of the screen.</summary>
@@ -106,42 +114,30 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
     /// <param name="accessibleName">The name of the button.</param>
     public void PressIn(Control part, string accessibleName)
     {
-        Tap(part.VisibleButton(accessibleName));
+        PointerPress.Tap(window, part.VisibleButton(accessibleName));
     }
 
     /// <summary>Presses an item in the open menu.</summary>
     /// <param name="header">The text of the item.</param>
     public void Choose(string header)
     {
-        Tap(window.GetVisualDescendants().OfType<MenuItem>().Single(item => Equals(item.Header, header)));
+        PointerPress.Tap(window, window.GetVisualDescendants().OfType<MenuItem>().Single(item => Equals(item.Header, header)));
     }
 
     /// <summary>Presses a button that can be in a menu over the screen.</summary>
     /// <param name="accessibleName">The name of the button.</param>
     public void PressInMenu(string accessibleName)
     {
-        Tap(window.VisibleButton(accessibleName));
+        PointerPress.Tap(window, window.VisibleButton(accessibleName));
     }
 
     /// <summary>The accessible names of the buttons in the open date picker.</summary>
     /// <param name="picker">The picker to open.</param>
     public string?[] OpenPicker(DatePicker picker)
     {
-        Tap(picker);
+        PointerPress.Tap(window, picker);
         return [.. window.GetVisualDescendants().OfType<DatePickerPresenter>().Single().GetVisualDescendants().OfType<Button>()
             .Where(button => button is not RepeatButton && button.IsEffectivelyVisible).Select(AutomationProperties.GetName)];
-    }
-
-    /// <summary>Presses with a pointer, so a layer in front of the control makes the test fail.</summary>
-    /// <param name="control">The control to press.</param>
-    private void Tap(Control control)
-    {
-        control.BringIntoView();
-        window.UpdateLayout();
-        Point center = control.TranslatePoint(new Rect(control.Bounds.Size).Center, window)!.Value;
-        window.MouseDown(center, MouseButton.Left);
-        window.MouseUp(center, MouseButton.Left);
-        window.UpdateLayout();
     }
 
     /// <summary>Types over the text of a field, as the keyboard does.</summary>
