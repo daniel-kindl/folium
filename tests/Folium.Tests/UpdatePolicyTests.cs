@@ -89,4 +89,15 @@ public sealed class UpdatePolicyTests
         Assert.True(UpdatePolicy.IsCheckDue(new UpdateSettings(LastCheck: now.AddHours(-24)), now, force: false));
         Assert.Equal(UpdateCheckOutcome.Available, UpdatePolicy.Outcome(release, "0.1.0", skippedVersion: null));
     }
+
+    [Fact]
+    public void ALastCheckInTheFutureDoesNotBlockTheNextOne()
+    {
+        DateTimeOffset now = new(year: 2026, month: 11, day: 12, hour: 0, minute: 0, second: 0, offset: TimeSpan.Zero);
+
+        Assert.True(UpdatePolicy.IsCheckDue(new UpdateSettings(LastCheck: now.AddYears(1)), now));
+        Assert.True(UpdatePolicy.IsCheckDue(new UpdateSettings(LastCheck: now.AddSeconds(1)), now));
+        Assert.False(UpdatePolicy.IsCheckDue(new UpdateSettings(LastCheck: now), now));
+        Assert.False(UpdatePolicy.IsCheckDue(new UpdateSettings(ChecksEnabled: false, LastCheck: now.AddYears(1)), now));
+    }
 }

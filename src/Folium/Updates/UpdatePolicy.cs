@@ -11,7 +11,13 @@ public static class UpdatePolicy
     {
         ArgumentNullException.ThrowIfNull(settings);
         return force || (settings.ChecksEnabled
-            && (settings.LastCheck is not DateTimeOffset lastCheck || now - lastCheck >= TimeSpan.FromHours(24)));
+            && (settings.LastCheck is not DateTimeOffset lastCheck || !IsRecent(now - lastCheck)));
+    }
+
+    private static bool IsRecent(TimeSpan age)
+    {
+        // A wrong clock can store a check in the future. It must not stop the daily check until that date.
+        return age >= TimeSpan.Zero && age < TimeSpan.FromHours(24);
     }
 
     /// <summary>Compares the newest release with the installed and skipped versions.</summary>
