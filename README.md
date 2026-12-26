@@ -84,7 +84,7 @@ Choose a result to add it. See [Add a book](#add-a-book).
 
 Choose **Scan barcode** beside the search field and point the camera at the barcode of the book.
 Folium puts the ISBN in the field and sends it to Open Library at once, as a typed search does. A copy that you already have is at the top, under **In your library**.
-A barcode that does not start with 978 or 979 is not of a book, and Folium sends nothing.
+The barcode of a book starts with 978 or 979. Folium sends nothing for another barcode, or for sheet music, which starts with 979-0.
 
 Folium uses the [Google code scanner](https://developers.google.com/ml-kit/vision/barcode-scanning/code-scanner) in Google Play services.
 Google Play services uses the camera, so Folium asks for no camera permission. It reads the image on the phone and gives Folium only the number.

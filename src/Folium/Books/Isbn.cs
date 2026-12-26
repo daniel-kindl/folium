@@ -7,6 +7,9 @@ internal static class Isbn
     private const int LENGTH = 13;
     private const char OLD_TEN = 'X';
 
+    /// <summary>The start of an ISMN, the number of sheet music.</summary>
+    private const string MUSIC = "9790";
+
     private static readonly char[] Separators = [',', ';', '\n'];
 
     /// <summary>The ISBN-13 of an ISBN-13 or ISBN-10, with or without hyphens and spaces. Null for other text.</summary>
@@ -33,6 +36,7 @@ internal static class Isbn
     {
         return number.All(char.IsAsciiDigit)
             && (number.StartsWith("978", StringComparison.Ordinal) || number.StartsWith("979", StringComparison.Ordinal))
+            && !number.StartsWith(MUSIC, StringComparison.Ordinal)
             && CheckDigit(number) == number[^1];
     }
 
