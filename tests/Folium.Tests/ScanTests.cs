@@ -15,7 +15,7 @@ public sealed class ScanTests
         _scanner.Answer = new BarcodeScan(BarcodeScanOutcome.Code, "9780441172719");
         FindViewModel find = Find();
 
-        await find.ScanAsync();
+        await find.ScanAsync().ConfigureAwait(true);
 
         Assert.Equal("9780441172719", find.Query);
         Assert.Equal(["search 9780441172719 1"], _provider.Requests);
@@ -28,9 +28,9 @@ public sealed class ScanTests
         _scanner.Answer = new BarcodeScan(BarcodeScanOutcome.Code, "9780441172719");
         FindViewModel find = Find();
         find.Query = "Emma";
-        await find.SearchAsync();
+        await find.SearchAsync().ConfigureAwait(true);
 
-        await find.ScanAsync();
+        await find.ScanAsync().ConfigureAwait(true);
 
         Assert.Equal(["search Emma 1", "search 9780441172719 1"], _provider.Requests);
         _ = Assert.Single(find.Results);
@@ -46,7 +46,7 @@ public sealed class ScanTests
         FindViewModel find = Find();
         find.Query = "Emma";
 
-        await find.ScanAsync();
+        await find.ScanAsync().ConfigureAwait(true);
 
         Assert.Equal("This is not the barcode of a book. Look for a number that starts with 978 or 979.", find.ScanMessage);
         Assert.Equal("Emma", find.Query);
@@ -63,9 +63,9 @@ public sealed class ScanTests
         _scanner.Answer = new BarcodeScan(outcome);
         FindViewModel find = Find();
         find.Query = "Dune";
-        await find.SearchAsync();
+        await find.SearchAsync().ConfigureAwait(true);
 
-        await find.ScanAsync();
+        await find.ScanAsync().ConfigureAwait(true);
 
         Assert.Equal(("Dune", message, 1), (find.Query, find.ScanMessage, find.Results.Count));
         _ = Assert.Single(_provider.Requests);
@@ -77,7 +77,7 @@ public sealed class ScanTests
         _scanner.Failure = new InvalidOperationException("The platform failed.");
         FindViewModel find = Find();
 
-        await find.ScanAsync();
+        await find.ScanAsync().ConfigureAwait(true);
 
         Assert.Equal("The scanner did not start. Type the ISBN instead.", find.ScanMessage);
     }
@@ -87,7 +87,7 @@ public sealed class ScanTests
     {
         _scanner.Answer = new BarcodeScan(BarcodeScanOutcome.Failed);
         FindViewModel find = Find();
-        await find.ScanAsync();
+        await find.ScanAsync().ConfigureAwait(true);
 
         find.Query = "D";
 
@@ -101,10 +101,10 @@ public sealed class ScanTests
         FindViewModel find = Find();
         Task first = find.ScanAsync();
 
-        await find.ScanAsync();
+        await find.ScanAsync().ConfigureAwait(true);
         _scanner.Gate.SetResult();
-        await first;
-        await find.ScanAsync();
+        await first.ConfigureAwait(true);
+        await find.ScanAsync().ConfigureAwait(true);
 
         Assert.Equal(2, _scanner.Scans);
     }
@@ -120,7 +120,7 @@ public sealed class ScanTests
 
         Assert.True(library.GoBack());
         _scanner.Gate.SetResult();
-        await scan;
+        await scan.ConfigureAwait(true);
 
         Assert.Equal("", library.Add.Find.Query);
         Assert.Empty(_provider.Requests);

@@ -45,7 +45,7 @@ public sealed class IsbnTests
     [InlineData("unknown, 0261102214\n080442957X", "9780261102217", "9780804429573")]
     public void ATextCanHoldSeveral(string text, string first, string second)
     {
-        Assert.Equal([first, second], Isbn.ReadAll(text));
+        Assert.Equal([first, second], Isbn.ReadAll(text), StringComparer.Ordinal);
     }
 
     [Fact]

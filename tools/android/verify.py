@@ -34,6 +34,7 @@ ROLES = {'button': 'Button', 'field': 'EditText', 'switch': 'Switch'}
 COVER = HERE.joinpath('fixtures/cover.png').read_bytes()
 MONTHS = ('January', 'February', 'March', 'April', 'May', 'June',
           'July', 'August', 'September', 'October', 'November', 'December')
+SCANNER = 'com.google.android.gms'
 PICKERS = ('com.google.android.documentsui', 'com.android.documentsui')
 NOT_RUN = 3
 FLOW_LIMIT = 900
@@ -212,6 +213,29 @@ class Phone:
 
     def back(self):
         self.shell('input', 'keyevent', '4')
+
+    # Barcode scanner
+
+    def open_scanner(self):
+        """Opens the Google scanner. A phone without it downloads it on the first scan."""
+        end = time.monotonic() + 120
+        while time.monotonic() < end:
+            self.tap(ui.SCAN)
+            if self.scanner_opened():
+                return
+            time.sleep(5)
+        raise PhoneNotReady('Google Play services did not download the scanner in 2 minutes.')
+
+    def scanner_opened(self):
+        """False when Folium says that the scanner is downloading."""
+        end = time.monotonic() + 15
+        while time.monotonic() < end:
+            if re.search(rf'mCurrentFocus=.*{re.escape(SCANNER)}/', self.shell('dumpsys', 'window')):
+                return True
+            if self.match(self.dump(), ui.SCAN_DOWNLOADING):
+                return False
+            self.require_alive()
+        raise CheckFailed('The Google scanner did not open after 15 s.')
 
     # Document picker
 
@@ -790,7 +814,24 @@ def start(phone):
     phone.done('Open the app with sample books')
 
 
-FLOWS = {flow.__name__: flow for flow in (add, no_cover, finish, offline, settings, backup, by_hand, delete, editions, damaged_cover, lifecycle, storage)}
+def scan(phone):
+    """Find a saved book by its other ISBN, open the Google scanner, cancel it."""
+    sample_library(phone)
+    phone.start()
+    phone.tap(ui.FIND_OR_ADD)
+    phone.type(ui.FIND_FIELD, '0441172717')
+    phone.wait(ui.SAVED_MATCHES)
+    phone.wait(DUNE)
+    phone.done('Find a saved book by its ISBN-10')
+
+    phone.open_scanner()
+    phone.back()
+    phone.wait(DUNE)
+    expect(phone.wait(ui.FIND_FIELD, 'field').get('text'), '0441172717', 'The text after a canceled scan')
+    phone.done('Open the scanner and cancel it')
+
+
+FLOWS = {flow.__name__: flow for flow in (add, no_cover, finish, offline, settings, backup, by_hand, delete, editions, damaged_cover, lifecycle, storage, scan)}
 
 
 def package_of(apk):

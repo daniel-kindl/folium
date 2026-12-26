@@ -39,7 +39,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     private Guid? _snackbarBookId;
     private string SnackbarTitle { get; set; } = "";
 
-    private LibraryViewModel(PersonalLibrary? library, IBookSearch? search, IBookStore store, UpdateViewModel? updates, TimeProvider? clock, CoverSettingsFile? covers)
+    private LibraryViewModel(PersonalLibrary? library, IBookSearch? search, IBookStore store, UpdateViewModel? updates, TimeProvider? clock, CoverSettingsFile? covers, IBarcodeScanner? scanner)
     {
         _library = library;
         _store = store;
@@ -49,7 +49,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
             Attach(library);
         }
         Covers = new CoverSettings(covers);
-        Add = new AddFlow(search, Covers, StartAdding);
+        Add = new AddFlow(search, Covers, scanner, StartAdding);
         Add.PropertyChanged += (_, _) =>
         {
             Raise(nameof(Heading));
@@ -460,7 +460,7 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
         Raise(nameof(SaveError));
     }
 
-    /// <summary>Opens the library from the store. A store failure leaves the library closed and the file unchanged.</summary>
+    /// <summary>Opens the library from the store, without a barcode scanner. A store failure leaves the library closed and the file unchanged.</summary>
     /// <param name="store">The store that holds the saved books. Must not be null.</param>
     /// <param name="search">The metadata provider. Null uses Open Library.</param>
     /// <param name="updates">The optional update view model.</param>
@@ -468,15 +468,27 @@ public sealed class LibraryViewModel : INotifyPropertyChanged
     /// <param name="covers">The file for the cover answer. Null keeps the answer in memory.</param>
     public static LibraryViewModel Open(IBookStore store, IBookSearch? search = null, UpdateViewModel? updates = null, TimeProvider? clock = null, CoverSettingsFile? covers = null)
     {
+        return Open(store, scanner: null, search, updates, clock, covers);
+    }
+
+    /// <summary>Opens the library from the store. A store failure leaves the library closed and the file unchanged.</summary>
+    /// <param name="store">The store that holds the saved books. Must not be null.</param>
+    /// <param name="scanner">Reads the barcode of a book. Null offers no scan.</param>
+    /// <param name="search">The metadata provider. Null uses Open Library.</param>
+    /// <param name="updates">The optional update view model.</param>
+    /// <param name="clock">The clock that gives the local date. Null uses the system clock.</param>
+    /// <param name="covers">The file for the cover answer. Null keeps the answer in memory.</param>
+    public static LibraryViewModel Open(IBookStore store, IBarcodeScanner? scanner, IBookSearch? search = null, UpdateViewModel? updates = null, TimeProvider? clock = null, CoverSettingsFile? covers = null)
+    {
         ArgumentNullException.ThrowIfNull(store);
         try
         {
-            return new LibraryViewModel(new PersonalLibrary(store, clock), search, store, updates, clock, covers);
+            return new LibraryViewModel(new PersonalLibrary(store, clock), search, store, updates, clock, covers, scanner);
         }
         catch (LibraryStoreException exception)
         {
             Trace.TraceError(exception.ToString());
-            return new LibraryViewModel(library: null, search, store, updates, clock, covers);
+            return new LibraryViewModel(library: null, search, store, updates, clock, covers, scanner);
         }
     }
 

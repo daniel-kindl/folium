@@ -53,7 +53,7 @@ internal sealed class StackScreen(MainView view, Window window, LibraryViewModel
     /// <param name="books">The saved books.</param>
     public static LibraryViewModel Open(IBookSearch? search, IBarcodeScanner scanner, params Book[] books)
     {
-        return LibraryViewModel.Open(new MemoryStore(books), search, clock: new LocalClock(Now, TimeSpan.Zero), scanner: scanner);
+        return LibraryViewModel.Open(new MemoryStore(books), scanner, search, clock: new LocalClock(Now, TimeSpan.Zero));
     }
 
     public static Task ShowAsync(Action<StackScreen> test, double scale, params Book[] books)

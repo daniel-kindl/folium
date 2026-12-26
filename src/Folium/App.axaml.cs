@@ -36,6 +36,9 @@ public class App : Application
     /// <summary>Platform installer configured by the platform host.</summary>
     public static IUpdateInstaller? UpdateInstaller { get; set; }
 
+    /// <summary>The barcode scanner of the platform. Null offers no scan.</summary>
+    public static Search.IBarcodeScanner? BarcodeScanner { get; set; }
+
     /// <summary>Installed display version configured by the platform host.</summary>
     public static string CurrentVersion { get; set; } = "0.1.0";
 
@@ -85,9 +88,9 @@ public class App : Application
     {
         string path = string.IsNullOrWhiteSpace(LibraryFilePath) ? LibraryPaths.DefaultPath() : LibraryFilePath;
 #if FOLIUM_VERIFICATION
-        LibraryViewModel library = LibraryViewModel.Open(new FileBookStore(path), VerificationSearch, CreateUpdates(), covers: CoverAnswer);
+        LibraryViewModel library = LibraryViewModel.Open(new FileBookStore(path), BarcodeScanner, VerificationSearch, CreateUpdates(), covers: CoverAnswer);
 #else
-        LibraryViewModel library = LibraryViewModel.Open(new FileBookStore(path), updates: CreateUpdates(), covers: CoverAnswer);
+        LibraryViewModel library = LibraryViewModel.Open(new FileBookStore(path), BarcodeScanner, updates: CreateUpdates(), covers: CoverAnswer);
 #endif
         Library = library;
         _ = library.Updates?.CheckAtStartAsync();

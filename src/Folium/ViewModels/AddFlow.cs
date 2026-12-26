@@ -16,13 +16,14 @@ public sealed class AddFlow : ObservableModel
     /// <summary>Creates a closed flow.</summary>
     /// <param name="provider">The metadata provider. Null uses Open Library.</param>
     /// <param name="covers">Whether covers are kept.</param>
+    /// <param name="scanner">Reads the barcode of a book. Null offers no scan.</param>
     /// <param name="start">Called with a <see cref="SearchResult"/>, or null for a book by hand.</param>
-    internal AddFlow(IBookSearch? provider, CoverSettings covers, Action<object?> start)
+    internal AddFlow(IBookSearch? provider, CoverSettings covers, IBarcodeScanner? scanner, Action<object?> start)
     {
         _provider = provider ?? OpenLibraryProvider;
         _covers = covers;
         _start = start;
-        Find = new FindViewModel(_provider);
+        Find = new FindViewModel(_provider, scanner);
     }
 
     /// <summary>Starts a book from a search result. The parameter is a <see cref="SearchResult"/>.</summary>

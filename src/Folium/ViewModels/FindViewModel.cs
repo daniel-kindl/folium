@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Windows.Input;
 using Folium.Books;
 using Folium.Search;
@@ -11,20 +12,27 @@ public sealed class FindViewModel : ObservableModel
     private const string TITLE_ORDER = "title-asc";
 
     private readonly IBookSearch _provider;
+    private readonly IBarcodeScanner? _scanner;
     private readonly OnlineCovers _covers;
     private int _page;
+    private object? _scan;
 
     /// <summary>Creates an empty search.</summary>
     /// <param name="provider">The metadata provider.</param>
-    public FindViewModel(IBookSearch provider)
+    /// <param name="scanner">Reads the barcode of a book. Null offers no scan.</param>
+    public FindViewModel(IBookSearch provider, IBarcodeScanner? scanner = null)
     {
         _provider = provider ?? throw new ArgumentNullException(nameof(provider));
+        _scanner = scanner;
         _covers = new OnlineCovers(provider);
         Online.PropertyChanged += (_, _) => RaiseResults();
     }
 
     /// <summary>Searches Open Library for the entered text.</summary>
     public ICommand SearchCommand => field ??= new RelayCommand(_ => _ = SearchAsync(), _ => true);
+
+    /// <summary>Scans the barcode of a book and searches for it.</summary>
+    public ICommand ScanCommand => field ??= new RelayCommand(_ => _ = ScanAsync(), _ => true);
 
     /// <summary>Adds the next result page to the list.</summary>
     public ICommand ShowMoreCommand => field ??= new RelayCommand(_ => _ = ShowMoreAsync(), _ => true);
@@ -56,8 +64,23 @@ public sealed class FindViewModel : ObservableModel
 
             field = text;
             Raise(nameof(Query));
+            ScanMessage = "";
             RemoveResults();
             ShowSaved();
+        }
+    } = "";
+
+    /// <summary>True when this phone can scan a barcode.</summary>
+    public bool CanScan => _scanner?.IsAvailable == true;
+
+    /// <summary>The reason why a scan gave no book. Empty when there is none.</summary>
+    public string ScanMessage
+    {
+        get;
+        private set
+        {
+            field = value;
+            Raise(nameof(ScanMessage));
         }
     } = "";
 
@@ -104,6 +127,37 @@ public sealed class FindViewModel : ObservableModel
         return LoadAsync(1);
     }
 
+    /// <summary>Opens the scanner. The barcode of a book becomes the text and starts the search.</summary>
+    public async Task ScanAsync()
+    {
+        if (_scanner is null || _scan is not null)
+        {
+            return;
+        }
+
+        object scan = new();
+        _scan = scan;
+        ScanMessage = "";
+        BarcodeScan answer = await ReadBarcodeAsync(_scanner).ConfigureAwait(true);
+
+        // The person left the search before the scanner answered.
+        if (!ReferenceEquals(_scan, scan))
+        {
+            return;
+        }
+
+        _scan = null;
+        string? isbn = Isbn.Read(answer.Code);
+        if (isbn is null)
+        {
+            ScanMessage = Describe(answer.Outcome);
+            return;
+        }
+
+        Query = isbn;
+        await SearchAsync().ConfigureAwait(true);
+    }
+
     /// <summary>Adds the next result page under the current results.</summary>
     public Task ShowMoreAsync()
     {
@@ -122,17 +176,47 @@ public sealed class FindViewModel : ObservableModel
     internal void Resume()
     {
         _covers.Resume();
+        Raise(nameof(CanScan));
     }
 
     /// <summary>Stops the running request and the waiting covers. The text and the results stay.</summary>
     internal void Stop()
     {
         _covers.Stop();
+        _scan = null;
+        ScanMessage = "";
         if (Online.IsBusy)
         {
             WasSubmitted = Results.Count > 0;
             Online.Cancel();
         }
+    }
+
+    private static async Task<BarcodeScan> ReadBarcodeAsync(IBarcodeScanner scanner)
+    {
+        try
+        {
+            return await scanner.ScanAsync().ConfigureAwait(true);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            // Nobody awaits a scan. Without a message the button would look dead.
+            Trace.TraceError(exception.ToString());
+            return new BarcodeScan(BarcodeScanOutcome.Failed);
+        }
+    }
+
+    private static string Describe(BarcodeScanOutcome outcome)
+    {
+        return outcome switch
+        {
+            BarcodeScanOutcome.Canceled => "",
+            BarcodeScanOutcome.Code => "This is not the barcode of a book. Look for a number that starts with 978 or 979.",
+            BarcodeScanOutcome.Downloading => "The scanner is downloading. Try again in a moment.",
+            BarcodeScanOutcome.NoCamera => "Allow camera access for Google Play services to scan.",
+            BarcodeScanOutcome.Failed => "The scanner did not start. Type the ISBN instead.",
+            _ => throw new ArgumentOutOfRangeException(nameof(outcome), "The scan outcome is not a defined value."),
+        };
     }
 
     private Task LoadAsync(int page)
