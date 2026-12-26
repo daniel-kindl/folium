@@ -7,6 +7,7 @@ Notable changes are recorded here. Versions follow [Semantic Versioning](https:/
 - Fix the cleanup of saved covers, which never ran on ARM phones. The next save after the update deletes the cover files that no book uses.
 - Fix the update settings: turning off update checks or skipping a version while a check runs is no longer lost.
 - Check for updates again after the clock of the phone was set ahead. Folium waited until that date.
+- Keep the online search working after the clock of the phone is set back. A search waited, with no message, until the old time.
 - Show the Māori language by name. Folium showed its code, "mao".
 
 ## 0.4.0

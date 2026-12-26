@@ -177,7 +177,7 @@ public sealed class OpenLibrary(HttpClient http, TimeProvider? time = null, Func
         timeout.CancelAfter(TimeSpan.FromSeconds(20));
         using HttpRequestMessage request = new(HttpMethod.Get, url);
         request.Headers.UserAgent.ParseAdd("Folium/1.0 (+https://github.com/daniel-kindl/folium)");
-        _queue.HoldUntil(_time.GetUtcNow().AddSeconds(1));
+        _queue.Hold(TimeSpan.FromSeconds(1));
         using HttpResponseMessage response = await http.SendAsync(request, timeout.Token).ConfigureAwait(false);
         ApplyStatus(response);
         if (response.StatusCode == HttpStatusCode.NotFound && isCover)
@@ -247,7 +247,7 @@ public sealed class OpenLibrary(HttpClient http, TimeProvider? time = null, Func
     {
         if (response.Headers.RetryAfter is { } retry)
         {
-            _queue.HoldUntil(retry.Date ?? _time.GetUtcNow().Add(retry.Delta ?? TimeSpan.FromSeconds(1)));
+            _queue.Hold((retry.Date - _time.GetUtcNow()) ?? retry.Delta ?? TimeSpan.FromSeconds(1));
         }
 
         if (response.StatusCode == HttpStatusCode.TooManyRequests)
