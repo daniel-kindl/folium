@@ -1,7 +1,7 @@
 # AGENTS.md
 
-The global agent rules load from `~/homebase/global.md`, and the workflow from
-the installed dkstack skills. This file holds only what is true of Folium.
+The global agent rules load from `~/homebase/global.md`. This file holds only
+what is true of Folium.
 
 ## Project facts
 
